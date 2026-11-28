@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const S = await import(pathToFileURL(path.join(ROOT, 'shared/support.js')).href);
 const { DAY, RULES } = S;
+const QR_SHA256 = 'a78a0dd4be13a4cba14bf092d5b5c6c47b2532e8568a302d19476e05d8adc765';
 let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log('ok', name); };
 
@@ -141,14 +142,13 @@ await t('no two automatic prompts within 24 h, so an ignored reminder cannot use
   assert.equal(ev([now - 60000]), 'too-soon'); assert.equal(ev([now - DAY + 1]), 'too-soon'); assert.equal(ev([now - DAY]), 'ok');
 });
 await t('a long simulation over a year: never more than 2 in any 30 days, never outside 09-12, never on a suppressed day', () => {
-  let st = { ...S.emptyState(), firstSeenAt: first }; const shownAt = []; const login = at(0, 8);
+  let st = { ...S.emptyState(), firstSeenAt: first }; const shownAt = [];
   for (let d = 0; d < 365; d++) for (const [h, m] of [[7, 0], [9, 0], [10, 15], [11, 59], [12, 0], [15, 0]]) {
     const now = at(d, h, m); const r = S.evaluatePrompt(ctx({ now, state: st, loginAt: now - 61000 }));
     if (r.show) { shownAt.push(now); st = S.recordShown(st, now); if (shownAt.length % 3 === 1) st = S.dismiss(st, now); else if (shownAt.length % 3 === 2) st = S.remindLater(st, now); }
   }
   assert.ok(shownAt.length > 5 && shownAt.length < 30, `shown ${shownAt.length}`);
   for (const a of shownAt) { const hh = new Date(a).getHours(); assert.ok(hh >= 9 && hh < 12, `hour ${hh}`); assert.ok(shownAt.filter((b) => b > a - 30 * DAY && b <= a).length <= 2); }
-  void login;
 });
 
 await t('state transitions are pure and keep unrelated fields', () => {
@@ -167,6 +167,13 @@ await t('sanitizeState repairs anything read from storage', () => {
     const s = S.sanitizeState(bad); assert.equal(typeof s.optOut, 'boolean'); assert.ok(Array.isArray(s.shown)); assert.ok(s.dismissedAt >= 0);
   }
   assert.equal(S.sanitizeState({ optOut: 'yes' }).optOut, false, 'only literal true opts out'); assert.deepEqual(S.sanitizeState({ shown: [null, 'a', -1, NaN, 5] }).shown, [5]);
+});
+
+await t('the shipped QR image is pinned: replacing it without updating the pinned hash (and the server pay_url) fails here', async () => {
+  const { createHash } = await import('node:crypto'); const { readFileSync } = await import('node:fs');
+  const h = createHash('sha256').update(readFileSync(path.join(ROOT, 'icons/support-kaspi-qr.png'))).digest('hex');
+  // payload of this image, decoded with OpenCV QRCodeDetector on 2026-11-28: https://qr.kaspi.kz/15150185954171325913889509439516084265809
+  assert.equal(h, process.env.UPDATE_QR_HASH || QR_SHA256, 'support-kaspi-qr.png changed: re-decode it, update QR_SHA256 and the server pay_url together');
 });
 
 /* ---- persistence ---- */

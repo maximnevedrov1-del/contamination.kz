@@ -2147,7 +2147,7 @@ function openTerms() {
               type: 'button',
               class: 'btn btn--ghost',
               onclick: async () => {
-                await send('ui:billingLogout');
+                await send('ui:billingLogout'); donate?.refresh();
                 closeTerms();
                 await loadState();
               },
@@ -2331,7 +2331,7 @@ function renderPay() {
             type: 'button',
             class: 'btn btn--ghost',
             onclick: async () => {
-              await send('ui:billingLogout');
+              await send('ui:billingLogout'); donate?.refresh();
               closePay();
               await loadState();
             },
@@ -2580,6 +2580,7 @@ function viewAccount() {
               onsubmit: async (e) => {
                 e.preventDefault();
                 const res = await run(() => send('ui:billingVerify', { email: ui.email, code: codeInput.value, consent: ui.consent }));
+                donate?.refresh();
                 if (res?.ok) {
                   state.acct = null;
                   await loadState();

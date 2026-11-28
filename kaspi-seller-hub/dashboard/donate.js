@@ -49,15 +49,18 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
 
   /** Server state + this account's preferences. Never rejects. */
   function load(force = false) {
-    if (loading) return loading;
+    if (loading) return force ? loading.then(() => load(true)) : loading;
     loading = (async () => {
       try {
         const [c, e] = await Promise.all([
           send('ui:supportGet', force ? { force: true } : {}).catch(() => null),
           send('ui:supporterGet', {}).catch(() => null),
         ]);
+        const prevUser = cfg.userId;
         if (c && c.ok !== false) cfg = { ...cfg, ...c, enabled: c.enabled === true && !!c.payUrl };
         else cfg = { ...cfg, enabled: false };
+        if (!c?.userId) cfg = { ...cfg, userId: null, loginAt: null, enabled: false, payUrl: null };   // signed out: no link, no prompt
+        if (prevUser !== cfg.userId) { state = emptyState(); removePrompt(); }   // another account: nothing carries over
         supEnt = e && e.ok ? e.entitlements : supEnt;
         loadedAt = now();
         if (user()) {
@@ -102,7 +105,7 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
     body.push(h('div', { class: 'donate__opt' },
       h('label', { for: 'donateOptOut' }, box, ' ', t('donate.optOut')),
       h('p', { class: 'muted donate__note' }, t('donate.optOutHint'))));
-    body.push(h('div', { class: 'dialog__actions' }, h('button', { type: 'button', class: 'btn', dataset: { donate: 'close' }, onclick: closeDialog }, t('donate.close'))));
+    body.push(h('div', { class: 'dialog__actions' }, h('button', { type: 'button', class: 'btn', autofocus: true, dataset: { donate: 'close' }, onclick: closeDialog }, t('donate.close'))));
     return h('form', { method: 'dialog' }, ...body);
   }
   function openDialog(fromPrompt = false) {
@@ -118,7 +121,7 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
       dlgFromPrompt = fromPrompt;
       dlg.replaceChildren(renderDialog());
       if (!dlg.open) dlg.showModal();
-      void load().then(() => { if (dlg.open) dlg.replaceChildren(renderDialog()); });   // fresh state while it is open
+      void load(true).then(() => { if (dlg.open) dlg.replaceChildren(renderDialog()); });   // the owner's kill switch is honoured when the dialog opens   // fresh state while it is open
     } catch { /* ignore */ }
   }
 
@@ -139,7 +142,9 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
 
   /* ---------- the clock ---------- */
   /** @returns {Promise<{show:boolean, reason:string}>} */
-  async function check() {
+  let checking = null;
+  function check() { if (checking) return checking; checking = checkOnce().finally(() => { checking = null; }); return checking; }
+  async function checkOnce() {
     try {
       if (!enabled()) { removePrompt(); return { show: false, reason: 'disabled' }; }
       if (prompt) {

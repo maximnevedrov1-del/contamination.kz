@@ -55,7 +55,7 @@ await t('fallback flag only with ads present', () => {
 const URL_ = 'https://test-project.supabase.co';
 const dir = mkdtempSync(path.join(tmpdir(), 'ksh-ads-'));
 mkdirSync(path.join(dir, 'background')); mkdirSync(path.join(dir, 'shared'));
-for (const f of ['background/billing.js', 'shared/license-signature.js', 'shared/ads.js']) writeFileSync(path.join(dir, f), readFileSync(path.join(ROOT, f)));
+for (const f of ['background/billing.js', 'shared/license-signature.js', 'shared/ads.js', 'shared/support.js']) writeFileSync(path.join(dir, f), readFileSync(path.join(ROOT, f)));
 writeFileSync(path.join(dir, 'shared/billing-config.js'), readFileSync(path.join(ROOT, 'shared/billing-config.js'), 'utf8')
   .replace(/supabaseUrl: '[^']*'/, `supabaseUrl: '${URL_}'`).replace(/supabaseAnonKey: '[^']*'/, "supabaseAnonKey: 'anon'"));
 globalThis.chrome = { storage: { local: {

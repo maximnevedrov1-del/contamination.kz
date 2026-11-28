@@ -26,6 +26,7 @@ async function open(ctx, sw, id, { now = local(20, 10, 15), support = ON, loginA
   const first = seed === 'week' ? now - 8 * DAY : seed === 'fresh' ? null : seed.firstSeenAt === undefined ? now - 8 * DAY : seed.firstSeenAt;
   const rec = seed === 'fresh' ? {} : { ...(first ? { firstSeenAt: first } : {}), ...(typeof seed === 'object' ? seed.rest : {}) };
   await sw.evaluate(async ({ u, rec, lang }) => { await chrome.storage.local.set({ 'ksh.support': { v: 1, users: Object.keys(rec).length ? { [u]: rec } : {} } }); if (lang) await chrome.storage.local.set({ 'ksh.lang': lang }); }, { u: USER, rec, lang });
+  await p.goto(`chrome-extension://${id}/manifest.json`).catch(() => {});   // an extension origin has navigator.serviceWorker; a bare about:blank sometimes does not, and Playwright's clock needs it
   for (let i = 0; ; i++) { try { await p.clock.install({ time: now }); break; } catch (e) { if (i >= 4) throw e; await p.waitForTimeout(700); } }   // Playwright occasionally races the first page of a fresh profile
   await p.addInitScript(({ support, loginAgoMs, adFree }) => {
     window.__calls = [];
@@ -100,7 +101,7 @@ const calls = (p) => p.evaluate(() => window.__calls.map((c) => c.type));
     await p.screenshot({ path: `${OUT}/stage08-dialog-desktop.png` });
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     check('Escape closes it and everything else still works (navigation)', !(await p.locator('#donateDialog[open]').count()) && (await p.evaluate(() => { location.hash = 'orders'; return true; })));
-    check('opening/closing the dialog changed no suppression state', JSON.stringify(await stored(sw)) === 'null' || !(await stored(sw))?.dismissedAt);
+    { const st0 = await stored(sw); check('opening/closing the dialog from the button changed no suppression state (no dismissal stored)', !st0 || (!st0.dismissedAt && !st0.laterAt && !st0.optOut)); }
     await p.close();
   }
 
