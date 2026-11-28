@@ -576,16 +576,16 @@
     const today = new Date();
     adView.to ||= dayStr(today);
     adView.from ||= dayStr(new Date(today.getTime() - 29 * 864e5));
-    const args = () => ({ p_from: adView.from, p_to: adView.to, p_campaign: adView.campaign ? Number(adView.campaign) : null });
+    const args = () => ({ p_from: adView.from || null, p_to: adView.to || null, p_campaign: adView.campaign ? Number(adView.campaign) : null });
     const rep = await rpc('admin_ad_report', args());
     const list = rep.campaigns || [];
     const from = el('input', { type: 'date', value: adView.from, 'aria-label': 'С даты' });
     const to = el('input', { type: 'date', value: adView.to, 'aria-label': 'По дату' });
     const camp = el('select', { 'aria-label': 'Кампания' }, el('option', { value: '' }, 'Все кампании'),
       list.map((c) => el('option', { value: String(c.campaign_id), selected: String(c.campaign_id) === adView.campaign }, `#${c.campaign_id} ${c.sponsor_name}`)));
-    const apply = () => { adView.from = from.value; adView.to = to.value; adView.campaign = camp.value; render(); };
+    const apply = () => { adView.from = from.value; adView.to = to.value; adView.campaign = camp.value; render(); };   // an emptied date falls back to the server default (last 30 days)
     const exportBtn = (label, kind) => el('button', { type: 'button', class: 'btn', onclick: async () => {
-      try { saveCsv(`ads-${kind}-${from.value}_${to.value}.csv`, await rpc('admin_ad_export', { p_from: from.value, p_to: to.value, p_campaign: camp.value ? Number(camp.value) : null, p_kind: kind })); } catch (e) { toast(e.message, true); }
+      try { saveCsv(`ads-${kind}-${from.value}_${to.value}.csv`, await rpc('admin_ad_export', { p_from: from.value || null, p_to: to.value || null, p_campaign: camp.value ? Number(camp.value) : null, p_kind: kind })); } catch (e) { toast(e.message, true); }
     } }, label);
     const head = ['Кампания', 'Статус показа', 'Показы', 'Просмотры (видимые)', 'Клики', 'Охват (аккаунтов)', 'CTR', 'Видимость', 'Стоимость периода', 'eCPM', 'eCPC', 'Отклонено'];
     const t = rep.totals || {};
@@ -593,7 +593,7 @@
       el('td', null, `#${c.campaign_id} ${c.sponsor_name}`, el('div', { class: 'muted' }, c.headline)),
       el('td', null, AD_STATUS[c.delivery_status] || c.delivery_status),
       el('td', { class: 'num' }, adNum(c.impressions)), el('td', { class: 'num' }, adNum(c.viewable_impressions)), el('td', { class: 'num' }, adNum(c.clicks)),
-      el('td', { class: 'num' }, c.reach_saturated ? '≥ 40 000' : adNum(c.reach)),
+      el('td', { class: 'num' }, c.reach_saturated ? 'свыше ≈ 30 000' : adNum(c.reach)),
       el('td', { class: 'num' }, adPct(c.ctr)), el('td', { class: 'num' }, adPct(c.viewable_rate)),
       el('td', { class: 'num' }, adKzt(c.allocated_cost)), el('td', { class: 'num' }, adKzt(c.ecpm)), el('td', { class: 'num' }, adKzt(c.ecpc)),
       el('td', { class: 'num muted' }, adNum(c.rejected_events)));
@@ -609,7 +609,7 @@
                 el('td', { class: 'num' }, adPct(t.ctr)), el('td', { class: 'num' }, adPct(t.viewable_rate)), el('td', { class: 'num' }, adKzt(t.allocated_cost)),
                 el('td', { class: 'num' }, adKzt(t.ecpm)), el('td', { class: 'num' }, adKzt(t.ecpc)), el('td', { class: 'num muted' }, adNum(t.rejected_events)))))
         : el('p', { class: 'muted' }, 'За выбранный период кампаний с показами нет.'),
-      el('p', { class: 'muted' }, 'Определения: показ — баннер отрисован при видимой вкладке (один раз на кампанию за загрузку страницы); видимый показ — ≥ 50 % площади в окне ≥ 1 непрерывную секунду; охват — оценка числа разных аккаунтов (погрешность ≈ 1–3 %, аккаунт ≠ человек); CTR = клики / показы; eCPM = стоимость периода / показы × 1000; eCPC = стоимость периода / клики. Стоимость периода — фиксированная плата за кампанию, равномерно по календарным дням. Цифры ориентировочные и не годятся как единственная основа расчёта со спонсором.'));
+      el('p', { class: 'muted' }, 'Определения: показ — баннер отрисован при видимой вкладке (один раз на кампанию за загрузку страницы); видимый показ — ≥ 50 % площади в окне ≥ 1 непрерывную секунду; охват — оценка числа разных аккаунтов (погрешность ≈ 1–3 %, аккаунт ≠ человек; в базе нет списка аккаунтов, но тот, кто читает базу и знает id аккаунта, может вероятностно проверить его участие); CTR = клики / показы; eCPM = стоимость периода / показы × 1000; eCPC = стоимость периода / клики. Стоимость периода — фиксированная плата за кампанию, равномерно по календарным дням. Цифры ориентировочные и не годятся как единственная основа расчёта со спонсором.'));
   }
 
   async function renderErrors(panel) {

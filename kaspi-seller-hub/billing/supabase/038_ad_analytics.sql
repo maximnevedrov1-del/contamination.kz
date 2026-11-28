@@ -8,7 +8,9 @@
 --   * campaign reporting by date range (CTR, effective CPM / CPC, delivery status) and a CSV export, admin only.
 --
 -- Privacy: nothing about sellers' stores, orders, products, prices, suppliers, revenue or marketplace credentials is read or stored here.
--- No row anywhere says "user X saw campaign Y". What exists (see docs/transformation/07-advertising-analytics.md, data inventory):
+-- No row says "user X saw campaign Y" and no list of accounts exists. LIMIT (be honest): a party who can read this database AND knows an
+-- account id can recompute that account's bit with the salt and test it in a sketch (a set bit is only probable evidence: other accounts
+-- share bits). That is the same trust level as the accounts table itself. What exists (see docs/transformation/07-advertising-analytics.md, data inventory):
 --   ad_stats        campaign × day counters (permanent, aggregate)
 --   ad_reach        campaign × day bit sketch (permanent; no identifiers; a salted hash of the account sets ONE bit among 16384)
 --   ad_event_seen   hash of a random per-page-view token, ≤ 48 h (deduplication only; the token is random, not derived from the account)
@@ -67,7 +69,7 @@ create or replace function public.ad_reach_estimate(s bit varying)
 returns bigint language sql immutable set search_path = public as $$
   select case when s is null then null
               when bit_count(s) = 0 then 0
-              when bit_count(s) >= 16384 then null
+              when bit_count(s) >= 14000 then null   -- load factor > ~1.9: the estimate is too noisy to show, report 'saturated'
               else round(-16384.0 * ln((16384 - bit_count(s))::numeric / 16384.0))::bigint end $$;
 
 create or replace function public.ad_csv(v text)
@@ -109,6 +111,7 @@ begin
   if uid is null then raise exception 'not_authenticated' using errcode = '42501'; end if;
   if p_event is null or p_event not in ('impression', 'viewable', 'click') then raise exception 'invalid_event' using errcode = '22023'; end if;
   begin
+    if random() < 0.02 then perform public.purge_ad_analytics(); end if;   -- retention is enforced here, in the admin report and by the hourly ops job
     if p_view is null or p_view !~ '^[0-9a-f]{32}$' then return false; end if;
     select * into cfg from public.ad_config where id = 1;
     if not coalesce(cfg.ads_enabled, false) then return false; end if;
@@ -117,12 +120,13 @@ begin
     vh := sha256(convert_to(cfg.reach_salt || ':v:' || p_campaign || ':' || p_view, 'utf8'));
     kh := sha256(convert_to(cfg.reach_salt || ':u:' || p_campaign || ':' || uid::text, 'utf8'));
 
-    -- order and timing: viewable needs ≥ 1 s of real time since the impression (0.9 s allowed for timer jitter); a click needs ≥ 0.3 s
+    -- order and timing (a sanity floor, not a measurement: the browser measured the full second; the two calls can reach the server out of step
+    -- by a few hundred ms through the service worker): viewable ≥ 0.5 s after the impression, click ≥ 0.2 s
     if p_event <> 'impression' then
       select seen_at into t0 from public.ad_event_seen where campaign_id = p_campaign and view_hash = vh and kind = 'impression';
       if not found
-         or (p_event = 'viewable' and clock_timestamp() - t0 < interval '900 milliseconds')
-         or (p_event = 'click' and clock_timestamp() - t0 < interval '300 milliseconds') then
+         or (p_event = 'viewable' and clock_timestamp() - t0 < interval '500 milliseconds')
+         or (p_event = 'click' and clock_timestamp() - t0 < interval '200 milliseconds') then
         perform public.ad_count(p_campaign, 0, 0, 0, 1); return false;
       end if;
     end if;
@@ -140,7 +144,10 @@ begin
     where campaign_id = p_campaign and bucket = bkt and key_hash = kh
       and case p_event when 'impression' then impressions < imp_limit when 'viewable' then viewables < view_limit else clicks < click_limit end;
     get diagnostics n = row_count;
-    if n = 0 then perform public.ad_count(p_campaign, 0, 0, 0, 1); return false; end if;
+    if n = 0 then
+      delete from public.ad_event_seen where campaign_id = p_campaign and view_hash = vh and kind = p_event;   -- a refused event must not leave a token that later events could lean on
+      perform public.ad_count(p_campaign, 0, 0, 0, 1); return false;
+    end if;
 
     perform public.ad_count(p_campaign, (p_event = 'impression')::int, (p_event = 'viewable')::int, (p_event = 'click')::int, 0);
     if p_event = 'impression' then
@@ -148,7 +155,6 @@ begin
       insert into public.ad_reach (campaign_id, day, sketch) values (p_campaign, public.ad_today(), set_bit(repeat('0', 16384)::bit(16384), pos, 1)::bit(16384))
       on conflict (campaign_id, day) do update set sketch = set_bit(ad_reach.sketch, pos, 1)::bit(16384);
     end if;
-    if random() < 0.02 then perform public.purge_ad_analytics(); end if;
     return true;
   exception when others then
     return false;   -- measurement must never break the caller
@@ -200,7 +206,7 @@ begin
       'status', b.status, 'delivery_status', public.ad_delivery_status(b.status, b.starts_at, b.ends_at, en), 'starts_at', b.starts_at, 'ends_at', b.ends_at,
       'price_amount', b.price_amount, 'allocated_cost', b.cost,
       'impressions', b.i, 'viewable_impressions', b.v, 'clicks', b.k, 'rejected_events', b.x,
-      'reach', public.ad_reach_estimate(b.sk), 'reach_saturated', coalesce(bit_count(b.sk) >= 16384, false),
+      'reach', public.ad_reach_estimate(b.sk), 'reach_saturated', coalesce(bit_count(b.sk) >= 14000, false),
       'ctr', public.ad_ratio(b.k, b.i), 'viewable_rate', public.ad_ratio(b.v, b.i), 'viewable_ctr', public.ad_ratio(b.k, b.v),
       'ecpm', public.ad_ratio(b.cost * 1000, b.i, 2), 'vcpm', public.ad_ratio(b.cost * 1000, b.v, 2), 'ecpc', public.ad_ratio(b.cost, b.k, 2))
     from base b order by b.id;
@@ -213,20 +219,26 @@ begin
   if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
   select d_from, d_to into f, t from public.ad_check_range(p_from, p_to);
   perform public.expire_ad_campaigns();
+  perform public.purge_ad_analytics();
   select coalesce(jsonb_agg(r), '[]'::jsonb) into rws from public.ad_report_rows(f, t, p_campaign);
   select jsonb_build_object(
       'impressions', coalesce(sum((x->>'impressions')::bigint), 0), 'viewable_impressions', coalesce(sum((x->>'viewable_impressions')::bigint), 0),
       'clicks', coalesce(sum((x->>'clicks')::bigint), 0), 'rejected_events', coalesce(sum((x->>'rejected_events')::bigint), 0),
       'allocated_cost', sum((x->>'allocated_cost')::numeric),
+      -- cost ratios use only the campaigns that HAVE a cost, otherwise unpriced traffic would dilute them
+      'priced_impressions', coalesce(sum((x->>'impressions')::bigint) filter (where x->>'allocated_cost' is not null), 0),
+      'priced_viewable_impressions', coalesce(sum((x->>'viewable_impressions')::bigint) filter (where x->>'allocated_cost' is not null), 0),
+      'priced_clicks', coalesce(sum((x->>'clicks')::bigint) filter (where x->>'allocated_cost' is not null), 0),
+      'reach_sum_incomplete', coalesce(bool_or(x->>'reach' is null), false),
       'reach', null,   -- accounts are hashed per campaign, so reach cannot be de-duplicated across campaigns
       'reach_sum_of_campaigns', sum((x->>'reach')::bigint)) into tot from jsonb_array_elements(rws) x;
   tot := tot || jsonb_build_object(
       'ctr', public.ad_ratio((tot->>'clicks')::numeric, (tot->>'impressions')::numeric),
       'viewable_rate', public.ad_ratio((tot->>'viewable_impressions')::numeric, (tot->>'impressions')::numeric),
       'viewable_ctr', public.ad_ratio((tot->>'clicks')::numeric, (tot->>'viewable_impressions')::numeric),
-      'ecpm', public.ad_ratio((tot->>'allocated_cost')::numeric * 1000, (tot->>'impressions')::numeric, 2),
-      'vcpm', public.ad_ratio((tot->>'allocated_cost')::numeric * 1000, (tot->>'viewable_impressions')::numeric, 2),
-      'ecpc', public.ad_ratio((tot->>'allocated_cost')::numeric, (tot->>'clicks')::numeric, 2));
+      'ecpm', public.ad_ratio((tot->>'allocated_cost')::numeric * 1000, (tot->>'priced_impressions')::numeric, 2),
+      'vcpm', public.ad_ratio((tot->>'allocated_cost')::numeric * 1000, (tot->>'priced_viewable_impressions')::numeric, 2),
+      'ecpc', public.ad_ratio((tot->>'allocated_cost')::numeric, (tot->>'priced_clicks')::numeric, 2));
   return jsonb_build_object('from', f, 'to', t, 'timezone', 'UTC', 'generated_at', now(), 'campaigns', rws, 'totals', tot);
 end $$;
 

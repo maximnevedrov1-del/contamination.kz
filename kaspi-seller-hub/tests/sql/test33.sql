@@ -124,6 +124,8 @@ end loop; end $$;
 reset role;
 select pg_temp.ok('one account: at most 40 impressions per campaign per hour', (select count(*) = 40 from acc));
 select pg_temp.ok('the surplus is recorded as rejected, not as impressions', (select rejected >= 6 from ad_stats where campaign_id = current_setting('t.a')::bigint and day = (now() at time zone 'utc')::date));
+select pg_temp.ok('a rate-refused impression leaves no dedup token behind (tokens 41..45 of the account)', (select count(*) = 0 from ad_event_seen where campaign_id = current_setting('t.a')::bigint and view_hash in (select sha256(convert_to('test-salt:v:' || current_setting('t.a') || ':' || lpad(to_hex(i), 32, '0'), 'utf8')) from generate_series(41, 45) i)));
+select pg_temp.ok('…while accepted tokens 1..40 are stored', (select count(*) = 40 from ad_event_seen where campaign_id = current_setting('t.a')::bigint and view_hash in (select sha256(convert_to('test-salt:v:' || current_setting('t.a') || ':' || lpad(to_hex(i), 32, '0'), 'utf8')) from generate_series(1, 40) i)));
 set role authenticated; select pg_temp.u(5);
 create temp table clk (n int);
 do $$ declare i int; begin
@@ -148,6 +150,7 @@ select pg_temp.ok('impressions on A today are far more than the reach (events �
 select pg_temp.ok('the internal campaign was seen by one account → reach 1', (select (x->>'reach')::int = 1 from jsonb_array_elements((current_setting('t.rep')::jsonb)->'campaigns') x where (x->>'campaign_id')::bigint = current_setting('t.i')::bigint));
 select pg_temp.ok('reach estimate: empty sketch is 0', ad_reach_estimate(repeat('0', 16384)::bit(16384)) = 0);
 select pg_temp.ok('reach estimate: saturated sketch is NULL, not a wrong number', ad_reach_estimate(repeat('1', 16384)::bit(16384)) is null);
+select pg_temp.ok('reach estimate: a nearly full sketch (≥ 14000 bits set) is reported as saturated, not as a noisy number', ad_reach_estimate(lpad('', 14000, '1')::bit(14000) || repeat('0', 2384)::bit(2384)) is null and ad_reach_estimate(lpad('', 13999, '1')::bit(13999) || repeat('0', 2385)::bit(2385)) is not null);
 select pg_temp.ok('reach estimate: NULL stays NULL', ad_reach_estimate(null) is null);
 do $$ declare n int; sk bit(16384); h bytea; i int; est bigint; ok boolean := true; msg text := ''; begin
   foreach n in array array[1, 10, 100, 500, 2000, 8000] loop
@@ -210,6 +213,7 @@ select pg_temp.ok('one-day cost = 1000.00', (select (r->>'allocated_cost')::nume
 select pg_temp.ok('the campaign filter returns one campaign only', (select jsonb_array_length(current_setting('t.r')::jsonb->'campaigns') = 1 from (select 1) x));
 select pg_temp.ok('totals are the sums over campaigns', (select (current_setting('t.r2')::jsonb->'totals'->>'impressions')::bigint = (select sum((x->>'impressions')::bigint) from jsonb_array_elements(current_setting('t.r2')::jsonb->'campaigns') x)));
 select pg_temp.ok('totals: reach is not claimed (cannot be de-duplicated across campaigns)', (select (current_setting('t.r2')::jsonb->'totals') ? 'reach' and (current_setting('t.r2')::jsonb->'totals'->'reach') = 'null'::jsonb from (select 1) x));
+select pg_temp.ok('totals: cost ratios use only priced campaigns (unpriced traffic does not dilute eCPM)', (select (t->>'ecpm')::numeric = round((t->>'allocated_cost')::numeric * 1000 / (t->>'priced_impressions')::numeric, 2) and (t->>'priced_impressions')::bigint < (t->>'impressions')::bigint from (select current_setting('t.r2')::jsonb->'totals' t) x));
 select pg_temp.ok('totals CTR is computed from the totals, not averaged', (select (t->>'ctr')::numeric = round((t->>'clicks')::numeric / (t->>'impressions')::numeric, 6) from (select current_setting('t.r2')::jsonb->'totals' t) x));
 
 -- zero denominators: undefined is NULL, never 0, never an error
