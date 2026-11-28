@@ -94,6 +94,7 @@ grant execute on function
   public.admin_set_supporter_payments(boolean),
   public.admin_ad_list(text), public.admin_ad_save(bigint,jsonb), public.admin_ad_set_status(bigint,text), public.admin_ad_config(boolean,text[],text[]),
   public.admin_ad_stats(bigint,int), public.get_ads(),
+  public.get_support_state(), public.admin_support_record(text,numeric,text), public.admin_support_config(boolean,text,text), public.admin_support_summary(date,date),
   public.ad_track(bigint,text,text), public.admin_ad_report(date,date,bigint), public.admin_ad_daily(date,date,bigint), public.admin_ad_export(date,date,bigint,text)
 to authenticated;
 
@@ -101,7 +102,7 @@ to authenticated;
 grant execute on function
   public.bot_link(text, text, bigint, text), public.bot_unlink(text, bigint, boolean), public.bot_jobs(text), public.bot_sent(text, jsonb),
   public.bot_lock(text, text, int), public.bot_unlock(text, text), public.bot_key_ok(text), public.ops_digest(text),
-  public.enqueue_retention_nudges(), public.purge_ad_analytics(), public.payment_received(text,text,int,bigint,text), public.payment_failed(text,text,int,bigint), public.expire_ad_campaigns(), public.bot_langs(text,uuid[],bigint[]), public.bot_verify_phone(text,bigint,text),
+  public.enqueue_retention_nudges(), public.purge_ad_analytics(), public.support_contribution_confirmed(uuid,numeric,text), public.payment_received(text,text,int,bigint,text), public.payment_failed(text,text,int,bigint), public.expire_ad_campaigns(), public.bot_langs(text,uuid[],bigint[]), public.bot_verify_phone(text,bigint,text),
   public.bot_faq(text), public.bot_faq(text,bigint), public.bot_ask(text,bigint,text,text,int,text), public.bot_feedback(text,bigint,boolean),
   public.bot_ticket_wait(text,bigint,boolean), public.bot_ticket(text,bigint,text)
 to service_role;

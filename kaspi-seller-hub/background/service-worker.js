@@ -1315,6 +1315,7 @@ const uiHandlers = {
   // Advertising never blocks anything: these answer an empty/false result on any failure and are not part of any business flow.
   'ui:adsGet': ({ force } = {}) => B.ads({ force: !!force }).then((r) => ({ ok: true, ...r })).catch(() => ({ ok: true, showAds: true, fallback: false, ads: [] })),
   'ui:adsEvent': (p) => B.adEvent(p || {}).then((ok) => ({ ok })).catch(() => ({ ok: false })),
+  'ui:supportGet': ({ force } = {}) => B.supportState({ force: !!force }).then((r) => ({ ok: true, ...r })).catch(() => ({ ok: true, enabled: false })),
   'ui:billingCancelInvoice': (p) => billingCall(async () => ({ ok: true, license: await B.cancelInvoice(p) })),
   'ui:billingLogout': async () => {
     await B.logout();
