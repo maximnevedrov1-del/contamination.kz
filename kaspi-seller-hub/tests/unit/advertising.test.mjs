@@ -72,7 +72,7 @@ globalThis.fetch = async (url, opts) => {
   return { ok: status >= 200 && status < 300, status, text: async () => (body == null ? '' : JSON.stringify(body)) };
 };
 const B = await import(pathToFileURL(path.join(dir, 'background/billing.js')).href);
-const ADS = '/rest/v1/rpc/get_ads', REC = '/rest/v1/rpc/ad_record';
+const ADS = '/rest/v1/rpc/get_ads', REC = '/rest/v1/rpc/ad_track';
 const signIn = (user = 'u1') => { store['ksh.session'] = { access_token: 'tok', refresh_token: 'r', user_id: user, email: 'a@b.c', expires_at: Date.now() + 3600e3 }; };
 
 await t('signed out → no ads, no request', async () => { const v = await B.ads(); assert.deepEqual(v.ads, []); assert.equal(calls.length, 0); });
@@ -97,11 +97,18 @@ await t('another user\'s cache is ignored; logout clears it', async () => {
   assert.deepEqual((await B.ads()).ads, []); assert.equal(calls.length, 1);
   routes = { '/auth/v1/logout': [[204, null]] }; await B.logout(); assert.ok(!store['ksh.ads']);
 });
-await t('adEvent sends only campaign id + event; failures and bad input → false, no exception', async () => {
-  signIn(); routes = { [REC]: [[200, true]] };
-  assert.equal(await B.adEvent({ id: 7, event: 'click' }), true); assert.deepEqual(calls[0].body, { p_campaign: 7, p_event: 'click' });
-  assert.equal(await B.adEvent({ id: 7, event: 'hover' }), false); assert.equal(await B.adEvent({ id: 'x', event: 'click' }), false);
-  routes = { [REC]: ['offline'] }; assert.equal(await B.adEvent({ id: 7, event: 'impression' }), false);
-  routes = { [REC]: [[200, false]] }; assert.equal(await B.adEvent({ id: 7, event: 'impression' }), false);
+const VIEW = 'ab'.repeat(16);
+await t('adEvent sends only campaign id + event + random view token; failures and bad input → false, no exception', async () => {
+  signIn(); routes = { [REC]: [[200, true], [200, true]] };
+  assert.equal(await B.adEvent({ id: 7, event: 'click', view: VIEW }), true); assert.deepEqual(calls[0].body, { p_campaign: 7, p_event: 'click', p_view: VIEW });
+  assert.equal(await B.adEvent({ id: 7, event: 'viewable', view: VIEW }), true); assert.equal(calls[1].body.p_event, 'viewable');
+  const n0 = calls.length;
+  for (const bad of [{ id: 7, event: 'hover', view: VIEW }, { id: 'x', event: 'click', view: VIEW }, { id: 7, event: 'click' }, { id: 7, event: 'click', view: 'short' },
+    { id: 7, event: 'click', view: 'A'.repeat(32) }, { id: 7, event: 'click', view: VIEW + 'f' }, { id: 7, event: 'click', view: null }, { id: 7, event: 'click', view: { toString: () => VIEW } }])
+    assert.equal(await B.adEvent(bad), false, JSON.stringify(bad));
+  assert.equal(calls.length, n0, 'invalid events never reach the network');
+  routes = { [REC]: ['offline'] }; assert.equal(await B.adEvent({ id: 7, event: 'impression', view: VIEW }), false);
+  routes = { [REC]: [[200, false]] }; assert.equal(await B.adEvent({ id: 7, event: 'impression', view: VIEW }), false);
+  routes = { [REC]: [[500, { message: 'x' }]] }; assert.equal(await B.adEvent({ id: 7, event: 'impression', view: VIEW }), false);
 });
 console.log(`\n${n} passed`);

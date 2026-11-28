@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); require('./offline');
 const path = require('path');
 const fs = require('fs');
 const EXT = path.join(__dirname, '../..');
-const SHOTS = path.join(EXT, '../docs/transformation/evidence');
+const SHOTS = process.env.SHOTS || path.join(EXT, '../docs/transformation/evidence');
 fs.mkdirSync(SHOTS, { recursive: true });
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
@@ -82,7 +82,7 @@ const tick = async (p, ms) => { await p.clock.runFor(ms); await p.waitForTimeout
     const a = p.locator('.ad-banner__link');
     check('link: https, new tab, noopener, sponsored, no referrer', (await a.getAttribute('href')) === 'https://ad1.example.kz/promo' && (await a.getAttribute('target')) === '_blank' && /noopener/.test(await a.getAttribute('rel')) && /sponsored/.test(await a.getAttribute('rel')) && (await a.getAttribute('referrerpolicy')) === 'no-referrer');
     const viewTop0 = (await box(p, '#view')).y;
-    check('impression sent once for the first ad, ids only', JSON.stringify(await calls(p, 'ui:adsEvent')) === JSON.stringify([{ type: 'ui:adsEvent', payload: { id: 1, event: 'impression' } }]), JSON.stringify(await calls(p, 'ui:adsEvent')));
+    { const c = (await calls(p, 'ui:adsEvent')).filter((x) => x.payload.event === 'impression'); check('impression sent once for the first ad: id, kind and a random view token only', c.length === 1 && c[0].payload.id === 1 && c[0].payload.event === 'impression' && /^[0-9a-f]{32}$/.test(c[0].payload.view) && Object.keys(c[0].payload).sort().join() === 'event,id,view', JSON.stringify(c)); }
     await p.screenshot({ path: `${SHOTS}/stage06-desktop-light-or-default.png` });
 
     // rotation
@@ -116,8 +116,8 @@ const tick = async (p, ms) => { await p.clock.runFor(ms); await p.waitForTimeout
     // click tracking
     const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.click('.ad-banner__link')]);
     await popup?.close().catch(() => {});
-    check('click sends {id, click} only', (await calls(p, 'ui:adsEvent')).some((c) => c.payload.event === 'click' && c.payload.id === 3 && Object.keys(c.payload).sort().join() === 'event,id'));
-    check('page never sent anything but ids (no order/store data in ad calls)', (await p.evaluate(() => window.__calls.every((c) => c.type === 'ui:adsEvent' ? Object.keys(c.payload).sort().join() === 'event,id' : true))));
+    check('click sends {id, click, view} only', (await calls(p, 'ui:adsEvent')).some((c) => c.payload.event === 'click' && c.payload.id === 3 && Object.keys(c.payload).sort().join() === 'event,id,view'));
+    check('page never sent anything but ids (no order/store data in ad calls)', (await p.evaluate(() => window.__calls.every((c) => c.type === 'ui:adsEvent' ? Object.keys(c.payload).sort().join() === 'event,id,view' : true))));
 
     // accessibility
     await p.mouse.move(5, 5); await p.waitForTimeout(150);
@@ -282,6 +282,6 @@ const tick = async (p, ms) => { await p.clock.runFor(ms); await p.waitForTimeout
   await ctx.close();
   const bad = results.filter((r) => !r.ok);
   console.log(`\n${results.length - bad.length}/${results.length} checks passed`);
-  fs.writeFileSync(path.join(EXT, '../docs/transformation/evidence/stage06-e2e.txt'), results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.ok ? '' : ' — ' + r.extra}`).join('\n') + `\n\n${results.length - bad.length}/${results.length} checks passed\n`);
+  fs.writeFileSync(path.join(SHOTS, process.env.LOG || 'stage06-e2e.txt'), results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.ok ? '' : ' — ' + r.extra}`).join('\n') + `\n\n${results.length - bad.length}/${results.length} checks passed\n`);
   process.exit(bad.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

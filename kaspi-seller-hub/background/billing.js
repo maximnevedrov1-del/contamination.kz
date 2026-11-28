@@ -585,11 +585,14 @@ export async function ads({ force = false } = {}) {
     return NO_ADS;
   }
 }
-/** Aggregate counter only (server stores +1 per campaign per day, nothing about the caller). Fire and forget. */
-export async function adEvent({ id, event }) {
+/**
+ * Advertising measurement (Stage 07). Sends ONLY the campaign id, the event kind and the random per-page-view token made by
+ * shared/ad-tracker.js; the server validates, de-duplicates and keeps aggregate counters (037/038). Fire and forget: never throws.
+ */
+export async function adEvent({ id, event, view }) {
   try {
-    if (!['impression', 'click'].includes(event) || !Number.isSafeInteger(Number(id))) return false;
-    return (await rpc('ad_record', { p_campaign: Number(id), p_event: event })) === true;
+    if (!['impression', 'viewable', 'click'].includes(event) || !Number.isSafeInteger(Number(id)) || typeof view !== 'string' || !/^[0-9a-f]{32}$/.test(view)) return false;
+    return (await rpc('ad_track', { p_campaign: Number(id), p_event: event, p_view: String(view) })) === true;
   } catch {
     return false;
   }

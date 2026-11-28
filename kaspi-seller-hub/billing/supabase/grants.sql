@@ -93,7 +93,8 @@ grant execute on function
   public.get_entitlements(), public.create_supporter_invoice(int,text), public.cancel_supporter(), public.resume_supporter(),
   public.admin_set_supporter_payments(boolean),
   public.admin_ad_list(text), public.admin_ad_save(bigint,jsonb), public.admin_ad_set_status(bigint,text), public.admin_ad_config(boolean,text[],text[]),
-  public.admin_ad_stats(bigint,int), public.get_ads(), public.ad_record(bigint,text)
+  public.admin_ad_stats(bigint,int), public.get_ads(),
+  public.ad_track(bigint,text,text), public.admin_ad_report(date,date,bigint), public.admin_ad_daily(date,date,bigint), public.admin_ad_export(date,date,bigint,text)
 to authenticated;
 
 -- 4. server side only (Telegram bot Edge Function, ops-alert job, retention job): service_role
