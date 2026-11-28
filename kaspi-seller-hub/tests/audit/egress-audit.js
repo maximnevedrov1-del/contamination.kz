@@ -44,6 +44,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------------------------------------ canaries */
+const SUMS = (() => { const a = [987654, 456789, 111222, 345678]; const out = new Set(); for (let m = 1; m < 16; m++) { const sub = a.filter((_, i) => m & (1 << i)); if (sub.length > 1) out.add(String(sub.reduce((x, y) => x + y, 0))); } return [...out]; })(); // every possible per-day revenue sum of the API orders (Telegram digest)
 const C = {
   BUYER_NAME: ['CANARY-BUYER-ИВАНОВ', 'CANARY-BUYER-ПЕТРОВ', 'CANARY-BUYER-СИДОРОВ', 'CANARY-BUYER-'],
   BUYER_PHONE: ['7010009911', '7010009922', '+7 701 000 9911', '701 000 9911'],
@@ -59,13 +60,15 @@ const C = {
   KASPI_TOKEN: ['CANARY-KASPI-TOKEN-0001'],
   STAFF_NAME_EMAIL: ['CANARY-STAFF', 'canary-packer@example.test'],
   OWNER_EMAIL: ['owner-canary@example.test'],
+  OWNER_PHONE: ['+7 777 000 5555', '77770005555'],
+  REVENUE_SUM: SUMS,
   TICKET_TEXT: ['CANARY-TICKET-TEXT'],
   CHAT_TEXT: ['CANARY-CHAT-MESSAGE', 'CANARY-CHAT-PREVIEW'],
   BACKUP_PASSPHRASE: ['CANARY-PASSPHRASE-XYZ'],
   FEEDBACK_TEXT: ['CANARY-FEEDBACK'],
   CATEGORY_DESC: ['CANARY-DESCRIPTION'],
 };
-const NUMERIC = new Set(['PRICE_987654', 'PRICE_456789', 'PURCHASE_COST_123456', 'ORDER_CODE', 'BUYER_PHONE']);
+const NUMERIC = new Set(['REVENUE_SUM', 'OWNER_PHONE', 'PRICE_987654', 'PRICE_456789', 'PURCHASE_COST_123456', 'ORDER_CODE', 'BUYER_PHONE']);
 const TOKEN = 'CANARY-KASPI-TOKEN-0001';
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 // identifiers DERIVED from the Kaspi token (see shared/store-key.js)
@@ -318,6 +321,7 @@ function makeCopy() {
   const dst = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-ext-'));
   execFileSync('tar', ['-C', ROOT, '--exclude=./tests', '--exclude=./dist', '--exclude=./.git', '--exclude=./docs', '--exclude=./site-deploy', '--exclude=./site-landing', '--exclude=./site-widgets', '--exclude=./tools', '--exclude=./node_modules', '-cf', path.join(dst, '..', path.basename(dst) + '.tar'), '.']);
   execFileSync('tar', ['-C', dst, '-xf', path.join(dst, '..', path.basename(dst) + '.tar')]);
+  fs.rmSync(path.join(dst, '..', path.basename(dst) + '.tar'), { force: true });
   const f = path.join(dst, 'shared/billing-config.js');
   const src = fs.readFileSync(f, 'utf8');
   const out = src.replace(/^  licenseKeys: \[[\s\S]*?\n  \],/m, '  licenseKeys: [],');
@@ -450,20 +454,6 @@ async function step(name, fn) {
     return JSON.stringify(r1).slice(0, 100);
   });
 
-  // 12. cabinet tab with buyer names (content script reads the DOM, XHR tap) -> chat
-  await step('12 Kaspi cabinet tab (content scripts) + chat read/send', async () => {
-    const cab = await ctx.newPage();
-    await cab.goto('https://kaspi.kz/mc/', { waitUntil: 'load' });
-    await cab.evaluate(() => { const x = new XMLHttpRequest(); x.open('GET', '/mc/invoice/1'); x.send(); }).catch(() => {});
-    await sleep(3000);
-    await msg('ui:sync'); await sleep(3000);
-    const l = await msg('ui:chatList');
-    const first = l?.list?.[0] || l?.conversations?.[0];
-    if (first) { await msg('ui:chatThread', { shopId: first.shopId, id: first.id, conversationId: first.conversationId || first.id }); await msg('ui:chatSend', { shopId: first.shopId, id: first.id, conversationId: first.conversationId || first.id, text: 'CANARY-CHAT-MESSAGE' }); }
-    await cab.close();
-    return JSON.stringify(l).slice(0, 200);
-  });
-
   // 13. telemetry: UX events (UI-driven + visibility flush), funnel, usage, error report, digest, health
   await step('13 UX telemetry (click + hide-page flush) and funnel events', async () => {
     await route('help', 600);
@@ -480,6 +470,21 @@ async function step(name, fn) {
     await d.evaluate(() => chrome.alarms.create('ksh-health', { when: Date.now() + 300 }));
     await sleep(5000);
   });
+  // 12. cabinet tab with buyer names (content script reads the DOM, XHR tap) -> chat
+  await step('12 Kaspi cabinet tab (content scripts) + chat read/send', async () => {
+    const cab = await ctx.newPage();
+    await cab.goto('https://kaspi.kz/mc/', { waitUntil: 'load' });
+    await cab.evaluate(() => { const x = new XMLHttpRequest(); x.open('GET', '/mc/invoice/1'); x.send(); }).catch(() => {});
+    await sleep(3000);
+    await msg('ui:sync'); await sleep(3000);
+    const l = await msg('ui:chatList');
+    const first = l?.list?.[0] || l?.conversations?.[0];
+    if (first) { await msg('ui:chatThread', { shopId: first.shopId, id: first.id, conversationId: first.conversationId || first.id }); await msg('ui:chatSend', { shopId: first.shopId, id: first.id, conversationId: first.conversationId || first.id, text: 'CANARY-CHAT-MESSAGE' }); }
+    await cab.close();
+    return JSON.stringify(l).slice(0, 200);
+  });
+
+  await step('14b second health/digest alarm after cabinet data exists', async () => { await d.evaluate(() => chrome.alarms.create('ksh-health', { when: Date.now() + 300 })); await sleep(4500); });
   await step('15 client error report (licence check fails w/o cache)', async () => {
     state.failLicense = true;
     await d.evaluate(() => chrome.storage.local.remove('ksh.license'));
@@ -488,8 +493,8 @@ async function step(name, fn) {
     state.failLicense = false;
     await msg('ui:billingState', { force: true });
   });
-  await step('15b sync-alarm error report path (alarm ksh-sync with unreachable Kaspi)', async () => 'see steps: not forceable without breaking sync()');
 
+  await step('15c page error containing buyer name is written to the error journal (synthetic probe: does journal text reach the ticket report?)', async () => { await msg('ui:logError', { where: 'dashboard', message: 'CANARY-BUYER-ИВАНОВ page error' }); await msg('ui:diagnostics'); });
   // 16. support: ticket with technical report, service status, tickets, feedback
   await step('16 support ticket with diagnostics report + tickets + service status + feedback', async () => {
     const diag = await msg('ui:diagnostics');
@@ -514,10 +519,11 @@ async function step(name, fn) {
   await step('18 Telegram link/settings/unlink, ads, supporter, referral, plans, invoice', async () => {
     await msg('ui:tgStatus', { force: true }); await msg('ui:tgLink'); await msg('ui:tgSettings', { digest: true, alerts: true }); await msg('ui:tgUnlink'); await msg('ui:tgStatus', { force: true });
     await msg('ui:adsGet', { force: true }); await msg('ui:adsEvent', { id: 1, event: 'impression', view: crypto.randomBytes(16).toString('hex') }); await msg('ui:adsEvent', { id: 1, event: 'click', view: crypto.randomBytes(16).toString('hex') });
-    await msg('ui:supporterGet', { force: true }); await msg('ui:supportGet', { force: true }); await msg('ui:supporterCreate', { months: 1, phone: '+7 701 000 9911' });
+    await msg('ui:supporterGet', { force: true }); await msg('ui:supportGet', { force: true }); await msg('ui:supporterCreate', { months: 1, phone: '+7 777 000 5555' });
     await msg('ui:billingReferral'); await msg('ui:billingApplyReferral', { code: 'SP-AAAAAA' });
     await msg('ui:upgradeQuote', { stores: 2 }); await msg('ui:trialBoost'); await msg('ui:cancelFlow', { reason: 'too_expensive', outcome: 'cancel', comment: 'CANARY-FEEDBACK' }); await msg('ui:resumeSubscription');
-    await msg('ui:billingSetPhone', { phone: '+7 701 000 9911' }); await msg('ui:billingCreateInvoice', { stores: 1, months: 1, phone: '+7 701 000 9911' }); await msg('ui:billingAcceptTerms');
+    await msg('ui:billingSetPhone', { phone: '+7 777 000 5555' }); await msg('ui:billingCreateInvoice', { stores: 1, months: 1, phone: '+7 777 000 5555' }); await msg('ui:billingAcceptTerms');
+    await msg('ui:supporterCancel'); await msg('ui:supporterResume'); await msg('ui:billingCancelInvoice', { id: 1 }); await msg('ui:billingAddon', { total: 2 }); await msg('ui:teamUpdate', { id: 1, name: 'CANARY-STAFF', shopIds: [apiShopId], canAccept: false });
   });
 
   // 19. backup export/restore (local file), phone transfer
@@ -532,33 +538,49 @@ async function step(name, fn) {
     const q = await msg('ui:qrTransfer');
     return JSON.stringify({ backup: !!backup, spbackup: sp?.ok, qrOk: q?.ok });
   });
-  await step('20 settings: update store, clear cache, sync again', async () => { await msg('ui:updateStore', { shopId: apiShopId, patch: { alias: 'CANARY-STORE-ALIAS' } }); await msg('ui:sync'); await settle(3000); await msg('ui:clearCache'); });
-  await step('21 diagnostics/log errors from pages', async () => { await msg('ui:logError', { where: 'dashboard', message: 'CANARY-BUYER-ИВАНОВ page error' }); await msg('ui:diagnostics'); });
+  await step('20 settings: update store, clear cache, sync again', async () => { await msg('ui:updateStore', { shopId: apiShopId, patch: { alias: 'CANARY-STORE-ALIAS' } }); await msg('ui:sync'); await settle(3000); });
   await step('22 phone-app link + offer/privacy/WhatsApp/Telegram links in UI (hrefs only; not followed)', async () => {
     const hrefs = [];
     for (const r of ['account', 'help', 'settings', 'home', 'catalog']) { await route(r, 700); hrefs.push(...(await d.evaluate(() => [...document.querySelectorAll('a[href^="http"]')].map((a) => a.href)))); }
     return [...new Set(hrefs)].join(' | ');
   });
-  await step('23 sign out', async () => { await msg('ui:billingLogout'); });
-  await settle(3000);
-
-  /* ---- storage / profile dumps (from the extension origin, while the browser is still open) ---- */
-  FLOW = 'dump';
-  const dumpPage = await ctx.newPage(); await dumpPage.goto(`${EXT}/dashboard/dashboard.html#home`); await sleep(1500);
-  const dump = await dumpPage.evaluate(async () => {
-    const local = await chrome.storage.local.get(null);
-    const sess = await chrome.storage.session.get(null).catch(() => ({}));
-    const ls = {}; for (let i = 0; i < localStorage.length; i++) ls[localStorage.key(i)] = localStorage.getItem(localStorage.key(i));
-    const idb = await (indexedDB.databases ? indexedDB.databases() : []);
-    const caches_ = await caches.keys();
-    let keyInfo = null;
-    try {
-      keyInfo = await new Promise((ok) => { const r = indexedDB.open('ksh-secrets'); r.onsuccess = () => { try { const tx = r.result.transaction('keys'); const g = tx.objectStore('keys').get('apiTokens'); g.onsuccess = () => ok({ type: Object.prototype.toString.call(g.result), extractable: g.result && g.result.extractable, algorithm: g.result && g.result.algorithm && g.result.algorithm.name }); g.onerror = () => ok('err'); } catch (e) { ok('err:' + e.message); } }; r.onerror = () => ok('open-err'); });
-    } catch (e) { keyInfo = 'exc'; }
-    return { local, sess, ls, idb, caches: caches_, keyInfo, usage: await navigator.storage.estimate() };
+  await step('22b warehouse computer: owner PIN, staff verify (OTP) + team_join + team_check, packing log', async () => {
+    await msg('ui:warehouseSet', { enabled: true, pin: '4321' });
+    await msg('ui:ownerUnlock', { pin: '4321' });
+    const v = await msg('ui:staffVerify', { email: 'canary-packer@example.test', code: state.otpCode, pin: '2468' });
+    await msg('ui:staffCheck'); 
+    await msg('ui:staffLogout'); await msg('ui:ownerUnlock', { pin: '4321' }); await msg('ui:warehouseSet', { enabled: false });
+    return JSON.stringify(v).slice(0, 160);
   });
-  const sw2 = ctx.serviceWorkers()[0];
-  void sw2;
+  await settle(2000);
+  const dumpState = async (label) => {
+    const pg = await ctx.newPage(); await pg.goto(`${EXT}/dashboard/dashboard.html#home`); await sleep(1500);
+    const r = await pg.evaluate(async () => {
+      const local = await chrome.storage.local.get(null);
+      const sess = await chrome.storage.session.get(null).catch(() => ({}));
+      const ls = {}; for (let i = 0; i < localStorage.length; i++) ls[localStorage.key(i)] = localStorage.getItem(localStorage.key(i));
+      const idb = await (indexedDB.databases ? indexedDB.databases() : []);
+      const caches_ = await caches.keys();
+      let keyInfo = null;
+      try {
+        keyInfo = await new Promise((ok) => { const r = indexedDB.open('ksh-secrets'); r.onsuccess = () => { try { const tx = r.result.transaction('keys'); const g = tx.objectStore('keys').get('apiTokens'); g.onsuccess = () => ok({ type: Object.prototype.toString.call(g.result), extractable: g.result && g.result.extractable, algorithm: g.result && g.result.algorithm && g.result.algorithm.name }); g.onerror = () => ok('err'); } catch (e) { ok('err:' + e.message); } }; r.onerror = () => ok('open-err'); });
+      } catch (e) { keyInfo = 'exc'; }
+      return { local, sess, ls, idb, caches: caches_, keyInfo };
+    });
+    await pg.close();
+    r.label = label;
+    return r;
+  };
+  FLOW = 'dump A (signed in, end of use)';
+  const dumpA = await dumpState('A: end of use, signed in');
+  // copy of the profile while the browser is still running (LevelDB WAL is readable), for the on-disk grep of state A
+  const profA = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-profileA-'));
+  try { fs.cpSync(profile, profA, { recursive: true, filter: (src) => !/(Cache|Code Cache|GPUCache|Singleton|ShaderCache|DawnCache)/.test(src) }); } catch (e) { console.log('profile copy warn', e.message); }
+  await step('23 clear cache (ui:clearCache) then sign out', async () => { await msg('ui:clearCache'); await settle(1000); await msg('ui:billingLogout'); });
+  await settle(3000);
+  FLOW = 'dump B (after clearCache + sign-out)';
+  const dumpB = await dumpState('B: after clear cache + sign out');
+  const dump = dumpA;
   await ctx.close();
   front.close();
 
@@ -581,10 +603,11 @@ async function step(name, fn) {
       if (p.startsWith('/functions/')) return 'supabase.co /functions (telegram-bot)';
       return 'supabase.co other';
     }
+    if (/(^|\.)(google\.com|googleapis\.com|gstatic\.com|googleusercontent\.com)$/.test(e.host)) return 'chromium-internal (browser itself, not the extension)';
     return e.host;
   };
   const endpointOf = (e) => {
-    const p = e.path.split('?')[0].replace(/\/(\d{6,})(?=\/|$)/g, '/<n>').replace(/\/[A-Za-z0-9+/=]{20,}(?=\/|$)/g, '/<id>').replace(/\/(feed-[^/]+)\/[^/]+\.xml$/, '/<feed>/<shop>.xml').replace(/-\d{6,}\//, '-<code>/');
+    const p = e.path.split('?')[0].split('/').map((seg) => (/^[A-Za-z0-9+=_-]{16,}$/.test(seg) && /\d/.test(seg) && /[A-Za-z]/.test(seg) && seg !== 'classification' ? '<id>' : /^\d{6,}(\.pdf|\.jpg)?$/.test(seg) ? seg.replace(/^\d+/, '<n>') : /^-\d{6,}$/.test(seg) ? '-<code>' : /^e-\d$/.test(seg) ? 'e-<n>' : seg)).join('/').replace(/\/feed-[^/]+\/[^/]+\.xml$/, '/<feed>/<shop>.xml');
     return `${e.method}${e.preflight ? '(preflight)' : ''} ${e.host}${p}`;
   };
   const scanEntry = (e) => {
@@ -603,6 +626,7 @@ async function step(name, fn) {
   };
   for (const e of LOG) { e.group = groupOf(e); e.endpoint = endpointOf(e); e.canaries = scanEntry(e); }
   const real = LOG.filter((e) => e.host !== 'egress-probe.invalid');
+  const ext = real.filter((e) => e.group !== 'chromium-internal (browser itself, not the extension)');
 
   // requests.jsonl (masked)
   const masked = real.map((e) => ({ id: e.id, t: e.t, flow: e.flow, scheme: e.scheme, method: e.method, host: e.host, path: e.path, preflight: e.preflight, headers: Object.fromEntries(Object.entries(e.headers).map(([k, v]) => [k, mask(k, v)])), body: e.body, bodyBytes: e.bodyBytes, group: e.group, endpoint: e.endpoint, canaries_found: e.canaries }));
@@ -610,22 +634,31 @@ async function step(name, fn) {
   fs.writeFileSync(path.join(OUT, 'pw-route-log.jsonl'), PW.map((m) => JSON.stringify(m)).join('\n') + '\n');
 
   // canary matrix
-  const groups = [...new Set(real.filter((e) => !e.preflight).map((e) => e.group))];
+  const groups = [...new Set(real.filter((e) => !e.preflight).map((e) => e.group))].sort((a, b) => (a.startsWith('chromium') ? 1 : 0) - (b.startsWith('chromium') ? 1 : 0) || a.localeCompare(b));
   const cell = (t, g) => {
     const rs = real.filter((e) => e.group === g && !e.preflight);
     const hit = rs.filter((e) => e.canaries[t]);
-    if (!hit.length) return `not found (${rs.length} req)`;
+    if (!hit.length) return `no (${rs.length})`;
     const ids = hit.map((e) => e.id);
     const locs = [...new Set(hit.flatMap((e) => e.canaries[t]))].join('+');
     return `**FOUND** ${locs}: ${ids.length > 6 ? ids.slice(0, 6).join(',') + `,… (${ids.length})` : ids.join(',')}`;
   };
-  let md = `# Canary matrix (rows = canary type, columns = destination group)\n\nGenerated ${new Date().toISOString()} by tests/audit/egress-audit.js. ${real.length} requests (${real.filter((e) => e.preflight).length} CORS preflights) to ${new Set(real.map((e) => e.host)).size} distinct hosts. FOUND = canary (raw / URL-encoded / JSON \\u-escaped / base64) present in URL, headers or body of the listed request ids (see requests.jsonl).\n\n`;
+  let md = `# Canary matrix (rows = canary type, columns = destination group)\n\nGenerated ${new Date().toISOString()} by tests/audit/egress-audit.js. ${real.length} requests (${real.filter((e) => e.preflight).length} CORS preflights) to ${new Set(real.map((e) => e.host)).size} distinct hosts. no (N) = not found among N requests of that group. FOUND = canary (raw / URL-encoded / JSON \\u-escaped / base64) present in URL, headers or body of the listed request ids (see requests.jsonl).\n\n`;
   md += `| canary | ${groups.join(' | ')} |\n|---|${groups.map(() => '---').join('|')}|\n`;
   for (const t of types) md += `| ${t} (${C[t].slice(0, 2).join(' / ')}) | ${groups.map((g) => cell(t, g)).join(' | ')} |\n`;
   md += `\n## Per-endpoint detail (endpoint x canaries found; requests=count; preflights excluded)\n\n| endpoint | requests | canaries found (ids) |\n|---|---|---|\n`;
   const eps = new Map();
   for (const e of real.filter((x) => !x.preflight)) { const k = e.endpoint; if (!eps.has(k)) eps.set(k, { n: 0, hit: {} }); const o = eps.get(k); o.n++; for (const t of Object.keys(e.canaries)) (o.hit[t] ||= []).push(e.id); }
   for (const [k, o] of eps) md += `| ${k} | ${o.n} | ${Object.entries(o.hit).map(([t, ids]) => `${t}${Object.keys(o.hit).length ? '' : ''} [${ids.slice(0, 3).join(',')}${ids.length > 3 ? ',…' : ''}]`).join('; ') || '-'} |\n`;
+  md += `\n## Server-bound telemetry bodies (verbatim, for reading what the aggregates contain)\n\n`;
+  for (const fn of ['digest_report', 'health_report', 'usage_report', 'report_client_error', 'track_ux_events', 'track_funnel_event', 'get_license', 'ticket_create', 'team_invite']) {
+    const rs = real.filter((e) => e.path.endsWith('/rpc/' + fn) && !e.preflight);
+    md += `### ${fn} (${rs.length} requests)\n\n`;
+    for (const e of rs.slice(0, 4)) md += `- ${e.id} [${e.flow}] \`${e.body.slice(0, 900).replace(/\n/g, ' ')}\`\n`;
+    md += '\n';
+  }
+  const al = real.filter((e) => e.path.includes('/telegram-bot/alert'));
+  md += `### telegram-bot/alert (${al.length} requests)\n\n` + al.slice(0, 3).map((e) => `- ${e.id} \`${e.body}\``).join('\n') + '\n';
   fs.writeFileSync(path.join(OUT, 'canary-matrix.md'), md);
 
   // endpoints.md
@@ -640,47 +673,52 @@ async function step(name, fn) {
   }
   fs.writeFileSync(path.join(OUT, 'endpoints.md'), ep);
 
-  // storage dump
-  const scanObj = (label, obj) => {
+  // storage dump (A = end of use, B = after clear cache + sign out)
+  const scanObj = (obj) => {
     const txt = JSON.stringify(obj);
     const hitsByType = {};
     for (const t of types) { const h = scanText(t, txt); if (h.length) hitsByType[t] = h.slice(0, 3); }
     return hitsByType;
   };
-  let sd = `# Local storage dump (after all flows)\n\nchrome.storage.local keys: ${Object.keys(dump.local).length}; session keys: ${Object.keys(dump.sess).length}; localStorage keys: ${Object.keys(dump.ls).length}\n\nIndexedDB databases (extension origin): ${JSON.stringify(dump.idb)}\nCache Storage: ${JSON.stringify(dump.caches)}\nIDB 'ksh-secrets/keys/apiTokens' value: ${JSON.stringify(dump.keyInfo)}\n\n## Canaries stored in plaintext, per chrome.storage.local key\n\n| key | size (chars) | canaries present (plaintext JSON scan) |\n|---|---|---|\n`;
-  for (const [k, v] of Object.entries(dump.local)) { const h = scanObj(k, v); sd += `| ${k} | ${JSON.stringify(v).length} | ${Object.keys(h).join(', ') || '-'} |\n`; }
-  sd += `\n## chrome.storage.session\n\n| key | size | canaries |\n|---|---|---|\n`;
-  for (const [k, v] of Object.entries(dump.sess)) { const h = scanObj(k, v); sd += `| ${k} | ${JSON.stringify(v).length} | ${Object.keys(h).join(', ') || '-'} |\n`; }
-  sd += `\n## localStorage\n\n${Object.entries(dump.ls).map(([k, v]) => `- ${k} = ${String(v).slice(0, 120)} ${Object.keys(scanObj(k, v)).join(',')}`).join('\n') || '(empty)'}\n`;
-  const tok = dump.local['ksh.apiTokens'];
-  sd += `\n## Kaspi API token at rest\n\n\`ksh.apiTokens\` = ${JSON.stringify(tok)?.slice(0, 400)}\n\n- plaintext canary KASPI_TOKEN anywhere in chrome.storage.local: ${JSON.stringify(dump.local).includes(TOKEN) ? '**YES**' : 'no'}\n- value format enc1:<iv>:<ciphertext> (AES-GCM, key = non-extractable CryptoKey in IndexedDB ksh-secrets): ${tok && Object.values(tok).every((v) => String(v).startsWith('enc1:')) ? 'yes' : 'NO'}\n- last 4 chars stored in plaintext in settings (store.api.last4): ${JSON.stringify(dump.local['ksh.settings'] || {}).includes('"last4":"0001"') ? 'yes' : 'no'}\n- SHA-256 token hash stored (api.tokenHash): ${JSON.stringify(dump.local['ksh.settings'] || {}).includes(TOKEN_HASH) ? 'yes' : 'no'}\n- Supabase session (access/refresh token) stored in plaintext under ksh.session: ${dump.local['ksh.session'] ? 'present (cleared at sign-out in step 23: ' + (dump.local['ksh.session'] ? 'NOT cleared' : 'cleared') + ')' : 'absent (sign-out removed it)'}\n`;
-  fs.writeFileSync(path.join(OUT, 'storage-dump.md'), sd);
-  fs.writeFileSync(path.join(OUT, 'storage-local.json'), JSON.stringify(dump, null, 1));
+  const dumpMd = (dm) => {
+    let o = `## Dump ${dm.label}\n\nchrome.storage.local keys: ${Object.keys(dm.local).length}; chrome.storage.session keys: ${Object.keys(dm.sess).length}; localStorage keys (extension origin): ${Object.keys(dm.ls).length}\nIndexedDB databases (extension origin): ${JSON.stringify(dm.idb)}\nCache Storage: ${JSON.stringify(dm.caches)}\nIDB ksh-secrets/keys/apiTokens: ${JSON.stringify(dm.keyInfo)}\n\n### chrome.storage.local (plaintext JSON scan)\n\n| key | size (chars) | canaries present |\n|---|---|---|\n`;
+    for (const [k, v] of Object.entries(dm.local)) o += `| ${k} | ${JSON.stringify(v).length} | ${Object.keys(scanObj(v)).join(', ') || '-'} |\n`;
+    o += `\n### chrome.storage.session\n\n| key | size | canaries |\n|---|---|---|\n`;
+    for (const [k, v] of Object.entries(dm.sess)) o += `| ${k} | ${JSON.stringify(v).length} | ${Object.keys(scanObj(v)).join(', ') || '-'} |\n`;
+    o += `\n### localStorage\n\n${Object.entries(dm.ls).map(([k, v]) => `- ${k} = ${String(v).slice(0, 120)}`).join('\n') || '(empty)'}\n`;
+    const tok = dm.local['ksh.apiTokens'];
+    o += `\n### Kaspi API token at rest\n\n\`ksh.apiTokens\` = ${JSON.stringify(tok)?.slice(0, 300)}\n\n- plaintext KASPI_TOKEN canary anywhere in chrome.storage.local: ${JSON.stringify(dm.local).includes(TOKEN) ? '**YES**' : 'no'}; in chrome.storage.session: ${JSON.stringify(dm.sess).includes(TOKEN) ? '**YES**' : 'no'}\n- value format enc1:<iv>:<ciphertext> (AES-GCM; key = non-extractable CryptoKey in IndexedDB ksh-secrets): ${tok && Object.values(tok).length && Object.values(tok).every((v) => String(v).startsWith('enc1:')) ? 'yes' : 'n/a or NO'}\n- last 4 chars in plaintext (settings store.api.last4): ${JSON.stringify(dm.local['ksh.settings'] || {}).includes('"last4":"0001"') ? 'yes' : 'no'}\n- SHA-256 token hash stored in plaintext (store.api.tokenHash): ${JSON.stringify(dm.local['ksh.settings'] || {}).includes(TOKEN_HASH) ? 'yes' : 'no'}\n- Supabase session tokens (ksh.session) in plaintext: ${dm.local['ksh.session'] ? 'PRESENT: ' + JSON.stringify(Object.keys(dm.local['ksh.session'])) : 'absent'}\n- ksh.snapshots (order/customer cache) present: ${Object.keys(dm.local).filter((k) => /snap/i.test(k)).join(', ') || 'no'}\n\n`;
+    return o;
+  };
+  fs.writeFileSync(path.join(OUT, 'storage-dump.md'), `# Local storage dump\n\n` + dumpMd(dumpA) + dumpMd(dumpB));
+  fs.writeFileSync(path.join(OUT, 'storage-local.json'), JSON.stringify({ A: dumpA, B: dumpB }, null, 1));
 
   // ui visible texts: canaries visible inside the dashboard DOM
-  let uv = '# Canaries visible in the dashboard DOM per page (data shown to the user on this device)\n\n| page | canaries visible |\n|---|---|\n';
-  for (const [k, v] of Object.entries(visible)) { const h = scanObj(k, v); uv += `| ${k} | ${Object.keys(h).join(', ') || '-'} |\n`; }
+  let uv = '# Canaries visible in the dashboard DOM per page (data shown to the user on this device) and in local files\n\n| page / local artefact | canaries present |\n|---|---|\n';
+  for (const [k, v] of Object.entries(visible)) uv += `| ${k} | ${Object.keys(scanObj(v)).join(', ') || '-'} |\n`;
   fs.writeFileSync(path.join(OUT, 'ui-visible.md'), uv);
 
-  // profile grep (files on disk, after the browser closed)
-  const files = [];
-  (function walk(dir) { for (const n of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, n.name); if (n.isDirectory()) walk(p); else if (n.isFile()) files.push(p); } })(profile);
-  const probes = { KASPI_TOKEN: TOKEN, TOKEN_SHA256: TOKEN_HASH, STORE_NAME: 'CANARY-STORE', BUYER_NAME: 'CANARY-BUYER-', BUYER_NAME_cyr: 'ИВАНОВ', PRODUCT_NAME: 'CANARY-PRODUCT-', SKU: 'CANARY-SKU-', SUPPLIER: 'CANARY-SUPPLIER', BUYER_PHONE: '7010009911', BUYER_ADDRESS: 'CANARY-ADDR', PASSPHRASE: 'CANARY-PASSPHRASE-XYZ', TICKET_TEXT: 'CANARY-TICKET-TEXT', OWNER_EMAIL: 'owner-canary@example.test' };
-  const found = {};
-  for (const f of files) {
-    let buf; try { if (fs.statSync(f).size > 300e6) continue; buf = fs.readFileSync(f); } catch { continue; }
-    for (const [k, s] of Object.entries(probes)) {
-      for (const enc of ['utf8', 'utf16le']) if (buf.includes(Buffer.from(s, enc))) (found[k] ||= new Set()).add(path.relative(profile, f) + ` [${enc}]`);
+  // profile grep (files on disk): A = copy taken while running (signed in), B = after browser closed (post clear+sign-out)
+  const probes = { KASPI_TOKEN: TOKEN, TOKEN_SHA256: TOKEN_HASH, STORE_NAME: 'CANARY-STORE', BUYER_NAME_prefix: 'CANARY-BUYER-', BUYER_NAME_cyr: 'ИВАНОВ', PRODUCT_NAME: 'CANARY-PRODUCT-', SKU: 'CANARY-SKU-', SUPPLIER: 'CANARY-SUPPLIER', PURCHASE_COST_in_costs: '"CANARY-SKU-1":123456', BUYER_PHONE: '7010009911', BUYER_ADDRESS: 'CANARY-ADDR', BACKUP_PASSPHRASE: 'CANARY-PASSPHRASE-XYZ', TICKET_TEXT: 'CANARY-TICKET-TEXT', OWNER_EMAIL: 'owner-canary@example.test', SUPABASE_SESSION_JWT_header: 'eyJhbGciOiJub25lIn0' };
+  const grepDir = (dir) => {
+    const files = [];
+    (function walk(d0) { for (const n of fs.readdirSync(d0, { withFileTypes: true })) { const q = path.join(d0, n.name); if (n.isDirectory()) walk(q); else if (n.isFile()) files.push(q); } })(dir);
+    const found = {};
+    for (const f of files) {
+      let buf; try { if (fs.statSync(f).size > 300e6) continue; buf = fs.readFileSync(f); } catch { continue; }
+      for (const [k, sx] of Object.entries(probes)) for (const enc of ['utf8', 'utf16le']) if (buf.includes(Buffer.from(sx, enc))) (found[k] ||= new Set()).add(path.relative(dir, f) + ` [${enc}]`);
     }
-  }
-  let pg = `# Profile directory grep (${files.length} files, browser closed)\n\nNOTE: LevelDB (.ldb) tables may be Snappy-compressed, so absence in .ldb is weaker evidence than presence; chrome.storage dump (storage-dump.md) is the authoritative logical content. Positive control: STORE_NAME is stored in plaintext in ksh.settings.\n\n| probe | files containing it |\n|---|---|\n`;
-  for (const k of Object.keys(probes)) pg += `| ${k} (\`${probes[k].slice(0, 40)}\`) | ${found[k] ? [...found[k]].slice(0, 8).join('<br>') : 'not found'} |\n`;
+    return { n: files.length, found };
+  };
+  const gA = grepDir(profA), gB = grepDir(profile);
+  let pg = `# Profile directory grep\n\nA = copy of the profile taken while signed in (${gA.n} files); B = profile after clear cache + sign-out + browser closed (${gB.n} files). Searched as UTF-8 and UTF-16LE. LevelDB .ldb tables may be Snappy-compressed (absence there is weaker evidence); positive controls: STORE_NAME / SKU are plaintext in chrome.storage and are found in the LevelDB write-ahead .log.\n\n| probe | A: files containing it | B: files containing it |\n|---|---|---|\n`;
+  for (const k of Object.keys(probes)) pg += `| ${k} (\`${probes[k].slice(0, 36)}\`) | ${gA.found[k] ? [...gA.found[k]].slice(0, 6).join('<br>') : 'not found'} | ${gB.found[k] ? [...gB.found[k]].slice(0, 6).join('<br>') : 'not found'} |\n`;
   fs.writeFileSync(path.join(OUT, 'profile-grep.md'), pg);
 
   fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify({ steps, lastAnswers: SEND, pageErrors: errs.slice(0, 30), pw_route_requests: PW.length, server_requests: real.length }, null, 1));
-  const summary = { requests: real.length, preflights: real.filter((e) => e.preflight).length, hosts: [...new Set(real.map((e) => e.host))], endpoints: seen.size, steps_ok: steps.filter((s) => s.ok).length, steps_failed: steps.filter((s) => !s.ok).map((s) => s.step) };
+  const summary = { requests: real.length, preflights: real.filter((e) => e.preflight).length, hosts: [...new Set(real.map((e) => e.host))], extension_requests: ext.length, endpoints: seen.size, steps_ok: steps.filter((s) => s.ok).length, steps_failed: steps.filter((s) => !s.ok).map((s) => s.step) };
   fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 1));
   console.log(JSON.stringify(summary, null, 1));
-  try { fs.rmSync(profile, { recursive: true, force: true }); fs.rmSync(extDir, { recursive: true, force: true }); } catch { /* ignore */ }
+  try { fs.rmSync(profA, { recursive: true, force: true }); fs.rmSync(profile, { recursive: true, force: true }); fs.rmSync(extDir, { recursive: true, force: true }); } catch { /* ignore */ }
   process.exit(0);
 })().catch((e) => { console.error('AUDIT FAILED', e); process.exit(1); });
