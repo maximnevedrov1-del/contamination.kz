@@ -28,6 +28,8 @@ Last updated: 2026-11-29 · Repo HEAD at indexing: `0b10b8f` (Stage 06) · Branc
 | 11 | `11-landing-page.md` | see git log (Stage 11) | Landing repositioned as free platform; node test 83/83 + 9 browser suites; **deploy gated on releases 035/036 + extension and on legal text (FND-080, FND-027)** |
 Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **11–15**: no reports yet. Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
 
+Referral attribution/anti-abuse (migration `040`, FEAT-35/36, D-045…048, FND-115…118, T-040/041, DF-23): built on branch `claude/magical-maxwell-6yq76b` after the Stage 04/05 base; no stage report (registries only); **not deployed**.
+
 ## Task ownership (deduplication)
 | Task | Owns | Must reuse (do not redo) |
 |---|---|---|
