@@ -5,12 +5,15 @@
  * citation footer (source + date) · CTA to the main platform. Imports: none.
  */
 import { LANGS } from './i18n.js';
+import { relatedSlugs } from './related.js';
+import { TOOLS } from './calc-adapter.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Public URLs. RU at /tools/…, KZ at /kk/tools/…; the CTA goes to the main site in the same language. */
 export const toolsHref = (lang, slug = '') => `${LANGS[lang].prefix}/tools/${slug ? `${slug}/` : ''}`;
 export const platformHref = (lang) => `${LANGS[lang].prefix}/`;
+export const trustHref = (lang) => `${LANGS[lang].prefix}/trust/`;
 const otherLang = (lang) => (lang === 'kk' ? 'ru' : 'kk');
 
 const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : unit === 'x' ? `${t.num(v)}×` : unit === 'mp' ? t(`shell.mp.${v}`) : unit === 'i18n' ? t(v) : t.num(v));
@@ -46,9 +49,17 @@ export function renderCitation(tool, t) {
     `<p><strong>${esc(t('shell.updatedLabel'))}:</strong> <time datetime="${esc(tool.source.updated)}">${esc(tool.source.updated)}</time></p></footer>`;
 }
 
+/** Internal links to related tools (same HTML is pre-rendered into the static page by the build). */
+export function renderRelated(tool, lang, t) {
+  const items = relatedSlugs(tool.slug).map((s) => TOOLS.find((x) => x.slug === s)).filter(Boolean)
+    .map((x) => `<li><a href="${toolsHref(lang, x.slug)}">${esc(t(`tools.${x.id}.title`))}</a></li>`).join('');
+  return items ? `<nav class="related" aria-labelledby="related-h"><h2 id="related-h">${esc(t('shell.relatedTitle'))}</h2><ul>${items}</ul></nav>` : '';
+}
+
 export function renderCta(lang, t) {
   return `<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">${esc(t('shell.ctaTitle'))}</h2><p>${esc(t('shell.ctaText'))}</p>` +
-    `<a class="button" href="${platformHref(lang)}" data-cta>${esc(t('shell.ctaButton'))}</a></aside>`;
+    `<a class="button" href="${platformHref(lang)}" data-cta>${esc(t('shell.ctaButton'))}</a>` +
+    `<p><a href="${trustHref(lang)}">${esc(t('shell.trustLink'))}</a></p></aside>`;
 }
 
 function header(lang, t, slug) {
@@ -65,17 +76,17 @@ export function renderToolPage(tool, lang, t, state = {}) {
       `<input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple><ul id="pdf-list" class="files"></ul>` +
       `<div class="actions"><button type="button" id="pdf-merge" disabled>${u('merge')}</button><button type="button" id="pdf-clear" class="secondary" disabled>${u('clear')}</button></div>` +
       `<p id="pdf-msg" class="muted" aria-live="polite"></p><div id="pdf-out"></div></section>` +
-      `<p class="muted privacy">${u('privacy')}</p>` + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+      `<p class="muted privacy">${u('privacy')}</p>` + renderRelated(tool, lang, t) + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
   }
   if (tool.kind === 'app') {
-    return head + `<section id="trade-app" data-trade="${esc(tool.id)}"></section><p class="muted privacy">${esc(t('shell.privacyFiles'))}</p>` + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+    return head + `<section id="trade-app" data-trade="${esc(tool.id)}"></section><p class="muted privacy">${esc(t('shell.privacyFiles'))}</p>` + renderRelated(tool, lang, t) + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
   }
   return head +
     `<form id="tool-form" novalidate><h2>${esc(t('shell.inputs'))}</h2>${renderInputs(tool, t, state.values)}` +
     `<div class="actions"><button type="submit">${esc(t('shell.calculate'))}</button><button type="reset">${esc(t('shell.reset'))}</button></div></form>` +
     `<section class="result" aria-live="polite"><h2>${esc(t('shell.result'))}</h2><div id="result">${renderResult(tool, state.result, t)}</div></section>` +
     `<p class="muted privacy">${esc(t('shell.privacy'))}</p>` +
-    renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+    renderRelated(tool, lang, t) + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
 }
 
 export function renderHub(tools, lang, t) {

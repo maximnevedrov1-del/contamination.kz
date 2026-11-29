@@ -35,10 +35,11 @@ table.data th,table.data td{border-bottom:1px solid var(--line);padding:.35rem .
 .tags--p100x70 .tag-name{font-size:5mm}.tags--p100x70 .tag-price{font-size:13mm}
 .tags--pa4_3x8{display:grid;grid-template-columns:repeat(3,70mm);gap:0;justify-content:start}
 @media print{
-  .top,main>h1,main>.lead,.privacy,.citation,.cta,.noprint,#trade-app>:not(.print-area){display:none!important}
+  .top,main>h1,main>.lead,.privacy,.citation,.cta,.related,.noprint,#trade-app>:not(.print-area){display:none!important}
   body,body.wide main{margin:0;padding:0;max-width:none;background:#fff;color:#000}
   .tags{display:block;margin:0;gap:0}.tag{border:0;break-after:page;page-break-after:always}
   .tags--pa4_3x8{display:grid}.tags--pa4_3x8 .tag{break-after:auto;page-break-after:auto}
   .bc-grid{grid-template-columns:repeat(3,1fr);margin:0}.bc-item{border:0;break-inside:avoid}
   .qr-out svg{width:80mm;height:80mm}
 }
+.related ul,.trust{padding-left:1.25rem}.related li{margin:.25rem 0}.trust li{margin:.75rem 0}details summary{cursor:pointer;color:var(--muted);font-size:.875rem}

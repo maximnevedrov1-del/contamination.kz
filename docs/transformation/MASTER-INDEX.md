@@ -28,6 +28,8 @@ Last updated: 2026-11-29 · Repo HEAD at indexing: `0b10b8f` (Stage 06) · Branc
 | 11 | `11-landing-page.md` | see git log (Stage 11) | Landing repositioned as free platform; node test 83/83 + 9 browser suites; **deploy gated on releases 035/036 + extension and on legal text (FND-080, FND-027)** |
 Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **12–15**: no reports yet. **Task 18A** (public tools shell, no numbered report; see FEAT-37, D-049, T-042/041, FND-119…117) and **18A-tools** (12 public marketplace tools RU/KZ incl. PDF merger; see FEAT-38, D-051/052, T-044/045, DF-26, FND-122/123). **Task 22** (10 public trade-operations tools: barcode, price tags, QR, NKT helper, Excel validator, duplicate remover, procurement, warehouse + expense templates, ABC; see FEAT-40, D-053…056, T-048…051, DF-27/28, FND-125…127; no numbered report — registries only). Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
 
+**Stages 25–26** (SEO/GEO for the 60 tool pages + Trust Center `/trust`; no numbered report, registries only): FEAT-41/42, D-057…061, FND-128…132, T-052/053; **not deployed**; publication gated on FND-050/FND-128; Task 13 artifact missing (FND-129).
+
 Referral attribution/anti-abuse (migration `040`, FEAT-35/36, D-045…048, FND-115…118, T-040/041, DF-23): built on branch `claude/magical-maxwell-6yq76b` after the Stage 04/05 base; no stage report (registries only); **not deployed**.
 
 ## Task ownership (deduplication)
