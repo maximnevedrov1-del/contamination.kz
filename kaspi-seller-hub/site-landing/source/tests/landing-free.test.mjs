@@ -24,7 +24,7 @@ const txt = (sel) => page.locator(sel).first().innerText();
 const body = await page.locator('body').innerText();
 
 // 1. Positioning (RU)
-ok((await txt('h1')).replace(/\s+/g, ' ') === 'Бесплатная цифровая платформа для малого и среднего бизнеса.', 'h1 = primary brand message');
+ok((await txt('h1')).replace(/\s+/g, ' ') === 'Бесплатно для продавцов Kaspi.kz: заказы, сборка и прибыль в одном окне.', 'h1 = Kaspi-seller-first message');
 ok(body.includes('Ваш бизнес. Ваши данные. Ваша свобода.'), 'slogan present');
 ok(await page.locator('h1').count() === 1, 'exactly one h1');
 // 2. No outdated commercial claims anywhere in the rendered text or source
@@ -63,8 +63,8 @@ ok(fq && fq.mainEntity.length === FAQ.length && fq.mainEntity.every((e, i) => e.
 // 7. Metadata
 const meta = (sel) => page.locator(sel).first().getAttribute('content');
 const title = await page.title();
-ok(/бесплатная цифровая платформа для малого и среднего бизнеса/i.test(title), 'title: ' + title);
-ok((await meta('meta[name=description]')).startsWith('Бесплатная цифровая платформа для малого и среднего бизнеса'), 'meta description starts with the primary message');
+ok(/бесплатно для продавцов Kaspi\.kz/i.test(title), 'title: ' + title);
+ok((await meta('meta[name=description]')).startsWith('Бесплатно для продавцов Kaspi.kz'), 'meta description starts with the primary message');
 ok(!/14 дней|1–5 магазинов/.test(await meta('meta[property="og:description"]') + title), 'og:description has no old trial claim');
 ok(/Ваш бизнес\. Ваши данные\. Ваша свобода\./.test(await meta('meta[name=description]')), 'slogan in meta description');
 const llms = fs.readFileSync(path.join(HERE, '../../llms.txt'), 'utf8');
@@ -115,7 +115,7 @@ await page.setViewportSize({ width: 1440, height: 900 });
 // 11. Kazakh
 await page.goto(URL0 + '?lang=kk'); await page.waitForTimeout(700);
 const kk = await page.locator('body').innerText();
-ok(/Тегін цифрлық платформа/.test(await txt('h1')) && /шағын және орта бизнеске/.test(await txt('h1')), 'kk h1 translated');
+ok(/Kaspi\.kz сатушыларына тегін/.test(await txt('h1')) && /бір терезеде/.test(await txt('h1')), 'kk h1 translated');
 ok(/Сіздің бизнесіңіз\. Сіздің деректеріңіз\. Сіздің еркіндігіңіз\./.test(kk), 'kk slogan');
 ok(/5 000/.test(await txt('#pricing')) && !/14 күн|12 000|20 000/.test(kk), 'kk pricing: 5 000, no old tariffs');
 const leftovers = await page.evaluate(() => { const RU = /(^|[^а-яәіңғүұқөһё])(и|в|на|для|или|что|как|это|без|при|ваш\w*|наш\w*|мы|нет|все|всё|только|если|из|от|по|за|до|под|сейчас|работает)([^а-яәіңғүұқөһё]|$)/i; const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (n.parentElement.closest('script,style,textarea,[data-i18n-skip]')) continue; const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (t && RU.test(t)) out.push(t.slice(0, 60)); } return out; });

@@ -56,8 +56,8 @@ app.innerHTML = `
     <section class="hero section-shell" id="hero">
       <div class="hero-copy reveal">
         <div class="eyebrow"><span class="pulse-dot"></span> Ваш бизнес. Ваши данные. Ваша свобода.</div>
-        <h1><span class="hero-title-line">Бесплатная цифровая платформа</span><br /><em>для малого и среднего бизнеса.</em></h1>
-        <p class="hero-lead">SaudaPulse помогает предпринимателям вести операции — заказы, остатки, прибыль, сборку — и держать коммерческие данные под своим контролем. Сейчас платформа работает с магазинами Kaspi.kz.</p>
+        <h1><span class="hero-title-line">Бесплатно для продавцов Kaspi.kz:</span><br /><em>заказы, сборка и прибыль в одном окне.</em></h1>
+        <p class="hero-lead">SaudaPulse — бесплатная цифровая платформа для малого и среднего бизнеса. Сейчас она работает с магазинами Kaspi.kz: заказы, остатки, накладные и прибыль в одном окне, а коммерческие данные вы держите под своим контролем.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#install" data-sp-install data-open-label="Открыть SaudaPulse">Установить бесплатно ${icon('arrow', 16)}</a>
           <a class="text-link" href="#live-demo">Смотреть демо <span>↓</span></a><a class="text-link" href="#pricing">Как это бесплатно <span>↓</span></a>
