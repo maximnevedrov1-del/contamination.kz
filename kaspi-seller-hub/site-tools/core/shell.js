@@ -1,0 +1,68 @@
+/**
+ * SaudaPulse Tools — shared tool shell (pure HTML-string renderer, no DOM, no storage).
+ *
+ * Layout of every tool page: header (language switch) · title/lead · inputs · result card ·
+ * citation footer (source + date) · CTA to the main platform. Imports: none.
+ */
+import { LANGS } from './i18n.js';
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Public URLs. RU at /tools/…, KZ at /kk/tools/…; the CTA goes to the main site in the same language. */
+export const toolsHref = (lang, slug = '') => `${LANGS[lang].prefix}/tools/${slug ? `${slug}/` : ''}`;
+export const platformHref = (lang) => `${LANGS[lang].prefix}/`;
+const otherLang = (lang) => (lang === 'kk' ? 'ru' : 'kk');
+
+const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : t.num(v));
+
+export function renderResult(tool, result, t) {
+  const base = `tools.${tool.id}`;
+  if (!result) return `<p class="muted">${esc(t('shell.empty'))}</p>`;
+  if (!result.ok) return `<p class="error" role="alert">${esc(t('shell.invalid'))}</p>`;
+  const rows = result.rows.map((r) =>
+    `<div class="row${r.primary ? ' primary' : ''}"><dt>${esc(t(`${base}.out.${r.key}`))}</dt><dd>${esc(fmt(t, r.unit, r.value))}</dd></div>`).join('');
+  const never = result.never ? `<p class="error" role="alert">${esc(t(`${base}.never`))}</p>` : '';
+  return `${never}<dl>${rows}</dl><p class="muted">${esc(t('shell.estimate'))}</p>`;
+}
+
+export function renderInputs(tool, t, values = {}) {
+  const base = `tools.${tool.id}`;
+  return tool.fields.map((f) => {
+    const id = `f-${f.name}`;
+    return `<label for="${id}">${esc(t(`${base}.in.${f.name}`))}</label>` +
+      `<input id="${id}" name="${esc(f.name)}" type="text" inputmode="decimal" autocomplete="off"${f.required ? ' required' : ''} value="${esc(values[f.name] ?? '')}">`;
+  }).join('');
+}
+
+/** Citation footer: where the method comes from and when it was last checked. */
+export function renderCitation(tool, t) {
+  return `<footer class="citation"><p><strong>${esc(t('shell.sourceLabel'))}:</strong> ${esc(t(`tools.${tool.id}.source`))}</p>` +
+    `<p><strong>${esc(t('shell.updatedLabel'))}:</strong> <time datetime="${esc(tool.source.updated)}">${esc(tool.source.updated)}</time></p></footer>`;
+}
+
+export function renderCta(lang, t) {
+  return `<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">${esc(t('shell.ctaTitle'))}</h2><p>${esc(t('shell.ctaText'))}</p>` +
+    `<a class="button" href="${platformHref(lang)}" data-cta>${esc(t('shell.ctaButton'))}</a></aside>`;
+}
+
+function header(lang, t, slug) {
+  return `<header class="top"><a class="brand" href="${platformHref(lang)}">${esc(t('meta.siteName'))}</a>` +
+    `<nav><a href="${toolsHref(lang)}">${esc(t('shell.backToHub'))}</a> · <a href="${toolsHref(otherLang(lang), slug)}" hreflang="${otherLang(lang)}" lang="${otherLang(lang)}">${esc(t('shell.langSwitch'))}</a></nav></header>`;
+}
+
+/** Body of a tool page (goes inside <body>/<main mount>). */
+export function renderToolPage(tool, lang, t, state = {}) {
+  return header(lang, t, tool.slug) +
+    `<main><h1>${esc(t(`tools.${tool.id}.title`))}</h1><p class="lead">${esc(t(`tools.${tool.id}.lead`))}</p>` +
+    `<form id="tool-form" novalidate><h2>${esc(t('shell.inputs'))}</h2>${renderInputs(tool, t, state.values)}` +
+    `<div class="actions"><button type="submit">${esc(t('shell.calculate'))}</button><button type="reset">${esc(t('shell.reset'))}</button></div></form>` +
+    `<section class="result" aria-live="polite"><h2>${esc(t('shell.result'))}</h2><div id="result">${renderResult(tool, state.result, t)}</div></section>` +
+    `<p class="muted privacy">${esc(t('shell.privacy'))}</p>` +
+    renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+}
+
+export function renderHub(tools, lang, t) {
+  const items = tools.map((tool) => `<li><a href="${toolsHref(lang, tool.slug)}">${esc(t(`tools.${tool.id}.title`))}</a><span>${esc(t(`tools.${tool.id}.lead`))}</span></li>`).join('');
+  return header(lang, t, '') + `<main><h1>${esc(t('shell.hubTitle'))}</h1><p class="lead">${esc(t('shell.hubLead'))}</p><ul class="tools">${items}</ul>` +
+    `<p class="muted privacy">${esc(t('shell.privacy'))}</p>${renderCta(lang, t)}</main>`;
+}
