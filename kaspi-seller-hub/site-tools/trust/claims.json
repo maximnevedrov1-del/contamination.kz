@@ -324,7 +324,7 @@
      ],
      "tests": [
       {
-       "id": "T-064",
+       "id": "T-066",
        "expect": "kaspi-relay` 17 checks",
        "paths": [
         "kaspi-seller-hub/billing/supabase/functions/kaspi-relay",

@@ -9,10 +9,11 @@
  *        /offer, /privacy, /legal and their styles from the previous site (dist/site, else site-deploy/),
  *        /app (phone app), /install-button.js on every page, /captcha, /kk → /?lang=kk,
  *        _headers (security headers, Cloudflare Pages)
- *   --with-tools (opt-in; run `node tools/build-tools.mjs` first): also /tools, /kk/tools, /trust, /kk/trust, sitemap-tools.xml and their
- *        _headers. Off by default: publishing the tools and the Trust Center is gated (FND-128, FND-121).
+ *   /tools, /kk/tools, /trust, /kk/trust, sitemap-tools.xml and their _headers are included (the landing links to them; run
+ *        `node tools/build-tools.mjs` first, or this script runs it). `--no-tools` leaves them out.
  */
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -79,10 +80,10 @@ const walk = (dir) => {
 walk(OUT);
 
 // opt-in: public tools + Trust Center from dist/tools-site (copied AFTER the install-button pass: those pages stay script-free)
-const withTools = process.argv.includes('--with-tools');
+const withTools = !process.argv.includes('--no-tools');
 if (withTools) {
   const T = path.join(ROOT, 'dist', 'tools-site');
-  if (!fs.existsSync(path.join(T, 'tools/index.html'))) { console.error('missing dist/tools-site: run node tools/build-tools.mjs first'); process.exit(1); }
+  execFileSync('node', [path.join(ROOT, 'tools/build-tools.mjs')], { cwd: ROOT, stdio: 'ignore' }); // always fresh
   for (const d of ['tools', 'kk/tools', 'trust', 'kk/trust']) fs.cpSync(path.join(T, d), path.join(OUT, d), { recursive: true });
   fs.copyFileSync(path.join(T, 'sitemap-tools.xml'), path.join(OUT, 'sitemap-tools.xml'));
 }
