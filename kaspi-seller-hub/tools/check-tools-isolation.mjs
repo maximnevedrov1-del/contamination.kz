@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,8 +32,27 @@ const FORBIDDEN = [
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
 const importsOf = (src) => [...strip(src).matchAll(/(?:^|\n)\s*(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g)].map((m) => m[1] || m[2]);
 
+/** Vendored browser libraries the public pages may load as classic scripts: pinned by hash, scanned like our own code. */
+export const VENDOR = Object.freeze({ 'pdf-lib.min.js': '0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f' });
+const VENDOR_FORBIDDEN = FORBIDDEN.filter(([, label]) => label !== 'dynamic code/import').concat([[/\bfetch\s*\(/, 'fetch()'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval/new Function']]);
+
+function checkVendor(errors) {
+  const dir = path.join(ROOT, 'site-tools/vendor');
+  for (const [name, sha] of Object.entries(VENDOR)) {
+    const file = path.join(dir, name);
+    if (!fs.existsSync(file)) { errors.push(`vendor/${name}: missing`); continue; }
+    const buf = fs.readFileSync(file);
+    if (createHash('sha256').update(buf).digest('hex') !== sha) errors.push(`vendor/${name}: sha256 differs from the pinned hash`);
+    const code = buf.toString('utf8');
+    for (const [re, label] of VENDOR_FORBIDDEN) if (re.test(code)) errors.push(`vendor/${name}: forbidden ${label}`);
+    for (const m of code.matchAll(/['"`](https?:)?\/\/[^'"`\s]+/g)) errors.push(`vendor/${name}: absolute/external URL literal ${m[0]}`);
+  }
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !(f in VENDOR)) errors.push(`vendor/${f}: not on the vendor allow-list`);
+}
+
 export function checkIsolation() {
   const errors = [];
+  checkVendor(errors);
   const seen = new Set();
   const sharedModules = new Set();
   const queue = fs.readdirSync(CORE).filter((f) => f.endsWith('.js')).map((f) => path.join(CORE, f));
