@@ -124,9 +124,12 @@ const nf = (opts) => new Intl.NumberFormat(intlLocale(), opts);
 export const formatNumber = (n, digits = 0) =>
   n == null || !Number.isFinite(n) ? '—' : nf({ maximumFractionDigits: digits }).format(n);
 
-/** 12 345 ₸ */
-export const formatMoney = (n) =>
-  n == null || !Number.isFinite(n) ? '—' : nf({ style: 'currency', currency: 'KZT', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(n);
+/** 12 345 ₸ — whole tenge; an amount with tiyn keeps them (12 345,50 ₸) so a shown profit is never rounded away from the exported figure (Stage 10). */
+export const formatMoney = (n) => {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const tiyn = Math.abs(Math.round(n * 100)) % 100 !== 0;
+  return nf({ style: 'currency', currency: 'KZT', currencyDisplay: 'narrowSymbol', minimumFractionDigits: tiyn ? 2 : 0, maximumFractionDigits: tiyn ? 2 : 0 }).format(n);
+};
 
 /** Compact money for chart axes: 1,2 млн ₸ / 1,2 млн ₸ (kk: мың, млн, млрд) */
 export function formatMoneyCompact(n) {

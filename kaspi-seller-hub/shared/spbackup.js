@@ -94,7 +94,7 @@ export function sanitizePayload(p, scope) {
   const pr = p.profit || {};
   const byCategory = {};
   for (const [c, v] of Object.entries(pr.byCategory || {}).slice(0, 2000)) if (typeof c === 'string' && c.length <= 200 && num(v) != null && v <= 100) byCategory[c] = num(v);
-  out.profit = { defaultCommission: num(pr.defaultCommission) != null && pr.defaultCommission <= 100 ? num(pr.defaultCommission) : null, byCategory };
+  out.profit = { defaultCommission: num(pr.defaultCommission) != null && pr.defaultCommission <= 100 ? num(pr.defaultCommission) : null, byCategory, defaultDelivery: num(pr.defaultDelivery) != null && pr.defaultDelivery <= 1e7 ? num(pr.defaultDelivery) : null };
   const dl = p.deadlines || {};
   out.deadlines = { acceptHours: num(dl.acceptHours) ?? 2, warnHours: num(dl.warnHours) ?? 2 };
   return out;

@@ -38,7 +38,7 @@ select pg_temp.raises('seller cannot call the guard helpers', 'select ad_valid_u
 reset role;
 set role anon;
 select pg_temp.raises('anon cannot get_ads', 'select get_ads()', 'denied');
-select pg_temp.raises('anon cannot ad_record', 'select ad_record(1, ''click'')', 'denied');
+select pg_temp.raises('anon cannot ad_record', 'select ad_track(1, ''click'', repeat(''a'',32))', 'denied');
 select pg_temp.raises('anon cannot administer', 'select admin_ad_list()', 'denied');
 reset role;
 
@@ -191,29 +191,30 @@ reset role;
 -- ===== counters: aggregate only, eligible users only =====
 update ad_campaigns set status = 'active' where id = current_setting('t.d')::bigint;
 set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000001', false) is not null;
-select pg_temp.ok('impression counted for a free user', ad_record(current_setting('t.d')::bigint, 'impression'));
-select pg_temp.ok('click counted for a free user', ad_record(current_setting('t.d')::bigint, 'click'));
-select pg_temp.raises('unknown event refused', format('select ad_record(%s, ''hover'')', current_setting('t.d')), 'invalid_event');
-select pg_temp.ok('inactive/unknown campaign: not counted, no error', not ad_record(999999, 'click') and not ad_record(current_setting('t.b')::bigint, 'click'));
+select pg_temp.ok('impression counted for a free user', ad_track(current_setting('t.d')::bigint, 'impression', repeat('a',32)));
+select pg_sleep(0.4);
+select pg_temp.ok('click counted for a free user', ad_track(current_setting('t.d')::bigint, 'click', repeat('a',32)));
+select pg_temp.raises('unknown event refused', format('select ad_track(%s, ''hover'', repeat(''a'',32))', current_setting('t.d')), 'invalid_event');
+select pg_temp.ok('inactive/unknown campaign: not counted, no error', not ad_track(999999, 'click', repeat('a',32)) and not ad_track(current_setting('t.b')::bigint, 'click', repeat('a',32)));
 select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000002', false) is not null;
-select pg_temp.ok('supporter events are ignored', not ad_record(current_setting('t.d')::bigint, 'impression'));
+select pg_temp.ok('supporter events are ignored', not ad_track(current_setting('t.d')::bigint, 'impression', repeat('c',32)));
 select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000009', false) is not null;
 reset role; update ad_config set ads_enabled = false;
 set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000001', false) is not null;
-select pg_temp.ok('kill switch off: counters do not move', not ad_record(current_setting('t.d')::bigint, 'impression'));
+select pg_temp.ok('kill switch off: counters do not move', not ad_track(current_setting('t.d')::bigint, 'impression', repeat('d',32)));
 reset role; update ad_config set ads_enabled = true;
 set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000009', false) is not null;
 select pg_temp.ok('admin sees the aggregate: 1 impression, 1 click', (select (s->0->>'impressions')::int = 1 and (s->0->>'clicks')::int = 1 from (select admin_ad_stats(current_setting('t.d')::bigint) s) x));
 reset role;
-select pg_temp.ok('counters hold no user or business data (columns are exactly campaign_id, day, impressions, clicks)', (select array_agg(column_name::text order by column_name) = array['campaign_id','clicks','day','impressions'] from information_schema.columns where table_name = 'ad_stats' and table_schema = 'public'));
-select pg_temp.ok('campaign table holds no user data columns except admin audit ids', (select not exists (select 1 from information_schema.columns where table_name = 'ad_campaigns' and table_schema = 'public' and column_name ~ '(user|order|customer|product|supplier|price|revenue|token|email)')));
+select pg_temp.ok('counters hold no user or business data (columns are exactly campaign_id, day and the four counters)', (select array_agg(column_name::text order by column_name) = array['campaign_id','clicks','day','impressions','rejected','viewable_impressions'] from information_schema.columns where table_name = 'ad_stats' and table_schema = 'public'));
+select pg_temp.ok('campaign table holds no user data columns except admin audit ids', (select not exists (select 1 from information_schema.columns where table_name = 'ad_campaigns' and table_schema = 'public' and column_name ~ '(user|order|customer|product|supplier|unit_price|purchase|revenue|token|email)')));   -- price_amount (038) is the advertiser fee fee, not a seller price
 
 -- ===== failure isolation: advertising errors never reach the caller; business functions are unaffected =====
 alter table ad_campaigns rename column headline to headline_x;   -- break the ad backend on purpose
 set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000001', false) is not null;
 select pg_temp.ok('broken ad backend: get_ads answers an empty list, no exception', (select g->>'error' = 'unavailable' and (g->'ads') = '[]'::jsonb from (select get_ads() g) x));
 reset role; alter table ad_stats rename column day to day_x; set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000001', false) is not null;
-select pg_temp.ok('broken ad backend: ad_record answers false, no exception', not ad_record(current_setting('t.d')::bigint, 'click'));
+select pg_temp.ok('broken ad backend: ad_track answers false, no exception', not ad_track(current_setting('t.d')::bigint, 'click', repeat('e',32)));
 reset role; alter table ad_stats rename column day_x to day; set role authenticated; select set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-000000000001', false) is not null;
 select pg_temp.ok('broken ad backend: price-list feed (business function) still works', (select ensure_price_feed('shop-ads1')->>'feed_id' is not null));
 select pg_temp.ok('broken ad backend: licence + entitlements still work', get_license(1) is not null and get_entitlements()->>'status' = 'free');

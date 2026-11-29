@@ -218,6 +218,7 @@
     if (tab === 'flags') return renderFlags(panel);
     if (tab === 'errors') return renderErrors(panel);
     if (tab === 'ux') return renderUx(panel);
+    if (tab === 'ads') return renderAds(panel);
     if (tab === 'faq') return renderFaq(panel);
     const [page, review] = await Promise.all([
       rpc('admin_invoices', { p_status: tab === 'pending' ? 'pending' : tab === 'paid' ? 'paid' : 'all', p_search: view.search || null, p_limit: view.limit, p_offset: 0 }),
@@ -554,6 +555,61 @@
         : el('p', { class: 'muted' }, 'Затыков пока не видно.'),
       el('h3', null, 'Самые используемые экраны'), screens(r.top_screens),
       el('h3', null, 'Реже всего открывают'), screens(r.least_screens));
+  }
+
+  /* ---------- advertising analytics (Stage 07): aggregate numbers only, no per-user data exists ---------- */
+  const AD_STATUS = { draft: 'Черновик', scheduled: 'Запланирована', delivering: 'Идёт показ', system_off: 'Реклама выключена', suspended: 'Приостановлена', completed: 'Завершена' };
+  const adView = { from: '', to: '', campaign: '' };
+  const adPct = (v) => (v == null ? '—' : (Number(v) * 100).toFixed(2) + ' %');
+  const adNum = (v) => (v == null ? '—' : new Intl.NumberFormat('ru-RU').format(Number(v)));
+  const adKzt = (v) => (v == null ? '—' : new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v)) + ' ₸');
+  const dayStr = (d) => d.toISOString().slice(0, 10);
+  function saveCsv(name, text) {
+    const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+    const a = el('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function renderAds(panel) {
+    const today = new Date();
+    adView.to ||= dayStr(today);
+    adView.from ||= dayStr(new Date(today.getTime() - 29 * 864e5));
+    const args = () => ({ p_from: adView.from || null, p_to: adView.to || null, p_campaign: adView.campaign ? Number(adView.campaign) : null });
+    const rep = await rpc('admin_ad_report', args());
+    const list = rep.campaigns || [];
+    const from = el('input', { type: 'date', value: adView.from, 'aria-label': 'С даты' });
+    const to = el('input', { type: 'date', value: adView.to, 'aria-label': 'По дату' });
+    const camp = el('select', { 'aria-label': 'Кампания' }, el('option', { value: '' }, 'Все кампании'),
+      list.map((c) => el('option', { value: String(c.campaign_id), selected: String(c.campaign_id) === adView.campaign }, `#${c.campaign_id} ${c.sponsor_name}`)));
+    const apply = () => { adView.from = from.value; adView.to = to.value; adView.campaign = camp.value; render(); };   // an emptied date falls back to the server default (last 30 days)
+    const exportBtn = (label, kind) => el('button', { type: 'button', class: 'btn', onclick: async () => {
+      try { saveCsv(`ads-${kind}-${from.value}_${to.value}.csv`, await rpc('admin_ad_export', { p_from: from.value || null, p_to: to.value || null, p_campaign: camp.value ? Number(camp.value) : null, p_kind: kind })); } catch (e) { toast(e.message, true); }
+    } }, label);
+    const head = ['Кампания', 'Статус показа', 'Показы', 'Просмотры (видимые)', 'Клики', 'Охват (аккаунтов)', 'CTR', 'Видимость', 'Стоимость периода', 'eCPM', 'eCPC', 'Отклонено'];
+    const t = rep.totals || {};
+    const row = (c) => el('tr', null,
+      el('td', null, `#${c.campaign_id} ${c.sponsor_name}`, el('div', { class: 'muted' }, c.headline)),
+      el('td', null, AD_STATUS[c.delivery_status] || c.delivery_status),
+      el('td', { class: 'num' }, adNum(c.impressions)), el('td', { class: 'num' }, adNum(c.viewable_impressions)), el('td', { class: 'num' }, adNum(c.clicks)),
+      el('td', { class: 'num' }, c.reach_saturated ? 'свыше ≈ 30 000' : adNum(c.reach)),
+      el('td', { class: 'num' }, adPct(c.ctr)), el('td', { class: 'num' }, adPct(c.viewable_rate)),
+      el('td', { class: 'num' }, adKzt(c.allocated_cost)), el('td', { class: 'num' }, adKzt(c.ecpm)), el('td', { class: 'num' }, adKzt(c.ecpc)),
+      el('td', { class: 'num muted' }, adNum(c.rejected_events)));
+    panel.replaceChildren(
+      el('p', { class: 'muted' }, 'Только агрегаты: нет данных о заказах, товарах, ценах, поставщиках и покупателях, и нет записи «кто что видел». Дни считаются по UTC. «—» значит «не определено» (деление на ноль или неизвестна стоимость), а не ноль.'),
+      el('div', { class: 'row' }, from, to, camp, el('button', { type: 'button', class: 'btn btn--primary', onclick: apply }, 'Показать'), exportBtn('CSV: по кампаниям', 'summary'), exportBtn('CSV: по дням', 'daily')),
+      list.length
+        ? el('table', null,
+            el('thead', null, el('tr', null, head.map((h, n) => el('th', { class: n >= 2 ? 'num' : null }, h)))),
+            el('tbody', null, list.map(row),
+              el('tr', null, el('td', null, el('b', null, 'Итого')), el('td'), el('td', { class: 'num' }, adNum(t.impressions)), el('td', { class: 'num' }, adNum(t.viewable_impressions)), el('td', { class: 'num' }, adNum(t.clicks)),
+                el('td', { class: 'num muted', title: 'Сумма по кампаниям; один аккаунт в двух кампаниях посчитан дважды' }, `Σ ${adNum(t.reach_sum_of_campaigns)}`),
+                el('td', { class: 'num' }, adPct(t.ctr)), el('td', { class: 'num' }, adPct(t.viewable_rate)), el('td', { class: 'num' }, adKzt(t.allocated_cost)),
+                el('td', { class: 'num' }, adKzt(t.ecpm)), el('td', { class: 'num' }, adKzt(t.ecpc)), el('td', { class: 'num muted' }, adNum(t.rejected_events)))))
+        : el('p', { class: 'muted' }, 'За выбранный период кампаний с показами нет.'),
+      el('p', { class: 'muted' }, 'Определения: показ — баннер отрисован при видимой вкладке (один раз на кампанию за загрузку страницы); видимый показ — ≥ 50 % площади в окне ≥ 1 непрерывную секунду; охват — оценка числа разных аккаунтов (погрешность ≈ 1–3 %, аккаунт ≠ человек; в базе нет списка аккаунтов, но тот, кто читает базу и знает id аккаунта, может вероятностно проверить его участие); CTR = клики / показы; eCPM = стоимость периода / показы × 1000; eCPC = стоимость периода / клики. Стоимость периода — фиксированная плата за кампанию, равномерно по календарным дням. Цифры ориентировочные и не годятся как единственная основа расчёта со спонсором.'));
   }
 
   async function renderErrors(panel) {

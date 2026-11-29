@@ -6,7 +6,8 @@
  *    list or ANY error all end the same way: the slot stays hidden and takes no room;
  *  - nothing here is awaited by a business flow: start()/refresh() never throw and never block rendering;
  *  - no markup from the server is ever interpreted: text goes through text nodes, links must be https;
- *  - the only thing sent back is {campaign id, 'impression'|'click'} (background/billing.js adEvent → aggregate counter).
+ *  - the only thing sent back is {campaign id, 'impression'|'viewable'|'click', random per-page-view token} (shared/ad-tracker.js,
+ *    background/billing.js adEvent → server-side validation and aggregate counters; Stage 07).
  *
  * Three parts, so the logic is testable without a browser:
  *   createRotation()  — which ad is shown and when it changes (30 s timer, pause reasons, manual navigation)
@@ -14,6 +15,7 @@
  *   mountAdBanner()   — the DOM, built with the dashboard's own h() helper and existing .badge / .btn classes
  */
 import { h, clear } from '../shared/utils.js';
+import { createAdTracker } from '../shared/ad-tracker.js';
 
 export const ROTATE_MS = 30000;
 export const MAX_AD_SLOTS = 3;
@@ -117,10 +119,12 @@ const PATHS = { prev: 'M15 18l-6-6 6-6', next: 'M9 18l6-6-6-6', pause: 'M8 5v14M
  * @param {(type:string, payload?:object)=>Promise<any>} o.send   chrome.runtime.sendMessage wrapper
  * @param {(key:string, vars?:object)=>string} o.t
  * @param {()=>boolean} [o.enabled]   false → nothing is requested or shown (packer / locked warehouse screen)
- * @param {(event:'impression'|'click', ad:object)=>void} [o.onEvent]   analytics hook; default: aggregate counter in the worker
+ * @param {(event:'impression'|'viewable'|'click', ad:object, view:string)=>void} [o.onEvent]   analytics hook; default: aggregate counters in the worker
  */
 export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, interval = ROTATE_MS }) {
-  const track = onEvent || ((event, ad) => { send('ui:adsEvent', { id: ad.id, event }).catch(() => {}); });
+  const emit = (event, ad, view) => { if (onEvent) onEvent(event, ad, view); else send('ui:adsEvent', { id: ad.id, event, view }).catch(() => {}); };
+  // impression / viewable (≥ 50 % for 1 continuous second, tab visible) / click: once per campaign per page load; see shared/ad-tracker.js
+  const tracker = createAdTracker({ emit, tabVisible: () => !document.hidden && !root.hidden && enabled() });
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   let ads = [];
   let rot = createRotation({ interval });
@@ -131,7 +135,6 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
   const status = h('span', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });   // persistent: only content changes inside it are announced
   root.append(status);
   const wipe = () => { root.querySelectorAll('.ad-banner').forEach((n) => n.remove()); };
-  const seen = new Set();       // impressions: once per campaign per page load
 
   const hint = {
     get() { try { return localStorage.getItem(HINT_KEY) === '1'; } catch { return false; } },
@@ -141,11 +144,11 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
   const setState = (s) => { root.dataset.adState = s; };
   const show = (on) => { root.hidden = !on; };
 
+  /** Tell the tracker which slide element is on screen now (called after every (re)build of the banner). */
   function impression() {
     const ad = ads[rot.index];
-    if (!ad || document.hidden || root.hidden || !enabled() || seen.has(ad.id)) return;
-    seen.add(ad.id);
-    try { track('impression', ad); } catch { /* analytics must never break the page */ }
+    if (!ad || root.hidden || !enabled()) return tracker.hide();
+    tracker.show(ad, root.querySelector('.ad-banner__slide'));
   }
 
   function slide(ad, i) {
@@ -158,7 +161,7 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
       h('span', { class: 'ad-banner__headline' }, ad.headline),
       ad.body ? h('span', { class: 'ad-banner__body' }, ad.body) : null,
       h('span', { class: 'sr-only' }, ` — ${t('ads.opensNew')}`));
-    const onClick = () => { try { track('click', ad); } catch { /* ignore */ } };
+    const onClick = () => tracker.click(ad);
     link.addEventListener('click', onClick);
     link.addEventListener('auxclick', (e) => e.button === 1 && onClick());
     let img = null;
@@ -201,6 +204,7 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
     const a = document.activeElement;
     rot.setPause('focus', multi && root.contains(a) && !!a.matches?.(':focus-visible'));
     syncLive();
+    impression();
   }
 
   function announce() { const a = ads[rot.index]; status.textContent = a ? `${t('ads.slide', { n: rot.index + 1, total: ads.length })}: ${a.kind === 'sponsor' ? t('ads.label') : t('ads.internal')}. ${a.headline}` : ''; }
@@ -223,18 +227,18 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
     ads = list;
     root.removeAttribute('aria-busy');
     rot.destroy();
-    rot = createRotation({ interval, count: ads.length, onChange: (i, why) => { paint(); impression(); if (why === 'manual') announce(); } });
+    rot = createRotation({ interval, count: ads.length, onChange: (i, why) => { paint(); if (why === 'manual') announce(); } });
     rot.setPause('hidden', !!document.hidden);
     rot.setPause('motion', !!reduced?.matches);
     setState('ready');
     show(true);
     paint();
-    impression();
   }
 
   function applyNone(state) {
     ads = [];
     rot.destroy();
+    tracker.hide();
     wipe();
     status.textContent = '';
     root.removeAttribute('aria-busy');
@@ -269,10 +273,8 @@ export function mountAdBanner({ root, send, t, enabled = () => true, onEvent, in
 
   document.addEventListener('visibilitychange', () => {
     pause('hidden', !!document.hidden);
-    if (!document.hidden) {
-      if (loadedAt && Date.now() - loadedAt > STALE_MS) load();
-      else impression();
-    }
+    tracker.tab();   // a hidden tab pauses the viewable second and holds back a not-yet-sent impression
+    if (!document.hidden && loadedAt && Date.now() - loadedAt > STALE_MS) load();
   });
   // a tab that stays open: re-check eligibility (supporter paid elsewhere, campaign paused) while visible
   setInterval(() => { if (!document.hidden && enabled() && !loading) { loadedAt = 0; load(); } }, REVALIDATE_MS);
