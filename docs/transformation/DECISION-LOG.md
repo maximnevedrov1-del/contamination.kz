@@ -43,3 +43,6 @@ Decisions extracted from stage reports. Do not re-litigate; supersede with a new
 | D-037 | 11 | Privacy wording restricted to the allowed phrasings of `09` §9; competitor comparison and unsupported speed/storage claims removed | `11` §3 |
 | D-038 | 11 | Structured data: single free `Offer` (0 KZT) without `availability`; supporter subscription not marked up (payments off); FAQPage generated from `faq-data.js` | `11` §5 |
 | D-039 | 11 | Landing deploy gated on 035/036 + extension release; `build-landing.mjs` stays untracked WIP (not committed) | `11` §0, §7 |
+| D-040 | fulfil | Roles derived locally from existing `team_check` fields (`shopIds`, `canAccept`): packer / senior (canAccept ⇒ accept + batch print). No new server field or migration | `kh/shared/packing-core.js` `permissionsOf` |
+| D-041 | fulfil | Packing photos stay Local-First (IndexedDB, 400 KB, 90 d, 400 pcs); NO upload to Supabase until the owner authorizes it in `DATA-FLOW-REGISTRY.md` and Task 09/14 cover it | DF-20 |
+| D-042 | fulfil | Duplicate-pack lock is a local claim (`ksh.packClaims`) serialized in the service worker; a cross-device lock needs a server table → blocked on privacy decision (FND-087) | `background/packing.js` |

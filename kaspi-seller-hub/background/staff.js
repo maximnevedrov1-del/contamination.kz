@@ -15,6 +15,7 @@
  */
 import * as B from './billing.js';
 import { getSettings, saveSettings } from '../shared/storage.js';
+import { permissionsOf } from '../shared/packing-core.js';
 
 export const ALARM_STAFF = 'ksh-staff-check';
 const ROSTER_KEY = 'ksh.staffRoster'; // local: { [email]: { member, session, pin, fails, lockedUntil, lastOkAt } }
@@ -103,7 +104,11 @@ export async function scheduleStaffCheck() {
 /** Allowed without anybody signed in (the sign-in screen). */
 const PUBLIC = new Set(['ui:getState', 'ui:serviceStatus', 'ui:usage', 'ui:staffState', 'ui:staffRequestCode', 'ui:staffVerify', 'ui:staffPinLogin', 'ui:ownerUnlock', 'ui:logError', 'ui:trackFunnel']);
 /** Allowed to a signed-in packer (packing only). */
-const STAFF_ALLOWED = new Set([...PUBLIC, 'ui:sync', 'ui:staffLogout', 'ui:staffCheck', 'ui:pack', 'ui:accept', 'ui:print', 'ui:fetchInvoices', 'ui:packLogAdd', 'ui:packProblem', 'ui:setBarcode']);
+const STAFF_ALLOWED = new Set([...PUBLIC, 'ui:sync', 'ui:staffLogout', 'ui:staffCheck', 'ui:pack', 'ui:accept', 'ui:print', 'ui:fetchInvoices', 'ui:packLogAdd', 'ui:packProblem', 'ui:setBarcode', 'ui:packClaim', 'ui:packRelease', 'ui:packMeta', 'ui:markPrinted']);
+
+/** Set by background/packing.js (it imports this file, so the link goes this way). */
+let claimCheck = async () => true; // (items, act, requireOwn) → boolean
+export const setClaimCheck = (fn) => (claimCheck = fn);
 
 /**
  * null = allowed; otherwise the refusal sent to the page. Only on a «Компьютер склада»
@@ -115,8 +120,12 @@ export async function staffGate(type, payload) {
   if (!act) return PUBLIC.has(type) ? null : { ok: false, error: 'warehouseLocked' };
   if (!STAFF_ALLOWED.has(type)) return { ok: false, error: 'staffNotAllowed' };
   if (type === 'ui:accept' && !act.member.canAccept) return { ok: false, error: 'staffNotAllowed' };
+  const perms = permissionsOf(act.member);
   const items = payload?.items || [];
   if (items.some((i) => !staffMayUseShop(act.member, i.shopId))) return { ok: false, error: 'staffNotAllowed' };
+  if (type === 'ui:print' && items.length > 1 && !perms.batchPrint) return { ok: false, error: 'staffNotAllowed' };
+  // two packers, one order: pack/accept only on an order this packer holds (ui:packClaim); print only if nobody else holds it
+  if (['ui:pack', 'ui:accept', 'ui:print'].includes(type) && items.length && !(await claimCheck(items, act, type !== 'ui:print'))) return { ok: false, error: 'packLocked' };
   return null;
 }
 

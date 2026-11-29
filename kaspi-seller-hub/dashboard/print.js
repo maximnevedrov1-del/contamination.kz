@@ -397,6 +397,8 @@ async function main() {
 
   $('printBtn').addEventListener('click', () => window.print());
   await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r)))));
+  // after the print dialog closes, tell the worker which waybills went out: they leave the «unprinted» filter
+  window.addEventListener('afterprint', () => chrome.runtime.sendMessage({ type: 'ui:markPrinted', payload: { items: found.map((i) => ({ shopId: i.shopId, orderId: i.orderId })) } }).catch(() => {}), { once: true });
   if (!hasPdf || pdfjs) window.print();
 }
 
