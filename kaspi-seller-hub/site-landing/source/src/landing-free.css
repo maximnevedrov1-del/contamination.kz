@@ -1,0 +1,42 @@
+/* Stage 11: free-model section, privacy table, FAQ, honest status notes. Uses the existing tokens and classes. */
+
+.model-section{padding:96px 0 40px}
+.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.model-grid .price-card{display:flex;flex-direction:column;min-height:0}
+.model-grid .price-card ul{flex:1}
+.model-grid .price-card .price{margin:18px 0 10px}
+.status-chip{display:inline-block;align-self:flex-start;margin:0 0 12px;padding:4px 10px;border-radius:999px;background:#fff7e0;color:#7a5200;font-size:12px;font-weight:800}
+.status-chip.is-live{background:#dff8e9;color:#087c5e}
+.model-funding{margin-top:28px;padding:24px;border:1px solid rgba(20,35,52,.1);border-radius:20px;background:#fff}
+.model-funding h3{margin:0 0 12px;font-size:18px}
+.model-funding ul{margin:0;padding-left:20px;color:#424c5b;font-size:15px;line-height:1.6}
+.model-funding p{margin:14px 0 0;color:#424c5b;font-size:14px;line-height:1.55}
+.privacy-table .comparison-row{grid-template-columns:.9fr 1fr 1.6fr}
+.privacy-table .comparison-row strong{color:#424c5b;font-weight:500}
+.privacy-note{margin:0;padding:18px 20px;border-radius:16px;background:#f2faf5;color:#2f3b49;font-size:14px;line-height:1.55}
+.privacy-note a{color:#087c5e;font-weight:700}
+.faq-section{padding:60px 0 40px}
+.faq-list{display:grid;gap:10px;margin-top:24px}
+.faq-item{border:1px solid rgba(20,35,52,.12);border-radius:16px;background:#fff}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:14px 18px;cursor:pointer;font-weight:750;font-size:16px;color:#172332;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';flex:none;font-size:22px;line-height:1;color:#087c5e}
+.faq-item[open] summary::after{content:'−'}
+.faq-item summary:focus-visible,.faq-item a:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px;border-radius:12px}
+.faq-item p{margin:0;padding:0 18px 18px;color:#424c5b;font-size:15px;line-height:1.6}
+@media (max-width:1100px){.model-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.model-section{padding:64px 0 24px}.model-grid{grid-template-columns:1fr}}
+@media (max-width:760px){.privacy-table .comparison-row{grid-template-columns:1fr}.privacy-table .comparison-row>b{font-size:15px}.faq-item summary{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.faq-item summary::after{transition:none}}
+/* Accessibility: text colours below 4.5:1 on their backgrounds (axe color-contrast) — darker shades of the same hues */
+.model-grid .price small,.price-card .price small{color:#4a5568}
+.model-grid .price-note,.price-note{color:#4b5563;font-size:12px}
+.install-store-note{color:#4b5563}
+.check-option span{color:#4b5563}
+.screen-tab:not(.active){color:#4f5f74}
+.role-tab:not(.active){color:#4f5f74}
+.time-result.highlight>span{color:#4f5f74}
+/* The new primary message is longer than the old 4-word headline: scale the hero title so the CTA stays on the first screen. */
+.hero h1{font-size:clamp(32px,4.7vw,68px);line-height:1.04;letter-spacing:-.045em}
+
+.hero-actions{flex-wrap:wrap;gap:14px 22px}

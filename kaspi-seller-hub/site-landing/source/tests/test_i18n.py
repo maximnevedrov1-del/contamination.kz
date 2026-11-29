@@ -35,27 +35,24 @@ class I18nTests(unittest.TestCase):
         ru = {s:self.page.locator(s).inner_text() for s in ['h1','.hero-lead','#pricing','.pilot-copy','.site-footer']}
         color = self.page.locator('h1 em').evaluate('(e)=>getComputedStyle(e).color')
         self.choose('kk')
-        self.assertIn('дүкен', self.page.locator('h1').inner_text().lower())
+        self.assertIn('цифрлық', self.page.locator('h1').inner_text().lower())
         self.assertEqual(self.page.locator('[data-language="kk"]').get_attribute('aria-pressed'), 'true')
         for sel, text in ru.items(): self.assertNotEqual(self.page.locator(sel).inner_text(), text, sel)
-        self.assertIn('25 000', self.page.locator('#pricing').inner_text())
+        self.assertIn('5 000', self.page.locator('#pricing').inner_text())
         self.assertRegex(self.page.title(), '[ӘәҒғҚқҢңӨөҰұҮүІі]')
         self.assertNotIn('Ваше имя', self.page.locator('input[name="name"]').get_attribute('placeholder'))
         self.assertEqual(self.page.locator('h1 em').evaluate('(e)=>getComputedStyle(e).color'), color)
         self.choose('ru')
         for sel, text in ru.items(): self.assertEqual(self.page.locator(sel).inner_text(), text, sel)
         self.assertFalse(self.errors)
-    def test_fixed_additional_store_price_is_localized_and_restores_ru(self):
+    def test_supporter_price_is_localized_and_restores_ru(self):
         prices=self.page.locator('#pricing .price')
         russian=[price.text_content() for price in prices.all()]
-        self.assertEqual(len(russian),5)
-        for amount in ['12 000','20 000','25 000','30 000','5 000']:
-            self.assertIn(amount, ' '.join(russian))
-        self.assertIn('₸ / мес',russian[2])
+        self.assertEqual(len(russian),3)
+        self.assertIn('0',russian[0]); self.assertIn('5 000',russian[1]); self.assertIn('₸ / мес',russian[1])
         self.choose('kk')
-        labels=[' '.join(prices.nth(i).text_content().split()) for i in range(5)]
-        self.assertRegex(labels[2],r'25\s+000\s*₸\s*/\s*ай')
-        self.assertRegex(labels[4],r'5\s+000\s*₸\s*/\s*ай')
+        labels=[' '.join(prices.nth(i).text_content().split()) for i in range(3)]
+        self.assertRegex(labels[1],r'5\s+000\s*₸\s*/\s*ай')
         self.assertTrue(all('бастап' not in label for label in labels))
         self.choose('ru')
         self.assertEqual([price.text_content() for price in prices.all()],russian)
