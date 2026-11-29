@@ -13,6 +13,7 @@ update public.accounts set terms_version = (select terms_version from billing_co
 update public.ops_settings set bot_key_hash = encode(sha256(convert_to('bot-key-0123456789abcdef0123456789abcdef', 'utf8')), 'hex'),
                                key_hash = encode(sha256(convert_to('ops-key-0123456789abcdef0123456789abcdef', 'utf8')), 'hex');
 insert into public.tg_links (user_id, chat_id, tg_name) values ('f2000000-0000-0000-0000-00000000000b', 2002, 'Seller');
+update public.tg_links set digest = true, alerts = true where chat_id = 2002;  -- 041: a new link is opt-in; this seller switched both on
 \set K '''bot-key-0123456789abcdef0123456789abcdef'''
 
 -- ===== the starting base =====

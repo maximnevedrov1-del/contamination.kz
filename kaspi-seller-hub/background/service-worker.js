@@ -1498,7 +1498,7 @@ ensureAlarms().catch(() => {});
 function isSaudaPulseOrigin(raw) {
   try {
     const u = new URL(raw);
-    return u.protocol === 'https:' && (u.hostname === 'saudapulse.kz' || u.hostname.endsWith('.saudapulse.kz'));
+    return u.protocol === 'https:' && (u.hostname === 'saudapulse.kz' || u.hostname === 'www.saudapulse.kz') /* FND-004: no wildcard subdomains */;
   } catch { return false; }
 }
 chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {

@@ -53,7 +53,7 @@ The Kaspi Merchant Cabinet login (identity) host. Needed only to detect that the
 ```
 Заметка: подстановочный `https://*.kaspi.kz/*` удалён из `host_permissions`, `content_scripts.matches`, `tabMatchPatterns`, CSP `connect-src` и запроса разрешений в дашборде; остались три точных хоста. Токен X-Auth-Token отправляется только на origin `https://kaspi.kz`. Картинки товаров: `img-src https://*.cdn-kaspi.kz` (только изображения, не host permission).
 
-**externally_connectable (`https://saudapulse.kz/*`, `https://*.saudapulse.kz/*`)**
+**externally_connectable (`https://saudapulse.kz/*`, `https://www.saudapulse.kz/*`)**
 ```
 Lets only the SaudaPulse website send two messages to the extension: PING (returns the version) and OPEN_DASHBOARD (opens or focuses the user's own dashboard tab). No page data is read and nothing is transferred; any other origin or message type is rejected.
 ```

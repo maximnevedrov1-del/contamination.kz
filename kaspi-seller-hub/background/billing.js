@@ -716,4 +716,8 @@ export const tgStatus = () => rpc('tg_status', {});
 export const tgLinkCreate = () => rpc('tg_link_create', {});
 export const tgSettings = ({ digest, alerts }) => rpc('tg_settings', { p_digest: digest, p_alerts: alerts });
 export const tgUnlink = () => rpc('tg_unlink', {});
+// 041 (FND-055 / FND-053): the seller's own data, without an admin
+export const exportMyData = () => rpc('export_my_data', {});
+export const deleteMyPriceFeeds = (shopKey = null) => rpc('delete_my_price_feeds', { p_shop_key: shopKey });
+export const deleteMyAccount = (email) => rpc('delete_my_account', { p_email: String(email || '') });
 export const digestReport = (day, stats) => rpc('digest_report', { p_day: day, p_stats: stats });

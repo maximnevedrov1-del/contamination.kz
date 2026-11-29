@@ -4,7 +4,7 @@
 //   node tests/unit/kaspi-relay.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRelay, allowedTarget, createLimiter } from '../../billing/supabase/functions/kaspi-relay/handler.js';
+import { createRelay, allowedTarget, createLimiter, createTokenGuard } from '../../billing/supabase/functions/kaspi-relay/handler.js';
 import { installRelayFetch } from '../../shared/kaspi-relay-client.js';
 
 let n = 0;
@@ -21,7 +21,7 @@ const b64u = (b) => Buffer.from(b).toString('base64url');
 async function jwt(claims, key = pair.privateKey, kid = 'k1') {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'ES256', typ: 'JWT', kid }));
-  const body = b64u(JSON.stringify({ iss: `${SB}/auth/v1`, aud: 'authenticated', role: 'authenticated', sub: 'user-1', iat: now, exp: now + 3600, ...claims }));
+  const body = b64u(JSON.stringify({ iss: `${SB}/auth/v1`, aud: 'authenticated', role: 'authenticated', sub: 'user-1', email: 'seller@example.test', iat: now, exp: now + 3600, ...claims }));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(`${head}.${body}`));
   return `${head}.${body}.${b64u(sig)}`;
 }
@@ -247,6 +247,50 @@ await t('transport: non-Kaspi requests untouched; logged out → no request at a
     off();
   }
   assert.throws(() => installRelayFetch({ relayUrl: 'http://evil.com/r', anonKey: 'a', accessToken: async () => 'x' }));
+});
+
+// ---- FND-134: relay is not a free proxy for any self-registered account ----
+await t('FND-134: JWT without e-mail (phone-only/anonymous-like) → 401', async () => {
+  const up = upstream();
+  const h = relay(up);
+  const r = await call(h, ok, { auth: await jwt({ email: undefined }) });
+  assert.equal(r.status, 401);
+  assert.equal(up.calls.length, 0);
+});
+
+await t('FND-134: POST only to /v2/orders and /products/import; other POST paths → 403', async () => {
+  const up = upstream();
+  const h = relay(up);
+  for (const u of ['https://kaspi.kz/shop/api/v2/orders', 'https://kaspi.kz/shop/api/products/import']) {
+    const r = await call(h, { url: u, method: 'POST', token: KTOKEN, body: '{}' });
+    assert.equal(r.status, 200, u);
+  }
+  for (const u of ['https://kaspi.kz/shop/api/v2/orders/123/entries', 'https://kaspi.kz/shop/api/products/classification/categories']) {
+    const r = await call(h, { url: u, method: 'POST', token: KTOKEN, body: '{}' });
+    assert.equal(r.status, 403, u);
+    assert.equal(r.headers.get('X-Relay-Error'), 'target');
+  }
+  assert.equal(up.calls.length, 2);
+});
+
+await t('FND-134: one account may use only N distinct Kaspi tokens per hour (hash only)', async () => {
+  const up = upstream();
+  const h = relay(up, { RELAY_TOKENS_PER_HOUR: '3' });
+  for (let i = 0; i < 3; i++) assert.equal((await call(h, { ...ok, token: `KaspiToken_number${i}xx` })).status, 200);
+  assert.equal((await call(h, { ...ok, token: 'KaspiToken_number0xx' })).status, 200, 'a known token keeps working');
+  const r = await call(h, { ...ok, token: 'KaspiToken_number9xx' });
+  assert.equal(r.status, 429);
+  assert.equal(r.headers.get('X-Relay-Error'), 'tokens');
+  assert.equal(up.calls.length, 4);
+  // another account is unaffected
+  assert.equal((await call(h, { ...ok, token: 'KaspiToken_number9xx' }, { auth: await jwt({ sub: 'user-2' }) })).status, 200);
+  // window expiry
+  let clock = 0;
+  const g = createTokenGuard({ perHour: 1, now: () => clock });
+  assert.equal(await g('u', 'aaaaaaaa'), true);
+  assert.equal(await g('u', 'bbbbbbbb'), false);
+  clock = 3600001;
+  assert.equal(await g('u', 'bbbbbbbb'), true);
 });
 
 console.log(`\n${n} checks passed`);

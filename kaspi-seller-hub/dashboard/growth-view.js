@@ -4,7 +4,8 @@
  *   openUpsell      soft paywall on «Старт»: +8 000 ₸/мес for 3 stores, 24 hours free, upgrade now
  *   openCancelFlow  «Отменить подписку»: reason → offer (30 % / «Старт» / freeze / feedback) → cancel
  *   planNotice      grace days / frozen / cancelled — what it means and the one button that helps
- *   telegramCard    «Telegram-уведомления»: link by a one-time button, switches, unlink
+ *   telegramCard    «Telegram-уведомления»: link by a one-time button, switches (off until chosen), unlink
+ *   myDataCard      «Мои данные»: export own server data, remove price-list copies, delete the account (041)
  * Everything is decided on the server; the page only shows it and sends the seller's choice.
  */
 import { h, clear } from '../shared/utils.js';
@@ -219,7 +220,7 @@ export function telegramCard(ctx) {
   let body;
   if (!tg) body = h('p', { class: 'muted' }, t('common.loading'));
   else if (tg.linked) {
-    const sw = (key, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', dataset: { setting: `tg-${key}` }, checked: tg[key] !== false, onchange: async (e) => {
+    const sw = (key, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', dataset: { setting: `tg-${key}` }, checked: tg[key] === true, onchange: async (e) => {
       const res = await send('ui:tgSettings', { [key]: e.target.checked });
       if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');
       ctx.onTg(res.tg);
@@ -262,4 +263,51 @@ export function telegramCard(ctx) {
     ];
   }
   return h('section', { class: 'card', dataset: { card: 'telegram' } }, head, h('div', { class: 'card__body support' }, body));
+}
+
+/**
+ * «Мои данные» in Settings (FND-055 / FND-053): everything runs through the seller's own session, no admin.
+ * @param {{ toast: Function, errorText: Function, rerender: Function }} ctx
+ */
+export function myDataCard(ctx) {
+  const call = async (type, payload) => {
+    const res = await send(type, payload);
+    if (!res?.ok) { ctx.toast(ctx.errorText(res?.error), 'error'); return null; }
+    return res;
+  };
+  const exportBtn = h('button', { type: 'button', class: 'btn', dataset: { action: 'mydata-export' }, onclick: async () => {
+    const res = await call('ui:myDataExport');
+    if (!res) return;
+    const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `saudapulse-my-data-${new Date().toISOString().slice(0, 10)}.json` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } }, t('myData.export'));
+  const feedsBtn = h('button', { type: 'button', class: 'btn', dataset: { action: 'mydata-feeds' }, onclick: async () => {
+    if (!confirm(t('myData.feedsConfirm'))) return;
+    const res = await call('ui:myDataDeletePricelists');
+    if (res) ctx.toast(t('myData.feedsDone', { n: res.result?.removed ?? 0 }));
+  } }, t('myData.feeds'));
+  const delBtn = h('button', { type: 'button', class: 'btn btn--danger', dataset: { action: 'mydata-delete' }, onclick: () => {
+    dialog('myDataDeleteDialog', ({ close }) => {
+      const input = h('input', { type: 'email', class: 'input', autocomplete: 'off', dataset: { field: 'mydata-email' } });
+      return h('form', { method: 'dialog', onsubmit: async (e) => {
+        e.preventDefault();
+        const res = await call('ui:myDataDeleteAccount', { email: input.value });
+        if (!res) return;
+        close();
+        ctx.toast(t('myData.deleted'));
+        ctx.rerender();
+      } },
+      h('h2', { id: 'myDataDeleteDialogTitle' }, t('myData.deleteTitle')),
+      h('p', null, t('myData.deleteText')),
+      h('label', { class: 'field__label' }, t('myData.deleteEmail'), input),
+      h('div', { class: 'dialog__actions' }, h('button', { type: 'button', class: 'btn', onclick: close }, t('common.cancel')), h('button', { type: 'submit', class: 'btn btn--danger' }, t('myData.deleteGo'))));
+    });
+  } }, t('myData.delete'));
+  return h('section', { class: 'card', dataset: { block: 'my-data' } },
+    h('div', { class: 'card__header' }, h('div', null, h('h2', { class: 'card__title' }, t('myData.title')), h('div', { class: 'card__sub' }, t('myData.text')))),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, exportBtn, feedsBtn, delBtn));
 }

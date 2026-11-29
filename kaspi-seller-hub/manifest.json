@@ -68,7 +68,7 @@
     }
   ],
   "externally_connectable": {
-    "matches": ["https://saudapulse.kz/*", "https://*.saudapulse.kz/*"]
+    "matches": ["https://saudapulse.kz/*", "https://www.saudapulse.kz/*"]
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; frame-src 'self' blob: https://saudapulse.kz"

@@ -1,7 +1,7 @@
 -- Seller Hub: function, table and Storage privileges, deterministic and idempotent.
 -- Apply AFTER restoring a dump (pg_restore --no-owner ...):
 --   psql "$TARGET_DB_URL" -f kaspi-seller-hub/billing/supabase/grants.sql
--- Mirrors the grants of migrations 001..033, 035, 036, 037 and 040 (040 adds the referral ledger, device and code-check functions; 036 adds the supporter functions, 037 the advertising functions; verified against a database built from them).
+-- Mirrors the grants of migrations 001..033, 035, 036, 037, 040 and 041 (041 = self-service export/delete, FND-055/053) (040 adds the referral ledger, device and code-check functions; 036 adds the supporter functions, 037 the advertising functions; verified against a database built from them).
 -- Keep in sync: when a migration adds a function or changes who may call it, update this file too.
 
 -- 1. everything closed first (also for future functions)
@@ -97,7 +97,8 @@ grant execute on function
   public.admin_ad_list(text), public.admin_ad_save(bigint,jsonb), public.admin_ad_set_status(bigint,text), public.admin_ad_config(boolean,text[],text[]),
   public.admin_ad_stats(bigint,int), public.get_ads(),
   public.get_support_state(), public.admin_support_record(text,numeric,text), public.admin_support_config(boolean,text,text), public.admin_support_summary(date,date),
-  public.ad_track(bigint,text,text), public.admin_ad_report(date,date,bigint), public.admin_ad_daily(date,date,bigint), public.admin_ad_export(date,date,bigint,text)
+  public.ad_track(bigint,text,text), public.admin_ad_report(date,date,bigint), public.admin_ad_daily(date,date,bigint), public.admin_ad_export(date,date,bigint,text),
+  public.can_delete_feed(text), public.delete_my_price_feeds(text), public.export_my_data(), public.delete_my_account(text)
 to authenticated;
 
 -- 4. server side only (Telegram bot Edge Function, ops-alert job, retention job): service_role
@@ -155,7 +156,7 @@ do $$ begin
     create policy "pricelists select own" on storage.objects for select to authenticated
       using (bucket_id = 'pricelists' and public.can_write_feed(name));
     create policy "pricelists delete own" on storage.objects for delete to authenticated
-      using (bucket_id = 'pricelists' and public.can_write_feed(name));
+      using (bucket_id = 'pricelists' and public.can_delete_feed(name));   -- 041: the owner may delete without a live subscription
     create policy "pricelists admin select" on storage.objects for select to authenticated
       using (bucket_id = 'pricelists' and public.is_admin());
     create policy "pricelists admin delete" on storage.objects for delete to authenticated

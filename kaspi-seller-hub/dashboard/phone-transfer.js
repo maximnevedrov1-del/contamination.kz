@@ -97,6 +97,7 @@ function askPassphrase(t, { confirm }) {
 export function phoneTransferCard({ t, send, toast, errorText, reload }) {
   const make = (scope) => async (e) => {
     const b = e.currentTarget; // read before any await: currentTarget is null after the event
+    if (scope === 'staff' && !confirm(t('phone.staffWarn'))) return; // FND-052: the file carries the owner's full Kaspi token — say so before issuing it
     const pass = await askPassphrase(t, { confirm: true });
     if (!pass) return;
     b.disabled = true;

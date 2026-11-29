@@ -64,7 +64,7 @@ const putSent = async (v) => { try { await chrome.storage.local.set({ [SENT_KEY]
 export async function reportDigest() {
   if (!B.isConfigured() || !(await B.signedIn())) return false;
   const tg = await tgStatus().catch(() => null);
-  if (!tg?.linked || tg.digest === false) return false;           // nobody to send it to
+  if (!tg?.linked || tg.digest !== true) return false;   // 041 (FND-056 M1): opt-in only           // nobody to send it to
   const [settings, snapshots, prefs, sentAll] = await Promise.all([getSettings(), getSnapshots(), getPrefs(), getSent()]);
   const now = Date.now();
   const days = [dayKey(now - 86400000), dayKey(now)];
@@ -82,7 +82,7 @@ export async function reportDigest() {
 export async function alertDeadlines(fresh) {
   if (!fresh?.length || !B.isConfigured() || !(await B.signedIn())) return 0;
   const tg = await tgStatus().catch(() => null);
-  if (!tg?.linked || tg.alerts === false) return 0;
+  if (!tg?.linked || tg.alerts !== true) return 0;   // 041 (FND-056 M1): opt-in only
   const token = await B.currentToken().catch(() => null);
   if (!token) return 0;
   const [prefs, sentAll] = await Promise.all([getPrefs(), getSent()]);
@@ -200,6 +200,21 @@ export function growthHandlers({ license }) {
         const s = await B.tgUnlink();
         await chrome.storage.local.set({ [TG_KEY]: { ...s, at: Date.now() } });
         return { ok: true, tg: s };
+      } catch (e) {
+        return err(e);
+      }
+    },
+    'ui:myDataExport': async () => {
+      try { return { ok: true, data: await B.exportMyData() }; } catch (e) { return err(e); }
+    },
+    'ui:myDataDeletePricelists': async () => {
+      try { return { ok: true, result: await B.deleteMyPriceFeeds(null) }; } catch (e) { return err(e); }
+    },
+    'ui:myDataDeleteAccount': async (p) => {
+      try {
+        const result = await B.deleteMyAccount(p?.email);
+        await B.logout(); // the session no longer has an account behind it
+        return { ok: true, result };
       } catch (e) {
         return err(e);
       }

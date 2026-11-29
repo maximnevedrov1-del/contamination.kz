@@ -69,7 +69,7 @@ import { analyticsExtra } from './analytics-extra.js';
 import { bannerFrom, expiryNotice } from '../shared/notices.js';
 import { statusBanner, supportCard, unreadAnswers, getCsat } from './support-view.js';
 import { npsCard, exitCard } from './feedback-view.js';
-import { storeMeter, needsUpsell, openUpsell, openCancelFlow, planNotice, telegramCard } from './growth-view.js';
+import { storeMeter, needsUpsell, openUpsell, openCancelFlow, planNotice, telegramCard, myDataCard } from './growth-view.js';
 import { onboardingCard, ownerInstructions, markStep, getOnboarding, ONBOARD_KEY } from './onboarding.js';
 
 /* ===================================================================== */
@@ -1753,6 +1753,7 @@ function viewSettings() {
     warehouseCard(staffCtx()),
     journalCard(staffCtx()),
     state.data.license?.status && !['unconfigured', 'loggedOut'].includes(state.data.license.status) ? telegramCard(tgCtx()) : null,
+    state.data.license?.status && !['unconfigured', 'loggedOut'].includes(state.data.license.status) ? myDataCard({ toast, errorText, rerender: () => location.reload() }) : null,
     card(t('settings.notifications'), null, notif('newOrders', 'settings.notifyNewOrders'), notif('deadlines', 'settings.notifyDeadlines'), notif('newMessages', 'settings.notifyNewMessages'), notif('returns', 'settings.notifyReturns')),
     card(
       t('backup.title'),

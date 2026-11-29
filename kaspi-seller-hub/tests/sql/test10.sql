@@ -85,6 +85,7 @@ reset role; set role anon;
 set role service_role; do $$ begin perform bot_link('wrong-key-wrong-key-wrong-key-wrong', split_part(current_setting('t.url'), '=', 2), 111, 'X'); raise notice 'FAIL bot_link without the key'; exception when others then raise notice 'PASS bot functions need the bot key (%)', sqlerrm; end $$; set role anon;
 set role service_role; select pg_temp.ok('bot links the chat', (select (bot_link('bot-key-0123456789abcdef0123456789abcdef', split_part(current_setting('t.url'), '=', 2), 555001, 'Алишер')->>'ok')::boolean)); set role anon;
 set role service_role; select pg_temp.ok('a token works once', (select bot_link('bot-key-0123456789abcdef0123456789abcdef', split_part(current_setting('t.url'), '=', 2), 555002, 'Хакер')->>'error' = 'token_expired')); set role anon;
+reset role; select pg_temp.ok('041: a freshly linked chat has digest and alerts OFF (explicit opt-in)', (select not digest and not alerts from public.tg_links where chat_id = 555001)); update public.tg_links set digest = true, alerts = true where chat_id = 555001; set role anon;
 do $$ begin perform 1 from public.tg_links; raise notice 'FAIL tg_links readable'; exception when others then raise notice 'PASS tg_links not readable directly (%)', sqlerrm; end $$;
 reset role; set role authenticated;
 select pg_temp.as_user('c1000000-0000-0000-0000-00000000000b');
