@@ -39,7 +39,7 @@ for (const [lang, base, calc, unitsLabel] of [['ru', '/tools/', 'Рассчит�
   await page.waitForSelector('html[data-ready]');
   ok((await page.locator('html').getAttribute('lang')) === (lang === 'kk' ? 'kk' : 'ru'), `${lang}: html lang`);
   ok((await page.locator('ul.tools a').count()) >= 1, `${lang}: hub lists tools`);
-  ok((await page.locator('ul.tools a').count()) === 12, `${lang}: hub lists 12 tools`);
+  ok((await page.locator('ul.tools a').count()) === 20, `${lang}: hub lists 20 tools`);
   await page.click(`ul.tools a[href="${base}break-even/"]`);
   await page.waitForSelector('html[data-ready]');
   ok(page.url().includes(`${base}break-even/`), `${lang}: navigated to tool`);
@@ -63,7 +63,7 @@ for (const [lang, base, calc, unitsLabel] of [['ru', '/tools/', 'Рассчит�
   ok(errors.length === 0, `${lang}: console/page errors: ${errors.join(' | ')}`);
   await ctx.close();
 }
-// ---- 12 tools x RU/KZ = 24 routes: render, calculate, citation + fee note, no storage/network side effects ----
+// ---- 20 tools (12 marketplace + 8 finance, Task 21B) x RU/KZ = 40 routes: render, calculate, citation + fee note, no storage/network side effects ----
 const PDFLib = createRequire(import.meta.url)(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../site-tools/vendor/pdf-lib.min.js'));
 const CASES = {
   'kaspi-profit': [{ price: '10000', qty: '10', unitCost: '6000', commissionPct: '10', deliveryPerUnit: '500', taxPct: '3' }, '22000'],
@@ -76,6 +76,14 @@ const CASES = {
   'ad-roas-acos': [{ adSpend: '50000', adRevenue: '400000', adOrders: '40', marginPct: '20' }, '8×'],
   'break-even': [{ fixedCosts: '100000', price: '10000', unitCost: '6000', commissionPct: '10', deliveryPerUnit: '500' }, '40'],
   'marketplace-compare': [{ unitCost: '6000', kaspiPrice: '10000', kaspiCommissionPct: '10', wbPrice: '10500', wbCommissionPct: '15', wbDelivery: '700' }, 'Kaspi.kz'],
+  margin: [{ price: '10000', unitCost: '6000', targetMarginPct: '50' }, '40'],
+  markup: [{ unitCost: '6000', markupPct: '25' }, '7500'],
+  roi: [{ investment: '100000', income: '130000', months: '6' }, '30'],
+  'kz-tax-load': [{ annualRevenue: '20000000', expenses: '12000000' }, ['Упрощённаядекларация', 'Оңайлатылғандекларация']],
+  'working-capital': [{ cash: '100000', inventory: '500000', receivables: '100000', payables: '200000' }, '500000'],
+  'inventory-turnover': [{ cogs: '1200000', openingInventory: '100000', closingInventory: '100000' }, '12'],
+  'revenue-forecast': [{ baseRevenue: '1000000', growthPct: '10', periods: '3' }, '1331000'],
+  'profit-planning': [{ targetProfit: '50000', fixedCosts: '100000', price: '10000', unitCost: '6000', commissionPct: '10' }, '50'],
   preorder: [{ units: '100', unitCost: '6000', prepayPct: '30', shippingTotal: '50000', otherTotal: '10000', price: '10000', commissionPct: '10', deliveryPerUnit: '500', sellThroughPct: '90' }, '105000'],
 };
 const SLUGS = [...Object.keys(CASES), 'pdf-merger'];
@@ -104,11 +112,11 @@ for (const [lang, base] of [['ru', '/tools/'], ['kk', '/kk/tools/']]) {
     ok((await page.locator('h1').innerText()).trim().length > 3 && !/tools\.|shell\./.test(await page.locator('main').innerText()), `${tag}: title, no leaked i18n keys`);
     ok(/^\d{4}-\d{2}-\d{2}$/.test(await page.locator('footer.citation time').getAttribute('datetime')), `${tag}: citation date`);
     ok((await page.locator('footer.citation p').first().innerText()).length > 40, `${tag}: source footnote`);
-    ok((await page.locator('footer.citation p').count()) === (slug === 'pdf-merger' || slug === 'break-even' || slug === 'ad-roas-acos' ? 2 : 3), `${tag}: fee note shown only for tools that use marketplace fees`);
+    ok((await page.locator('footer.citation p').count()) === (slug === 'pdf-merger' || ['break-even', 'ad-roas-acos', 'margin', 'markup', 'roi', 'kz-tax-load', 'working-capital', 'inventory-turnover', 'revenue-forecast', 'profit-planning'].includes(slug) ? 2 : 3), `${tag}: fee note shown only for tools that use marketplace fees`);
     ok((await page.locator('a[data-cta]').getAttribute('href')) === (lang === 'kk' ? '/kk/' : '/'), `${tag}: CTA`);
     ok((await page.locator('header a[hreflang]').getAttribute('href')) === `${lang === 'kk' ? '' : '/kk'}/tools/${slug}/`, `${tag}: language switch keeps tool`);
     if (slug !== 'pdf-merger') {
-      const [vals, expect] = CASES[slug];
+      const [vals, exp] = CASES[slug]; const expect = Array.isArray(exp) ? exp[lang === 'kk' ? 1 : 0] : exp;
       for (const [k, v] of Object.entries(vals)) await page.fill(`#f-${k}`, v);
       await page.click('button[type=submit]');
       const primary = (await page.locator('#result .row.primary').innerText()).replace(/[\s  ]/g, '');
@@ -154,7 +162,7 @@ for (const [lang, base] of [['ru', '/tools/'], ['kk', '/kk/tools/']]) {
     await ctx.close();
   }
 }
-ok(routes === 24, `24 routes verified (got ${routes})`);
+ok(routes === 40, `40 routes verified (got ${routes})`);
 // CSP is enforced: an inline script must not run.
 {
   const page = await (await browser.newContext()).newPage();

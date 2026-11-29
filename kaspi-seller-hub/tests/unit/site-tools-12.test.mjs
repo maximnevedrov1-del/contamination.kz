@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { makeT, flatKeys } from '../../site-tools/core/i18n.js';
-import { TOOLS, toolBySlug, runTool, econ, priceFor } from '../../site-tools/core/calc-adapter.js';
+import { TOOLS as ALL_TOOLS, toolBySlug, runTool, econ, priceFor } from '../../site-tools/core/calc-adapter.js';
 import { renderToolPage, renderHub, renderResult, labelKey } from '../../site-tools/core/shell.js';
 import { mergePdfs, hasPdfHeader, checkSelection, LIMITS, PdfMergeError } from '../../site-tools/core/pdf-merge.js';
 import { orderFinance, summarize, applyBp, toBp, toMinor } from '../../shared/finance.js';
@@ -25,6 +25,8 @@ const val = (r, key) => r.rows.find((x) => x.key === key)?.value;
 const run = (slug, v) => runTool(toolBySlug(slug), v);
 
 const SLUGS = ['kaspi-profit', 'wb-profit', 'ozon-profit', 'commission', 'delivery', 'min-price', 'discount', 'pdf-merger', 'ad-roas-acos', 'break-even', 'marketplace-compare', 'preorder'];
+// Task 21B added 8 finance calculators to the registry; this file keeps testing the original 12 (the new 8 are covered in site-tools-finance.test.mjs).
+const TOOLS = ALL_TOOLS.filter((x) => SLUGS.includes(x.slug));
 const SAMPLE = {
   'kaspi-profit': { price: '10000', qty: '10', unitCost: '6000', commissionPct: '10', deliveryPerUnit: '500', taxPct: '3' },
   'wb-profit': { price: '10000', unitCost: '6000', commissionPct: '15', logisticsPerUnit: '700', storagePerUnit: '50', acquiringPct: '1.5' },

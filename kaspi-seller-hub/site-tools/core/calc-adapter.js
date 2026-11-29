@@ -17,7 +17,7 @@
  * Marketplace fee rates are NEVER embedded (D-046/D-047): the seller types them. `fees:'user'` makes the
  * citation footer say so.
  */
-import { breakEven } from '../../shared/analytics-core.js';
+import { breakEven, marginMarkup, priceForMargin, priceForMarkup, roi, workingCapital, inventoryTurnover, compoundForecast, kzMsmeTax, KZ_TAX_RULES } from '../../shared/analytics-core.js';
 import { orderFinance, toMinor, fromMinor, toBp, applyBp, ratio } from '../../shared/finance.js';
 import { parseNumber } from './i18n.js';
 
@@ -272,6 +272,112 @@ export const TOOLS = Object.freeze([
       if (be && be.units != null) rows.push({ key: 'breakEvenUnits', unit: 'qty', value: be.units });
       else return { ok: true, never: true, rows };
       return { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  /* ------------------------------------------------------------------ Task 21B: finance calculators ------------------------------------------------------------------ */
+  Object.freeze({
+    id: 'marginCalc', slug: 'margin',
+    fields: [field('price', 'kzt', { min: 0.01 }), field('unitCost', 'kzt'), opt('targetMarginPct', 'pct', { max: 99.99 })],
+    compute(v) {
+      const m = marginMarkup(toMinor(v.price), toMinor(v.unitCost));
+      if (!m) return { ok: false, reason: 'invalid' };
+      const rows = [{ key: 'marginPct', unit: 'pct', value: m.marginPct, primary: true }, kzt('profit', m.profit)];
+      if (m.markupPct != null) rows.push({ key: 'markupPct', unit: 'pct', value: m.markupPct });
+      if (v.targetMarginPct != null) { const p = priceForMargin(toMinor(v.unitCost), v.targetMarginPct); if (p != null) rows.push(kzt('targetPrice', p)); }
+      return { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'markupCalc', slug: 'markup',
+    fields: [field('unitCost', 'kzt', { min: 0.01 }), field('markupPct', 'pct', { max: 100000 })],
+    compute(v) {
+      const price = priceForMarkup(toMinor(v.unitCost), v.markupPct);
+      const m = price == null ? null : marginMarkup(price, toMinor(v.unitCost));
+      if (!m) return { ok: false, reason: 'invalid' };
+      return { ok: true, rows: [kzt('price', price, { primary: true }), kzt('profit', m.profit), { key: 'marginPct', unit: 'pct', value: m.marginPct }] };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'roiCalc', slug: 'roi',
+    fields: [field('investment', 'kzt', { min: 0.01 }), field('income', 'kzt'), opt('months', 'qty', { min: 1, int: true })],
+    compute(v) {
+      const r = roi(toMinor(v.investment), toMinor(v.income), v.months ?? null);
+      if (!r) return { ok: false, reason: 'invalid' };
+      const rows = [{ key: 'roiPct', unit: 'pct', value: r.roiPct, primary: true }, kzt('netGain', r.netGain), { key: 'multiple', unit: 'x', value: r.multiple }];
+      if (r.annualizedPct != null) rows.push({ key: 'annualizedPct', unit: 'pct', value: r.annualizedPct });
+      return { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'kzTax', slug: 'kz-tax-load',
+    fields: [field('annualRevenue', 'kzt', { min: 0.01 }), opt('expenses', 'kzt'), opt('simplifiedRatePct', 'pct', { min: 2, max: 6 }), opt('generalRatePct', 'pct', PCT)],
+    compute(v) {
+      const r = kzMsmeTax({ revenue: toMinor(v.annualRevenue), expenses: toMinor(v.expenses ?? 0), simplifiedRatePct: v.simplifiedRatePct ?? KZ_TAX_RULES.simplifiedRatePct, generalRatePct: v.generalRatePct ?? KZ_TAX_RULES.generalRatePct });
+      if (!r) return { ok: false, reason: 'invalid' };
+      const rows = [
+        { key: 'cheaper', unit: 'i18n', value: `shell.regime.${r.cheaper}`, primary: true },
+        kzt('simplifiedTax', r.simplifiedTax), { key: 'simplifiedLoadPct', unit: 'pct', value: r.simplifiedLoadPct },
+        kzt('generalTax', r.generalTax), { key: 'generalLoadPct', unit: 'pct', value: r.generalLoadPct },
+        kzt('vatThreshold', r.vatThreshold), { key: 'vatRequired', unit: 'i18n', value: r.vatRequired ? 'shell.yes' : 'shell.no' },
+      ];
+      return r.simplifiedAllowed ? { ok: true, rows } : { ok: true, never: true, rows };
+    },
+    source: { updated: UPDATED, rules: KZ_TAX_RULES.effective },
+  }),
+  Object.freeze({
+    id: 'workingCapital', slug: 'working-capital',
+    fields: [opt('cash', 'kzt'), opt('receivables', 'kzt'), opt('inventory', 'kzt'), opt('payables', 'kzt'), opt('shortDebt', 'kzt')],
+    compute(v) {
+      const w = workingCapital({ cash: toMinor(v.cash ?? 0), receivables: toMinor(v.receivables ?? 0), inventory: toMinor(v.inventory ?? 0), payables: toMinor(v.payables ?? 0), shortDebt: toMinor(v.shortDebt ?? 0) });
+      if (!w) return { ok: false, reason: 'invalid' };
+      const rows = [kzt('workingCapital', w.workingCapital, { primary: true }), kzt('assets', w.assets), kzt('liabilities', w.liabilities)];
+      if (w.currentRatio != null) rows.push({ key: 'currentRatio', unit: 'x', value: w.currentRatio }, { key: 'quickRatio', unit: 'x', value: w.quickRatio });
+      return w.workingCapital < 0 ? { ok: true, never: true, rows } : { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'inventoryTurnover', slug: 'inventory-turnover',
+    fields: [field('cogs', 'kzt'), field('openingInventory', 'kzt'), field('closingInventory', 'kzt'), opt('periodDays', 'qty', { min: 1, max: 3660, int: true })],
+    compute(v) {
+      const r = inventoryTurnover({ cogs: toMinor(v.cogs), openingInventory: toMinor(v.openingInventory), closingInventory: toMinor(v.closingInventory), periodDays: v.periodDays ?? 365 });
+      if (!r) return { ok: false, reason: 'invalid' };
+      const rows = [];
+      if (r.turnover != null) rows.push({ key: 'turnover', unit: 'x', value: r.turnover, primary: true });
+      if (r.days != null) rows.push({ key: 'days', unit: 'qty', value: r.days });
+      rows.push(kzt('avgInventory', r.avgInventory));
+      return r.turnover == null || r.days == null ? { ok: true, never: true, rows } : { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'revenueForecast', slug: 'revenue-forecast',
+    fields: [field('baseRevenue', 'kzt', { min: 0.01 }), field('growthPct', 'pct', { min: -99.99, max: 1000 }), field('periods', 'qty', { min: 1, max: 120, int: true })],
+    compute(v) {
+      const f = compoundForecast(toMinor(v.baseRevenue), v.growthPct, v.periods);
+      if (!f) return { ok: false, reason: 'invalid' };
+      return { ok: true, rows: [kzt('finalRevenue', f.final, { primary: true }), kzt('totalRevenue', f.total), { key: 'totalGrowthPct', unit: 'pct', value: f.growthPct }] };
+    },
+    source: { updated: UPDATED },
+  }),
+  Object.freeze({
+    id: 'profitPlan', slug: 'profit-planning',
+    fields: [field('targetProfit', 'kzt'), field('fixedCosts', 'kzt'), field('price', 'kzt', { min: 0.01 }), field('unitCost', 'kzt'), opt('commissionPct', 'pct', { max: 99.99 }), opt('deliveryPerUnit', 'kzt'), opt('taxPct', 'pct', { max: 99.99 })],
+    compute(v) {
+      // Stage 17 `breakEven` is the only formula: target profit is just extra fixed cost to cover; tax is a % of price like the commission.
+      const base = { price: v.price, unitCost: v.unitCost, commissionPct: (v.commissionPct ?? 0) + (v.taxPct ?? 0), deliveryPerUnit: v.deliveryPerUnit ?? 0 };
+      const plan = breakEven({ ...base, fixedCosts: fromMinor(toMinor(v.fixedCosts) + toMinor(v.targetProfit)) });
+      const be = breakEven({ ...base, fixedCosts: v.fixedCosts });
+      if (!plan || !be) return { ok: false, reason: 'invalid' };
+      if (plan.units == null) return { ok: true, never: true, rows: [{ key: 'contribution', unit: 'kzt', value: plan.contributionPerUnit }, { key: 'marginPct', unit: 'pct', value: plan.marginPct }] };
+      return { ok: true, rows: [
+        { key: 'unitsForTarget', unit: 'qty', value: plan.units, primary: true }, { key: 'revenueForTarget', unit: 'kzt', value: plan.revenue },
+        { key: 'breakEvenUnits', unit: 'qty', value: be.units }, { key: 'contribution', unit: 'kzt', value: plan.contributionPerUnit }, { key: 'marginPct', unit: 'pct', value: plan.marginPct },
+      ] };
     },
     source: { updated: UPDATED },
   }),

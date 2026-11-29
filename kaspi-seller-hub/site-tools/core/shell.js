@@ -13,7 +13,7 @@ export const toolsHref = (lang, slug = '') => `${LANGS[lang].prefix}/tools/${slu
 export const platformHref = (lang) => `${LANGS[lang].prefix}/`;
 const otherLang = (lang) => (lang === 'kk' ? 'ru' : 'kk');
 
-const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : unit === 'x' ? `${t.num(v)}×` : unit === 'mp' ? t(`shell.mp.${v}`) : t.num(v));
+const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : unit === 'x' ? `${t.num(v)}×` : unit === 'mp' ? t(`shell.mp.${v}`) : unit === 'i18n' ? t(v) : t.num(v));
 
 /** i18n key for an input label / result row: the tool's own text if it has one, else the shared `fields.*` / `outputs.*` text. */
 export const labelKey = (t, tool, kind, name) => {
