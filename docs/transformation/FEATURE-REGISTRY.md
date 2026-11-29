@@ -16,4 +16,22 @@ Source: stage reports 01–06 (no new audit). Status: DONE-SANDBOX = implemented
 | FEAT-10 | `aipay` (AiPay.kz / Kaspi Pay) provider adapter | — | NOT DONE | handler returns 501 | — | FND-009 |
 | FEAT-11 | Privacy policy / offer update for ads and sponsor image hosts | — | NOT DONE (owner/legal) | — | — | FND-027 |
 
-Stages/tasks 07–15: no feature records exist.
+
+## Platform-feature inventory (2026-11-29, read-only, code HEAD `2cc6b90`; code unchanged vs `0b10b8f` in `kh/{background,dashboard,billing}`)
+
+Scope: the 19-item roadmap named in the task is **not in the repo** (FND-042). Source used: `KASPI-MARKET-ANALYSIS-2026-11-25.md` §6 (10 items, `R1–R10`), §4 (quality thresholds). Mapping to the task's "#1–14" is **[unverified]**. Low-priority items excluded from build scope: R7 FIFO, R8 stock forecast/reorder (= "deficit forecast"); bank reconciliation, multi-card stock, return logistics — not in any repo doc. Stages 07–15 have no reports; branches `claude/saudapulse-stage07/08` not inspected. Method: code read + grep only; **no test run**, so no row can be `IMPLEMENTED_VERIFIED` (needs a valid test record, none exists for these areas). Paths relative to `kh/`.
+
+| ID | Roadmap item | Class | Evidence (path:line) | Gap |
+|---|---|---|---|---|
+| FEAT-12 | R1 Packing workflow (shared queue → assign packer → scanner check → re-pack warning → print → history) | PARTIAL | scanner check `dashboard/staff-view.js:36-39,183-215`; packed/accepted log `staff-view.js:228,235`, `background/packing.js:40-47`; history view `staff-view.js:476`; packer shop scope `background/staff.js:63-65`; print `dashboard/print.js` | No cross-shop queue, no assignment to a packer, no duplicate-pack warning found. Journal local-only, last 500 (`packing.js:34-36`). No tests for packing |
+| FEAT-13 | R2 Parcel photo tied to order | MISSING | only product photos from Kaspi `background/catalog-service.js:148-153`; `dashboard/phone-transfer.js` = encrypted backup transfer, not photos | Needs phone capture + storage + privacy decision (DF) |
+| FEAT-14 | R3 Fulfilment mode (multi-client, isolation, service accounting) | MISSING | no `tenant/fulfil` hits in `billing/supabase/0[0-3]*.sql`, `background/`, `dashboard/`; only shop scope `staff.js:65` | Architecture + isolation decision needed (Opus, Task 13) |
+| FEAT-15 | R4 Quality-indicator summary across shops + Telegram warnings (= **Quality Index Monitor**) | MISSING | nearest: deadline-only Telegram alerts `background/growth.js:73-90`, day risk stats `growth.js:31-48`; delay/return/cancel rates not computed anywhere | Thresholds in analysis §4 unconfirmed (FND-044); wording must not promise status retention |
+| FEAT-16 | R5 Unanswered-chat reminder >2 h (= **Chat Guard**) | MISSING | only new-unread notification `background/service-worker.js:955-975`, chat poll alarm `:1069-1071`; no age-of-unanswered logic; chat needs cabinet tab (`dashboard/dashboard.js:74-75`) | API-only build has no chat; working-hours/3 h rule unconfirmed (FND-044) |
+| FEAT-17 | R6 Exact profit (category commission, Kaspi delivery 2026, VAT 16%) | PARTIAL | `shared/utils.js:304-335` (revenue − COGS − commission − `deliveryCostForSeller`); settings `catalog-service.js:617` | Commission is user-entered % only; no VAT, no 2026 tariff table. No unit test for `orderProfit`. Formula audit = Task 10 |
+| FEAT-18 | R9 Piece-rate report per packer | MISSING | data exists in log `packing.js:26-36` (action, order, shop); no report/aggregation code | Log is local and capped; needs per-packer attribution check |
+| FEAT-19 | R10 Data transparency (what staff see, what goes to server, disable staff, export) | PARTIAL | disable staff → logout `staff.js:8-10,68-90`; "server gets only counters" claim `packing.js:5`; encrypted export `background/spbackup-service.js` | No user-facing explanation page; claim unverified until Task 09 |
+| FEAT-20 | R7 Batches + FIFO | OUT OF SCOPE (low priority) | — | Not in active build scope |
+| FEAT-21 | R8 Stock forecast / reorder list (= deficit forecast) | OUT OF SCOPE (low priority) | stock moves exist `catalog-service.js:123-142`, `tests/unit/stock-moves.test.mjs` | Not in active build scope |
+
+Count: IMPLEMENTED_VERIFIED 0 · PARTIAL 3 · MISSING 5 · out of scope 2 (+ 3 low-priority items with no repo trace).

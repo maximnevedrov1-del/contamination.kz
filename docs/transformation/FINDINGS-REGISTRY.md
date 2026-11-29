@@ -59,3 +59,13 @@ Origin refs: `NN §x` = stage report. Fix owner = task that should remediate (Ta
 | FND-039 | LOW | Unit-suite counts differ between reports (29 in 05, 28 in 06; 28 `tests/unit/*.test.mjs` exist at HEAD 2026-11-29) | 05 §7, 06 §3 | OPEN (clarify at next run) | T12 |
 | FND-040 | MED | Uncommitted WIP in main tree (`034_tariffs_v2.sql`, landing files, modified `tests/sql/{run.sh,test.sql,test10.sql}`). WIP `run.sh` loads 034 and differs from committed `run.sh`; running SQL suite in this tree gives non-HEAD results | 02 §1, 03–06 §0, `git status` 2026-11-29 | OPEN | owner decision, then T15 |
 | FND-041 | LOW | Branch naming: transformation commits are on `claude/saudapulse-transformation`; session instructions designate `claude/magical-maxwell-6yq76b`. Release branch not confirmed | `git branch`, session config | OPEN | owner |
+
+## Inventory gaps (2026-11-29, feature inventory; code read only, no tests run)
+| ID | Sev | Finding | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-042 | MED | The 19-item roadmap (#1–19) is not in the repo or registries; only the 10-item list in `KASPI-MARKET-ANALYSIS-2026-11-25.md` §6 exists. Items #11–14 and low-priority bank reconciliation, multi-card stock, return logistics have no source. Inventory mapped only R1–R10 | FEATURE-REGISTRY inventory | BLOCKER (owner must supply the roadmap) | owner |
+| FND-043 | MED | Stages 07–15 have no reports; branches `claude/saudapulse-stage07/08` not inspected; Tasks 09–15 numbering unverified. Inventory cannot confirm whether Quality Index/Chat Guard were started there | MASTER-INDEX | OPEN | owner |
+| FND-044 | MED | Quality Index Monitor and Chat Guard have no code; same root cause: Kaspi thresholds (returns <2%, delays <10%, chat reply within 3 h in working hours, cancellations unknown) unconfirmed against Kaspi data; chat only exists in the cabinet tab, absent in API-only build | analysis §4; `dashboard.js:74-75` | OPEN (prerequisite for FEAT-15/16) | owner/T10 |
+| FND-045 | MED | No tests cover packing journal, scanner matching, `orderProfit`/commission, chat unread alerts. Zero feature rows can reach IMPLEMENTED_VERIFIED | `tests/unit` listing | OPEN | T12 |
+| FND-046 | LOW | Profit lacks VAT 16% and Kaspi Delivery 2026 tariff; commission is user-typed only | `shared/utils.js:304-335` | OPEN | T10 |
+| FND-047 | LOW | Packing log is local-only and capped at 500 rows, which blocks packer piece-rate reports and parcel-photo evidence | `background/packing.js:34-36` | OPEN (design input for FEAT-13/18) | T13 |
