@@ -234,7 +234,7 @@
      ],
      "tests": [
       {
-       "id": "T-010",
+       "id": "T-054",
        "expect": "\\d+ passed, 0 failed"
       }
      ],
