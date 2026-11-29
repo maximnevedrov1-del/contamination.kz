@@ -23,8 +23,9 @@ const lookup = (dict, path) => path.split('.').reduce((o, k) => (o && typeof o =
 /** Load a dictionary: `fetchJson(url)` must return the parsed JSON. Falls back to RU on failure. */
 export async function loadDictionary(lang, fetchJson, base = './locales/') {
   const l = LANGS[lang] ? lang : DEFAULT_LANG;
-  const main = await fetchJson(`${base}${l}.json`);
-  const fallback = l === DEFAULT_LANG ? main : await fetchJson(`${base}${DEFAULT_LANG}.json`).catch(() => ({}));
+  // RU fallback is requested in parallel with the language file (one round-trip instead of two); a failed fallback is empty.
+  const [main, fallback0] = await Promise.all([fetchJson(`${base}${l}.json`), l === DEFAULT_LANG ? null : fetchJson(`${base}${DEFAULT_LANG}.json`).catch(() => ({}))]);
+  const fallback = l === DEFAULT_LANG ? main : fallback0;
   return makeT(l, main, fallback);
 }
 

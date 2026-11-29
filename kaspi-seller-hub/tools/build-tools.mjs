@@ -84,5 +84,7 @@ for (const lang of Object.keys(LANGS)) {
 }
 w('sitemap-tools.xml', sitemapXml(sitemapEntries));
 const HDR = '  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n';
-w('_headers', ['/tools/*', '/kk/tools/*', '/trust/*', '/kk/trust/*'].map((p) => `${p}\n${HDR}`).join(''));
+// Caching: unversioned files get short browser caching (a new release is visible within minutes); pinned vendor libraries a day.
+const CACHE = { '/tools/_core/*': 600, '/tools/_shared/*': 600, '/tools/locales/*': 600, '/tools/_vendor/*': 86400 };
+w('_headers', ['/tools/*', '/kk/tools/*', '/trust/*', '/kk/trust/*'].map((p) => `${p}\n${HDR}`).join('') + Object.entries(CACHE).map(([p, s]) => `${p}\n  Cache-Control: public, max-age=${s}\n`).join(''));
 console.log(`built ${OUT} (${TOOLS.length} tool(s) × ${Object.keys(LANGS).length} languages)`);

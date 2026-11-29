@@ -100,6 +100,9 @@ fs.writeFileSync(
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
 
+/assets/*
+  Cache-Control: public, max-age=86400
+
 /app/sw.js
   Cache-Control: no-cache
 

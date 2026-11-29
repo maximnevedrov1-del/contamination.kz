@@ -186,4 +186,10 @@ t('robots.txt files point at the tools sitemap and do not block the tools or tru
     assert.ok(r.includes(`Sitemap: ${ORIGIN}/sitemap-tools.xml`), f); assert.ok(!/Disallow:\s*\/(tools|kk|trust)/.test(r), f);
   }
 });
+t('headers: security headers kept, short caching on unversioned tool files, day-long on pinned vendor libs', () => {
+  const h = read('_headers');
+  for (const p of ['/tools/*', '/kk/tools/*', '/trust/*', '/kk/trust/*']) assert.match(h, new RegExp(`${p.replace(/[*/]/g, '\\$&')}\\n  X-Content-Type-Options: nosniff`));
+  assert.match(h, /\/tools\/_core\/\*\n  Cache-Control: public, max-age=600/); assert.match(h, /\/tools\/_vendor\/\*\n  Cache-Control: public, max-age=86400/);
+  assert.ok(!/immutable/.test(h), 'no immutable on unversioned files');
+});
 console.log(`seo-trust: ${n} checks`);
