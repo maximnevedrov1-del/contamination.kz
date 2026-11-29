@@ -744,3 +744,14 @@ tr.row--problem td { background: var(--danger-bg); }
   .ad-banner__headline { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
 }
 @media (forced-colors: active) { .ad-banner__link:focus-visible, .ad-banner__btn:focus-visible { outline: 2px solid CanvasText; } }
+
+/* analytics extra cards (dashboard/analytics-extra.js) */
+.xa { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+.xa-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); }
+.xa-stat__v { font-size: 20px; font-weight: 600; }
+.xa-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.xa-form__f { display: grid; gap: 4px; }
+.xa-heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; width: 100%; min-width: 640px; }
+.xa-heat th { font-weight: 500; color: var(--text-3); text-align: center; padding: 0 2px; }
+.xa-heat tbody th { text-align: left; padding-right: 6px; }
+.xa-heat__cell { text-align: center; min-width: 22px; height: 24px; border-radius: 3px; background: color-mix(in srgb, var(--accent) calc(var(--heat) * 100%), var(--surface-2, transparent)); color: var(--text-1, inherit); }

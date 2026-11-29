@@ -15,6 +15,11 @@ Source: stage reports 01–06 (no new audit). Status: DONE-SANDBOX = implemented
 | FEAT-09 | Creative hosting / upload / content validation | — | NOT DONE | — | — | FND-023, FND-024 |
 | FEAT-10 | `aipay` (AiPay.kz / Kaspi Pay) provider adapter | — | NOT DONE | handler returns 501 | — | FND-009 |
 | FEAT-11 | Privacy policy / offer update for ads and sponsor image hosts | — | NOT DONE (owner/legal) | — | — | FND-027 |
+| FEAT-22 | Break-even calculator (units / revenue to cover fixed costs; contribution after commission + delivery) | task-analytics | DONE-SANDBOX | `kh/shared/analytics-core.js` `breakEven`; card in `kh/dashboard/analytics-extra.js` | T-018, T-019 | Manual inputs only, nothing stored. Commission/delivery are seller-entered (FND-046 still open) |
+| FEAT-23 | Hourly sales heatmap (weekday × hour, UTC+5) | task-analytics | DONE-SANDBOX | `analytics-core.js` `hourlyHeatmap` | T-018, T-019 | Fixed tz offset param (KZ UTC+5 since 2024) |
+| FEAT-24 | Sales by city | task-analytics | DONE-SANDBOX; **data field [unverified]** | `analytics-core.js` `salesByCity`; `city` added to `toOrderItem` (`kh/background/kaspi-api.js`) | T-018, T-019 | Kaspi field name `deliveryAddress.town` not verified against a real response (FND-049); empty state shown until orders carry a city; privacy: DF-15 |
+| FEAT-25 | End-of-month revenue forecast (run-rate: MTD + daily avg × remaining days; low/high band) | task-analytics | DONE-SANDBOX | `analytics-core.js` `forecastMonthEnd` | T-018, T-019 | Linear run-rate only; no seasonality. No forecast before day 3 |
+| FEAT-26 | Payout calendar (expected payout = revenue − commission − delivery, N business days after delivery) | task-analytics | DONE-SANDBOX; **payout lag [assumed]** | `analytics-core.js` `payoutCalendar` | T-018, T-019 | Lag fixed at 3 business days, no holidays, past payouts not modelled; real Kaspi schedule unknown (FND-048) |
 
 
 ## Platform-feature inventory (2026-11-29, read-only, code HEAD `2cc6b90`; code unchanged vs `0b10b8f` in `kh/{background,dashboard,billing}`)
@@ -34,4 +39,4 @@ Scope: the 19-item roadmap named in the task is **not in the repo** (FND-042). S
 | FEAT-20 | R7 Batches + FIFO | OUT OF SCOPE (low priority) | — | Not in active build scope |
 | FEAT-21 | R8 Stock forecast / reorder list (= deficit forecast) | OUT OF SCOPE (low priority) | stock moves exist `catalog-service.js:123-142`, `tests/unit/stock-moves.test.mjs` | Not in active build scope |
 
-Count: IMPLEMENTED_VERIFIED 0 · PARTIAL 3 · MISSING 5 · out of scope 2 (+ 3 low-priority items with no repo trace).
+Count (inventory above, before task-analytics): IMPLEMENTED_VERIFIED 0 · PARTIAL 3 · MISSING 5 · out of scope 2 (+ 3 low-priority items with no repo trace).

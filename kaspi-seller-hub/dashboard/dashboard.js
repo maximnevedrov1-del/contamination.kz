@@ -60,6 +60,7 @@ import {
   productKey,
 } from '../shared/utils.js';
 import { lineChart, barChart } from './charts.js';
+import { analyticsExtra } from './analytics-extra.js';
 import { bannerFrom, expiryNotice } from '../shared/notices.js';
 import { statusBanner, supportCard, unreadAnswers, getCsat } from './support-view.js';
 import { npsCard, exitCard } from './feedback-view.js';
@@ -1351,7 +1352,12 @@ function viewAnalytics() {
   const byRevenue = [...A.products].sort((a, b) => compareValues(b.revenue, a.revenue)).slice(0, 10);
   const byReturns = A.products.filter((p) => p.returnRate != null).sort((a, b) => b.returnRate - a.returnRate).slice(0, 10);
 
-  return h('div', null, kpis, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)));
+  const stores = filteredStores();
+  const range = dateRange();
+  const allOrders = stores.flatMap((s) => state.data.snapshots[s.id]?.sections?.orders?.items || []);
+  const extra = analyticsExtra({ orders: allOrders, rangeOrders: allOrders.filter((o) => inRange(o.date, range)), profit: settingsNow().profit });
+
+  return h('div', null, kpis, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)), extra);
 }
 
 /* ===================================================================== */

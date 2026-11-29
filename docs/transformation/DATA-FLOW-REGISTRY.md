@@ -18,3 +18,4 @@ Index of data flows known from stage reports. **Task 09 owns the complete privac
 | DF-12 | Captcha | token | Cloudflare Turnstile (off in builds) | disabled in default build | CLAIMED | 02 §6 |
 | DF-13 | Admin RPCs (`admin_*`) | user phones, invoices, ad campaigns | admin UI `billing/admin` | `is_admin()`; tables RLS-closed | TESTED for ad RPCs (`test32`); full list may be incomplete (FND-038) | 05 §4 |
 | DF-14 | DB backup workflow | database dump | CI artifact/storage (`seller-hub-db-backup`) | `BACKUP_PASSPHRASE` secret | UNVERIFIED | 02 §10.11 |
+| DF-15 | Delivery city on order records | delivery town name only (no street, name, phone) | local extension storage (existing order snapshots); analytics computed in the dashboard page | no network call, no server storage; `analytics-extra.js` e2e records 0 external requests | TESTED (e2e T-019); city granularity classification is a Task 09 decision | task-analytics |
