@@ -28,6 +28,7 @@ const cp = (from, to, rewrite) => { let s = fs.readFileSync(path.join(ROOT, from
 // assets (RU tree owns them; KZ pages reference the same absolute paths)
 for (const f of fs.readdirSync(path.join(ROOT, 'site-tools/core'))) cp(`site-tools/core/${f}`, `tools/_core/${f}`, (s) => s.replaceAll("'../../shared/", "'../_shared/"));
 for (const f of iso.sharedModules) cp(`shared/${f}`, `tools/_shared/${f}`);
+for (const f of fs.readdirSync(path.join(ROOT, 'site-tools/vendor'))) cp(`site-tools/vendor/${f}`, `tools/_vendor/${f}`);
 for (const l of Object.keys(LANGS)) cp(`site-tools/locales/${l}.json`, `tools/locales/${l}.json`);
 
 const page = (lang, slug, title) => `<!doctype html>
@@ -37,7 +38,7 @@ const page = (lang, slug, title) => `<!doctype html>
 <meta name="referrer" content="no-referrer"><title>${title}</title>
 ${Object.keys(LANGS).map((l) => `<link rel="alternate" hreflang="${l}" href="${LANGS[l].prefix}/tools/${slug ? slug + '/' : ''}">`).join('\n')}
 <link rel="stylesheet" href="/tools/_core/tools.css"></head>
-<body data-tool="${slug}"><div id="app"></div><noscript><p>JavaScript</p></noscript><script type="module" src="/tools/_core/boot.js"></script></body></html>
+<body data-tool="${slug}"><div id="app"></div><noscript><p>JavaScript</p></noscript>${slug === 'pdf-merger' ? '<script src="/tools/_vendor/pdf-lib.min.js"></script>' : ''}<script type="module" src="/tools/_core/boot.js"></script></body></html>
 `;
 for (const lang of Object.keys(LANGS)) {
   w(`${LANGS[lang].prefix.slice(1)}/tools/index.html`.replace(/^\//, ''), page(lang, '', 'SaudaPulse'));

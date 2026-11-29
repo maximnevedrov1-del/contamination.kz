@@ -13,30 +13,36 @@ export const toolsHref = (lang, slug = '') => `${LANGS[lang].prefix}/tools/${slu
 export const platformHref = (lang) => `${LANGS[lang].prefix}/`;
 const otherLang = (lang) => (lang === 'kk' ? 'ru' : 'kk');
 
-const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : t.num(v));
+const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : unit === 'x' ? `${t.num(v)}×` : unit === 'mp' ? t(`shell.mp.${v}`) : t.num(v));
+
+/** i18n key for an input label / result row: the tool's own text if it has one, else the shared `fields.*` / `outputs.*` text. */
+export const labelKey = (t, tool, kind, name) => {
+  const own = `tools.${tool.id}.${kind}.${name}`;
+  return t.has(own) ? own : `${kind === 'in' ? 'fields' : 'outputs'}.${name}`;
+};
 
 export function renderResult(tool, result, t) {
   const base = `tools.${tool.id}`;
   if (!result) return `<p class="muted">${esc(t('shell.empty'))}</p>`;
   if (!result.ok) return `<p class="error" role="alert">${esc(t('shell.invalid'))}</p>`;
   const rows = result.rows.map((r) =>
-    `<div class="row${r.primary ? ' primary' : ''}"><dt>${esc(t(`${base}.out.${r.key}`))}</dt><dd>${esc(fmt(t, r.unit, r.value))}</dd></div>`).join('');
+    `<div class="row${r.primary ? ' primary' : ''}"><dt>${esc(t(labelKey(t, tool, 'out', r.key)))}</dt><dd>${esc(fmt(t, r.unit, r.value))}</dd></div>`).join('');
   const never = result.never ? `<p class="error" role="alert">${esc(t(`${base}.never`))}</p>` : '';
   return `${never}<dl>${rows}</dl><p class="muted">${esc(t('shell.estimate'))}</p>`;
 }
 
 export function renderInputs(tool, t, values = {}) {
-  const base = `tools.${tool.id}`;
   return tool.fields.map((f) => {
     const id = `f-${f.name}`;
-    return `<label for="${id}">${esc(t(`${base}.in.${f.name}`))}</label>` +
+    return `<label for="${id}">${esc(t(labelKey(t, tool, 'in', f.name)))}</label>` +
       `<input id="${id}" name="${esc(f.name)}" type="text" inputmode="decimal" autocomplete="off"${f.required ? ' required' : ''} value="${esc(values[f.name] ?? '')}">`;
   }).join('');
 }
 
-/** Citation footer: where the method comes from and when it was last checked. */
+/** Citation footer: where the method comes from, when it was last checked and — for tools that use marketplace fees — where the rates come from (the seller). */
 export function renderCitation(tool, t) {
-  return `<footer class="citation"><p><strong>${esc(t('shell.sourceLabel'))}:</strong> ${esc(t(`tools.${tool.id}.source`))}</p>` +
+  const fees = tool.fees ? `<p><strong>${esc(t('shell.feesLabel'))}:</strong> ${esc(t('shell.feeNote'))}</p>` : '';
+  return `<footer class="citation"><p><strong>${esc(t('shell.sourceLabel'))}:</strong> ${esc(t(`tools.${tool.id}.source`))}</p>${fees}` +
     `<p><strong>${esc(t('shell.updatedLabel'))}:</strong> <time datetime="${esc(tool.source.updated)}">${esc(tool.source.updated)}</time></p></footer>`;
 }
 
@@ -52,8 +58,16 @@ function header(lang, t, slug) {
 
 /** Body of a tool page (goes inside <body>/<main mount>). */
 export function renderToolPage(tool, lang, t, state = {}) {
-  return header(lang, t, tool.slug) +
-    `<main><h1>${esc(t(`tools.${tool.id}.title`))}</h1><p class="lead">${esc(t(`tools.${tool.id}.lead`))}</p>` +
+  const head = header(lang, t, tool.slug) + `<main><h1>${esc(t(`tools.${tool.id}.title`))}</h1><p class="lead">${esc(t(`tools.${tool.id}.lead`))}</p>`;
+  if (tool.kind === 'pdf') {
+    const u = (k) => esc(t(`tools.pdfMerger.ui.${k}`));
+    return head + `<section id="pdf-app"><h2>${esc(t('shell.inputs'))}</h2><label for="pdf-input">${u('choose')}</label>` +
+      `<input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple><ul id="pdf-list" class="files"></ul>` +
+      `<div class="actions"><button type="button" id="pdf-merge" disabled>${u('merge')}</button><button type="button" id="pdf-clear" class="secondary" disabled>${u('clear')}</button></div>` +
+      `<p id="pdf-msg" class="muted" aria-live="polite"></p><div id="pdf-out"></div></section>` +
+      `<p class="muted privacy">${u('privacy')}</p>` + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+  }
+  return head +
     `<form id="tool-form" novalidate><h2>${esc(t('shell.inputs'))}</h2>${renderInputs(tool, t, state.values)}` +
     `<div class="actions"><button type="submit">${esc(t('shell.calculate'))}</button><button type="reset">${esc(t('shell.reset'))}</button></div></form>` +
     `<section class="result" aria-live="polite"><h2>${esc(t('shell.result'))}</h2><div id="result">${renderResult(tool, state.result, t)}</div></section>` +
