@@ -10,3 +10,5 @@ button[type=reset]{background:transparent;color:var(--accent)}
 dl{margin:0}.row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--line)}.row dd{margin:0;font-weight:600}.row.primary dd{font-size:1.25rem}
 .muted,.citation{color:var(--muted);font-size:.875rem}.error{color:var(--err)}.tools{list-style:none;padding:0}.tools li{padding:.75rem 0;border-bottom:1px solid var(--line)}.tools span{display:block;color:var(--muted)}
 .citation{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:.5rem}
+.files{list-style:none;padding:0;margin:.75rem 0}.files li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.files .name{overflow-wrap:anywhere}
+.files .ops{display:flex;gap:.25rem}.files button{padding:.25rem .6rem}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:transparent;color:var(--accent)}

@@ -6,6 +6,8 @@
  *   salesByCity        orders / revenue / share per delivery city
  *   forecastMonthEnd   end-of-month revenue forecast (run-rate)
  *   payoutCalendar     expected Kaspi payouts per calendar day
+ *   marginMarkup, priceForMargin, priceForMarkup, roi, workingCapital, inventoryTurnover, compoundForecast, kzMsmeTax
+ *                      public-calculator math (Task 21B): integer-tiyn in/out, no I/O; profit/commission/break-even stay in Stage 10 / `breakEven`
  *
  * All inputs are OrderItems already held locally (shared/utils.js `orderProfit` shape):
  *   { id, kind, status, date: ISO, amount, city?, entries?: [{sku,quantity,price,total,category}],
@@ -14,6 +16,7 @@
  * Every function returns `null` for a value it cannot compute — never a guessed number.
  */
 import { commissionPct } from './utils.js';
+import { ratio, applyBp } from './finance.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -240,4 +243,105 @@ export function payoutCalendar(orders, profitSettings, { now = Date.now(), lagDa
     if (estimated) estimatedOrders += 1;
   }
   return { days: [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1)), total: round2(total), orders: count, estimatedOrders };
+}
+
+/* ===================================================================== */
+/* 6. Public calculators (Task 21B). Money = integer tiyn, % = number     */
+/*    with 2 decimals. null = cannot be computed (zero denominator, …).   */
+/* ===================================================================== */
+
+const isInt = (v) => Number.isSafeInteger(v);
+/** a ÷ b as a percentage with 2 decimals; null when b = 0 / missing. Uses Stage 10 `ratio` (no NaN/Infinity). */
+const pct2 = (a, b) => { const q = ratio(a, b, 8); return q == null ? null : round2(q * 100) || 0; };   // `|| 0` drops -0
+/** Percentage → basis points, any size (Stage 10 `toBp` caps at 100 %, markup/growth may exceed it). */
+const bpOf = (pct) => Math.round(pct * 100 + (pct < 0 ? -1e-7 : 1e-7));
+
+/**
+ * Margin (profit ÷ price) and markup (profit ÷ cost) of one sale. Negative margin is returned as is; zero cost → markup null.
+ * @param {number} priceMinor @param {number} costMinor
+ */
+export function marginMarkup(priceMinor, costMinor) {
+  if (!isInt(priceMinor) || !isInt(costMinor) || priceMinor <= 0 || costMinor < 0) return null;
+  const profit = priceMinor - costMinor;
+  return { profit, marginPct: pct2(profit, priceMinor), markupPct: pct2(profit, costMinor) };
+}
+/** Smallest whole-tiyn price giving at least `marginPct` margin over `costMinor`; null when margin ≥ 100 %. */
+export function priceForMargin(costMinor, marginPct) {
+  const bp = bpOf(marginPct);
+  if (!isInt(costMinor) || costMinor < 0 || !(bp >= 0) || bp >= 10000) return null;
+  return Math.ceil((costMinor * 10000) / (10000 - bp) - 1e-9) || 0;   // `|| 0` drops -0
+}
+/** cost + markup % of cost, rounded half away from zero to a tiyn (Stage 10 `applyBp`). */
+export function priceForMarkup(costMinor, markupPct) {
+  const bp = bpOf(markupPct);
+  return !isInt(costMinor) || costMinor < 0 || !(bp >= 0) ? null : costMinor + applyBp(costMinor, bp);
+}
+/** Return on investment: net gain ÷ investment; `months` adds a simple (non-compounded) annualised figure. */
+export function roi(investMinor, incomeMinor, months = null) {
+  if (!isInt(investMinor) || !isInt(incomeMinor) || investMinor <= 0 || incomeMinor < 0) return null;
+  const net = incomeMinor - investMinor;
+  const annual = months != null && months > 0 ? pct2(net * 12, investMinor * months) : null;
+  return { netGain: net, roiPct: pct2(net, investMinor), multiple: round2(incomeMinor / investMinor), annualizedPct: annual };
+}
+/** Working capital = current assets − short-term liabilities; ratios are null when there are no liabilities. */
+export function workingCapital({ cash = 0, receivables = 0, inventory = 0, payables = 0, shortDebt = 0 }) {
+  const parts = [cash, receivables, inventory, payables, shortDebt];
+  if (!parts.every((v) => isInt(v) && v >= 0)) return null;
+  const assets = cash + receivables + inventory, liabilities = payables + shortDebt;
+  return {
+    assets, liabilities, workingCapital: assets - liabilities,
+    currentRatio: liabilities ? round2(assets / liabilities) : null,
+    quickRatio: liabilities ? round2((assets - inventory) / liabilities) : null,
+  };
+}
+/**
+ * Inventory turnover = cost of goods sold ÷ average inventory; days = period ÷ turnover. All money in tiyn.
+ * `turnover` null when average stock is 0 (nothing to turn); `days` null when nothing was sold.
+ */
+export function inventoryTurnover({ cogs, openingInventory, closingInventory, periodDays = 365 }) {
+  if (![cogs, openingInventory, closingInventory].every((v) => isInt(v) && v >= 0) || !isInt(periodDays) || periodDays < 1) return null;
+  const avg = Math.round((openingInventory + closingInventory) / 2);
+  return { avgInventory: avg, turnover: avg > 0 ? round2(cogs / avg) : null, days: cogs > 0 ? round2((periodDays * avg) / cogs) : null };
+}
+/** Compound revenue forecast: each period = previous ± growth % (Stage 10 `applyBp`, whole tiyn). Returns the per-period series. */
+export function compoundForecast(baseMinor, growthPct, periods) {
+  if (!isInt(baseMinor) || baseMinor < 0 || typeof growthPct !== 'number' || !Number.isFinite(growthPct) || growthPct <= -100 || !isInt(periods) || periods < 1 || periods > 120) return null;
+  const bp = bpOf(Math.abs(growthPct));
+  const series = [];
+  let cur = baseMinor;
+  for (let i = 0; i < periods; i++) { cur += growthPct < 0 ? -applyBp(cur, bp) : applyBp(cur, bp); series.push(cur); }
+  return { series, final: cur, total: series.reduce((a, b) => a + b, 0), growthPct: pct2(cur - baseMinor, baseMinor) };
+}
+
+/**
+ * Kazakhstan MSME (individual entrepreneur) tax rules used by `kzMsmeTax`. Every rule has its effective date; `checked` is the date it was
+ * last compared with sources and `verified:false` means only secondary sources (finance.kz, mybuh.kz, kapital.kz) were read — the primary
+ * text (Tax Code of the RK, in force 2026-01-01, adilet.zan.kz) still has to be compared by a human (FND-119). Rates are overridable by the user.
+ */
+export const KZ_TAX_RULES = Object.freeze({
+  effective: '2026-01-01', checked: '2026-11-29', verified: false,
+  mrp: 4325,                       // monthly calculation index, tenge, 2026
+  simplifiedRatePct: 4,            // simplified declaration, % of income; maslikhat range 2–6 %
+  simplifiedLimitMrp: 600000,      // annual income cap for the simplified regime
+  vatThresholdMrp: 10000,          // mandatory VAT registration above this annual turnover
+  vatRatePct: 16,
+  generalRatePct: 10,              // general regime: individual income tax on net income (flat part; no progressive scale modelled)
+});
+
+/**
+ * Tax load of a sole proprietor on annual `revenue` under (a) simplified declaration and (b) general regime, with VAT-registration flag.
+ * Contributions (OPV, VOSMS, SO, social tax) are NOT included. Money in tiyn. Thresholds are compared in whole tenge-tiyn: revenue strictly above the limit exceeds it.
+ */
+export function kzMsmeTax({ revenue, expenses = 0, simplifiedRatePct = KZ_TAX_RULES.simplifiedRatePct, generalRatePct = KZ_TAX_RULES.generalRatePct, rules = KZ_TAX_RULES }) {
+  if (!isInt(revenue) || revenue <= 0 || !isInt(expenses) || expenses < 0) return null;
+  const limit = rules.simplifiedLimitMrp * rules.mrp * 100, vat = rules.vatThresholdMrp * rules.mrp * 100;
+  const simpl = applyBp(revenue, bpOf(simplifiedRatePct));
+  const base = Math.max(0, revenue - expenses);
+  const general = applyBp(base, bpOf(generalRatePct));
+  const simplifiedAllowed = revenue <= limit;
+  return {
+    simplifiedTax: simpl, simplifiedLoadPct: pct2(simpl, revenue), simplifiedAllowed, simplifiedLimit: limit,
+    generalTax: general, generalLoadPct: pct2(general, revenue), vatThreshold: vat, vatRequired: revenue > vat,
+    cheaper: !simplifiedAllowed ? 'general' : simpl <= general ? 'simplified' : 'general',
+  };
 }
