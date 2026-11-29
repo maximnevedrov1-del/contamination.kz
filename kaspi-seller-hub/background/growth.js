@@ -11,7 +11,10 @@ import { getSnapshots, getSettings, getChat } from '../shared/storage.js';
 import { aggregateQuality, markLate, chatGuard, planAlerts, LIMITS } from '../shared/quality-guard.js';
 import { dayKey, deadlineOf, urgencyOf } from '../shared/utils.js';
 import * as B from './billing.js';
+import { normalizePrefs, buildDailyPayloads, planTelegramAlerts, planDigestSend, WEEKLY_DISPATCH } from '../shared/telegram-summary.js';
 
+const PREFS_KEY = 'ksh.tgPrefs';       // local only: per-store summary/alert toggles, daily/weekly (never uploaded)
+const SENT_KEY = 'ksh.tgSent';         // local (survives worker restarts): alert keys → ts, digest hashes
 const TG_KEY = 'ksh.tg'; // {linked, alerts, digest, name, at} — cached status (the worker checks it before an alert)
 const REVENUE_EXCLUDED = new Set(['cancelled', 'refused', 'returned']);
 const SHIPPED = new Set(['delivering', 'delivered']);
@@ -53,17 +56,22 @@ export function dayStats(snapshots, settings, day, now = Date.now()) {
   return { orders, sum: Math.round(sum), shipped, at_risk: atRisk.slice(0, 20), shops: shops.slice(0, 50) };
 }
 
-/** Every 15 minutes: yesterday's and today's numbers for the 09:00 digest. */
+const getPrefs = async () => normalizePrefs((await chrome.storage.local.get(PREFS_KEY))[PREFS_KEY]);
+const getSent = async () => (await chrome.storage.local.get(SENT_KEY))[SENT_KEY] || {};
+const putSent = async (v) => { try { await chrome.storage.local.set({ [SENT_KEY]: v }); } catch (e) { console.warn('[ksh.growth] storage write failed', e?.message || e); } };
+
+/** Every 15 minutes: yesterday's and today's numbers for the 09:00 digest (only opted-in stores; unchanged numbers are not re-sent). */
 export async function reportDigest() {
   if (!B.isConfigured() || !(await B.signedIn())) return false;
   const tg = await tgStatus().catch(() => null);
   if (!tg?.linked || tg.digest === false) return false;           // nobody to send it to
-  const got = await chrome.storage.local.get(['ksh.settings']);
-  got['ksh.snapshots'] = await getSnapshots();
-  const settings = got['ksh.settings'] || {};
-  const today = dayKey(Date.now());
-  const yesterday = dayKey(Date.now() - 86400000);
-  for (const day of [yesterday, today]) await B.digestReport(day, dayStats(got['ksh.snapshots'], settings, day));
+  const [settings, snapshots, prefs, sentAll] = await Promise.all([getSettings(), getSnapshots(), getPrefs(), getSent()]);
+  const now = Date.now();
+  const days = [dayKey(now - 86400000), dayKey(now)];
+  const entries = buildDailyPayloads({ snapshots, settings, prefs, days, dayStats, now });
+  const { send, sent } = planDigestSend(entries, { sent: sentAll.digests || {}, now });
+  for (const e of send) await B.digestReport(e.day, e.stats);
+  if (send.length) await putSent({ ...sentAll, digests: sent });
   return true;
 }
 
@@ -77,20 +85,22 @@ export async function alertDeadlines(fresh) {
   if (!tg?.linked || tg.alerts === false) return 0;
   const token = await B.currentToken().catch(() => null);
   if (!token) return 0;
+  const [prefs, sentAll] = await Promise.all([getPrefs(), getSent()]);
+  const plan = planTelegramAlerts(fresh, { prefs, sent: sentAll.alerts || {} });
   let n = 0;
-  for (const f of fresh.slice(0, 10)) {
-    const code = String(f.it.api?.code || f.it.id).replace(/[^0-9A-Za-z-]/g, '').slice(0, 20);
+  for (const f of plan.send) {
     try {
       const res = await fetch(`${BILLING.supabaseUrl.replace(/\/$/, '')}/functions/v1/telegram-bot/alert`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, apikey: BILLING.supabaseAnonKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, shop: f.store, minutes: Math.round((f.dl.at - Date.now()) / 60000), kind: 'deadline' }),
+        body: JSON.stringify({ code: f.code, shop: f.shop, minutes: f.minutes, kind: f.kind }),
       });
       if ((await res.json().catch(() => ({}))).sent) n++;
     } catch {
-      /* no network: the Chrome notification is still shown */
+      delete plan.sent[f.key]; // no network: allow a retry on the next sync (Chrome notification is still shown)
     }
   }
+  if (plan.send.length) await putSent({ ...(await getSent()), alerts: plan.sent });
   return n;
 }
 
@@ -149,6 +159,14 @@ export function growthHandlers({ license }) {
       try {
         const r = await qualitySnapshot();
         return { ok: true, quality: r.quality, chat: r.chat.waiting, limits: r.limits, now: r.now };
+      } catch (e) {
+        return err(e);
+      }
+    },
+    'ui:tgPrefs': async (p) => {
+      try {
+        if (p?.set) await chrome.storage.local.set({ [PREFS_KEY]: normalizePrefs(p.set) });
+        return { ok: true, prefs: await getPrefs(), weeklyDispatch: WEEKLY_DISPATCH };
       } catch (e) {
         return err(e);
       }

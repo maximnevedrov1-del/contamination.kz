@@ -581,7 +581,7 @@ async function notifyDeadlines() {
       const key = `${shopId}::${it.id}::${dl?.kind}::${u}`;
       if ((u === 'soon' || u === 'overdue') && !seen[key]) {
         seen[key] = Date.now();
-        fresh.push({ it, dl, u, store: store.alias || store.name });
+        fresh.push({ it, dl, u, shopId, store: store.alias || store.name });
       }
     }
   }

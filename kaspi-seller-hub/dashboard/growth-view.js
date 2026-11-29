@@ -189,6 +189,25 @@ export function planNotice(lic, { onPay, onResume }) {
   return null;
 }
 
+/** Per-store switches + daily/weekly choice. Stored on this computer only (`ui:tgPrefs`), never uploaded. */
+function prefsBlock(ctx) {
+  const p = ctx.prefs;
+  if (!p) return null;
+  const save = async (next) => {
+    const res = await send('ui:tgPrefs', { set: next });
+    if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');
+    ctx.onPrefs(res.prefs);
+  };
+  const box = (checked, label, onchange, disabled = false, key = '') => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked, disabled, dataset: { setting: key }, onchange: (e) => onchange(e.target.checked) }), label);
+  const rows = (ctx.stores || []).map(([id, name]) => h('div', { class: 'tg__store', dataset: { tgStore: id } }, h('strong', null, name),
+    box(p.stores[id]?.summary !== false, t('tg.storeSummary'), (v) => save({ ...p, stores: { ...p.stores, [id]: { ...(p.stores[id] || {}), summary: v } } }), false, `tg-store-summary-${id}`),
+    box(p.stores[id]?.deadline !== false, t('tg.storeAlerts'), (v) => save({ ...p, stores: { ...p.stores, [id]: { ...(p.stores[id] || {}), deadline: v } } }), false, `tg-store-alerts-${id}`)));
+  return h('div', { dataset: { block: 'tg-prefs' } },
+    box(p.daily, t('tg.daily'), (v) => save({ ...p, daily: v }), false, 'tg-daily'),
+    box(false, t('tg.weekly'), () => {}, true, 'tg-weekly'),
+    rows.length ? h('p', { class: 'muted' }, t('tg.stores')) : null, ...rows);
+}
+
 /**
  * «Telegram-уведомления» in Settings.
  * @param {{ tg: object|null, ui: object, toast: Function, errorText: Function, rerender: Function, onTg: Function }} ctx
@@ -209,6 +228,7 @@ export function telegramCard(ctx) {
       h('p', { dataset: { block: 'tg-linked' } }, '✅ ', t('tg.linked', { name: tg.name || 'Telegram' })),
       sw('digest', t('tg.digest')),
       sw('alerts', t('tg.alerts')),
+      prefsBlock(ctx),
       h('div', null, h('button', { type: 'button', class: 'btn btn--ghost', dataset: { action: 'tg-unlink' }, onclick: async () => {
         const res = await send('ui:tgUnlink');
         if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');

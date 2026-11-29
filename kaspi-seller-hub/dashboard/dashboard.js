@@ -2398,7 +2398,12 @@ function tgCtx() {
       if (state.route === 'settings') renderView();
     });
   }
-  return { tg: state.tg, ui: tgUi, toast, errorText, rerender: () => renderView(), onTg: (tg) => ((state.tg = tg), renderView()) };
+  if (state.tgPrefs === undefined) {
+    state.tgPrefs = null;
+    send('ui:tgPrefs').then((r) => { state.tgPrefs = r?.ok ? r.prefs : null; if (state.route === 'settings') renderView(); });
+  }
+  const stores = Object.entries(state.data.settings?.stores || {}).filter(([, s]) => s.enabled).map(([id, s]) => [id, s.alias || s.name || id]);
+  return { tg: state.tg, prefs: state.tgPrefs, stores, onPrefs: (p) => ((state.tgPrefs = p), renderView()), ui: tgUi, toast, errorText, rerender: () => renderView(), onTg: (tg) => ((state.tg = tg), renderView()) };
 }
 
 /** «Разморозить» / «Возобновить подписку». */
