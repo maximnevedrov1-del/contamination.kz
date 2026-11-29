@@ -17,3 +17,11 @@ Source: stage reports 01–06 (no new audit). Status: DONE-SANDBOX = implemented
 | FEAT-11 | Privacy policy / offer update for ads and sponsor image hosts | — | NOT DONE (owner/legal) | — | — | FND-027 |
 
 Stages/tasks 07–15: no feature records exist.
+
+## Added 2026-11-29 (Stages 07–10, from their reports; not re-audited)
+| ID | Feature | Stage | Status | Key artifacts | Tests | Notes |
+|---|---|---|---|---|---|---|
+| FEAT-12 | Ad analytics (impressions, visible impressions, clicks, reach, CTR, eCPM/eCPC, date-range reports, delivery status) | 07 | DONE-SANDBOX | `shared/ad-tracker.js`, SQL `test33` (see report 07) | `ad-tracker.test`, `adanalytics` e2e 24/24, `test33` | Figures indicative, not for sponsor billing |
+| FEAT-13 | Voluntary support (reminder rules, donate UI, backend) | 08 | DONE-SANDBOX; **payments BLOCKED** | `shared/support.js`, `dashboard/donate.js`, `test34` | `support.test` 32, `donate` e2e 96/96 | Policy/offer silent on donations (owner) |
+| FEAT-14 | Privacy audit deliverable | 09 | DONE (audit only; no fixes) | `09-privacy-audit.md`, `evidence/stage09-*` | evidence per report | FAIL on claims |
+| FEAT-15 | Product & financial analytics: revenue, completed/cancelled/returned, qty, AOV, COGS, commission (estimate), delivery, ads, other expenses, tax (if rate entered), gross/net (estimated) profit, product/store/consolidated profitability, margin, period comparison, best/unprofitable products, ABC, CSV export | 10 | DONE-SANDBOX | `kh/shared/finance.js`, analytics block in `dashboard/dashboard.js`, `tests/unit/finance.test.mjs`, `tests/e2e/finance.js` | T-021…T-024 | Local-only; free. Limits in `10` §6 (FND-070…) |

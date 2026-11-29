@@ -31,3 +31,11 @@ Decisions extracted from stage reports. Do not re-litigate; supersede with a new
 | D-025 | 06 | Impression counted when tab visible, not on viewport intersection | `06` §6.4 |
 | D-026 | 00-A | `CLAUDE.md` + five registries are the single transformation documentation system; stage reports remain as detailed records | this task |
 | D-027 | 00-A | Evidence is reused only if its validity condition holds (see `TEST-REGISTRY.md`); unrecorded fields are marked `not recorded` | this task |
+| D-028 | 07–10 | Stages 07–10 stack on local branch `claude/saudapulse-stage08`; merged into the designated branch 2026-11-29 via a clean worktree (main tree WIP untouched) | git history |
+| D-029 | 10 | Money as integer tiyn; rounding half away from zero; ratios return `null` on zero denominator, never NaN | `10` §2, `finance.test` |
+| D-030 | 10 | Unknown financial input is `null`/«—», never 0; orders with unknown inputs are "incomplete" and excluded from net profit; actual vs estimate vs user-entered labelled | `10` §2, §8 |
+| D-031 | 10 | Commission is always an estimate (seller percentage); Kaspi's actual commission is not in the data; net profit always labelled estimated | `10` §6.1 |
+| D-032 | 10 | Order belongs to a period by creation date; duplicate order copies merged (return > cancel > sale > in-progress); same id in two stores = two orders | `10` §6.3, §8 H4 |
+| D-033 | 10 | Profit comparison only when both periods fully known; tax only from an explicit rate; expenses scoped to displayed stores | `10` §8 H3, M3 |
+| D-034 | 10 | Opus not used (no accounting fork requiring escalation) | `10` §0 |
+| D-035 | 09 | Task 09 audit made no fixes; remediation deferred to Task 14 | `09` §10 |

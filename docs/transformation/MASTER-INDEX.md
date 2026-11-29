@@ -21,13 +21,17 @@ Last updated: 2026-11-29 · Repo HEAD at indexing: `0b10b8f` (Stage 06) · Branc
 | 04 | `04-supporter-subscription.md` | `1d47f10` | Supporter (ad-free) subscription; migration `036`; SQL 772/0; live payments BLOCKED |
 | 05 | `05-advertising-backend.md` | `ebb39e1` | Ad backend; migration `037`; SQL 878/0; ads off by default; not deployed |
 | 06 | `06-advertising-banner.md` | `0b10b8f` | Dashboard ad banner; e2e 74/74; not deployed |
-Stages/tasks **07, 08, 09–15**: no reports on this branch (`ls docs/transformation`, 2026-11-29). Local branches `claude/saudapulse-stage07` (`5cd4dc75`) and `claude/saudapulse-stage08` (`85d26e9`) exist and were **not inspected** — index them before starting Task 09+. Task IDs 09–15 below are audit/test/release tasks defined in `CLAUDE.md` §6; their exact numbering relative to Stages 01–06 is **[unverified]** (Stages 01–06 were numbered as build-up stages).
+| 07 | `07-advertising-analytics.md` | `5cd4dc75` | Privacy-preserving ad analytics (impressions, clicks, CTR, reach); indicative figures; not deployed |
+| 08 | `08-voluntary-support.md` | `fa6d3cf` | Voluntary support UI/reminders/backend; **payments BLOCKED**; not deployed |
+| 09 | `09-privacy-audit.md` | `ffd6aef` | Privacy audit: **FAIL on public claims, PASS on extension architecture, BLOCKED on production**; no fixes made |
+| 10 | `10-product-financial-analytics.md` | `85d26e9` | `shared/finance.js` + analytics block; integer tiyn; unit 38 ×6 TZ, e2e 42/42; not deployed |
+Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **11–15**: no reports yet. Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
 
 ## Task ownership (deduplication)
 | Task | Owns | Must reuse (do not redo) |
 |---|---|---|
-| 09 | full privacy + data-flow audit → `DATA-FLOW-REGISTRY.md` | privacy controls claimed in 05 §4 / 06 §5 (verify, don't re-derive from scratch) |
-| 10 | financial formulas + reference cases | amounts/period logic in `test31.sql`, `03` §4 legacy |
+| 09 | full privacy + data-flow audit (**DONE**: `09-privacy-audit.md`) → `DATA-FLOW-REGISTRY.md` | its findings H1–H5, M1–M9, L1–L7 (see `FND-050…`); remediation belongs to Task 14 |
+| 10 | financial formulas + reference cases (**DONE**: `10-product-financial-analytics.md`, `shared/finance.js`) | do not re-implement; Supporter amounts in `test31.sql` stay with Stage 04 |
 | 12 | functional + integration testing | `T-010`, `T-017` if still VALID |
 | 13 | independent architecture + systemic security | Opus review in `04` §4; Sonnet reviews in `03/05/06` |
 | 14 | remediation of verified findings | `FINDINGS-REGISTRY.md` OPEN items |
@@ -40,6 +44,7 @@ Stages/tasks **07, 08, 09–15**: no reports on this branch (`ls docs/transforma
 ## Current state (as of 2026-11-29)
 - Nothing from Stages 03–06 is deployed; migrations 035–037 not applied to any real database (`FND-029`).
 - Ads: `ad_config.ads_enabled=false`, image-host whitelist empty. Supporter payments: `payments_enabled=false` (`FND-009`).
+- Public privacy claims are inaccurate (Task 09 FAIL): do not publish listing/landing/policy text until Task 14 corrects it (`FND-050`).
 - Main working tree holds uncommitted WIP unrelated to Stages 03–06 (`FND-040`).
 - No release-candidate test suite recorded (`TEST-REGISTRY.md`, "Release suite").
 

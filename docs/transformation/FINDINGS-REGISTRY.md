@@ -59,3 +59,33 @@ Origin refs: `NN §x` = stage report. Fix owner = task that should remediate (Ta
 | FND-039 | LOW | Unit-suite counts differ between reports (29 in 05, 28 in 06; 28 `tests/unit/*.test.mjs` exist at HEAD 2026-11-29) | 05 §7, 06 §3 | OPEN (clarify at next run) | T12 |
 | FND-040 | MED | Uncommitted WIP in main tree (`034_tariffs_v2.sql`, landing files, modified `tests/sql/{run.sh,test.sql,test10.sql}`). WIP `run.sh` loads 034 and differs from committed `run.sh`; running SQL suite in this tree gives non-HEAD results | 02 §1, 03–06 §0, `git status` 2026-11-29 | OPEN | owner decision, then T15 |
 | FND-041 | LOW | Branch naming: transformation commits are on `claude/saudapulse-transformation`; session instructions designate `claude/magical-maxwell-6yq76b`. Release branch not confirmed | `git branch`, session config | OPEN | owner |
+
+## Added 2026-11-29 — Task 09 (privacy audit; full text `09-privacy-audit.md` §5, claims D1–D14 §4). Severity as stated there.
+| ID | Sev | Finding (short) | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-050 | HIGH | Public privacy claims inaccurate (D1–D14: "orders/token never leave device", CWS questionnaire, policy, llms.txt, landing). Overlaps FND-014 and FND-027 (same document set) | 09 §4, §10 | OPEN — **blocks any claim publication** | T14 + owner |
+| FND-051 | HIGH | Phone-app relay passes Kaspi token and buyer data through our server; undisclosed (H1). Refines FND-007 | 09 H1 | OPEN | T14/owner |
+| FND-052 | HIGH | Packer file contains owner's full token; no revocation on dismissal (H2) | 09 H2 | OPEN | T14 |
+| FND-053 | HIGH | Public, indefinite price list (assortment/prices/stock), no delete (H3). Confirms FND-008 | 09 H3 | OPEN (FND-008 now VERIFIED) | T14 |
+| FND-054 | HIGH | Public GitHub repo + daily DB dump artifacts (H4). Confirms DF-14 concern | 09 H4 | OPEN | owner/T14 |
+| FND-055 | HIGH | No self-service export/delete of data; deletion relies on admin (H5) | 09 H5 | OPEN | T14 |
+| FND-056 | MED | M1–M9: Telegram summary/alerts default-on with revenue/order numbers; free text in telemetry; ticket diagnostics default-on; retention depends on external job; QR transfer shows token unencrypted; PWA shares origin with landing; cost/buyer data stored in clear locally; CWS form inaccurate; LevelDB residue | 09 §5 M1–M9 | OPEN | T14 |
+| FND-057 | LOW | L1–L7 (refresh token plaintext, packing log retention, pre-migration backup, store-key hash reversibility, CORS `*`, ad images third-party host (=FND-028), account_ref unsalted hash) | 09 §5 L1–L7 | OPEN | T14 |
+| FND-058 | — | Production Supabase, CWS package, Cloudflare/GitHub logs, deployed relay version not inspected | 09 §10 | BLOCKED (access) | owner |
+
+## Added 2026-11-29 — Stages 07, 08, 10 (open items only)
+| ID | Sev | Finding | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-060 | LOW | Ad-analytics numbers indicative; not a basis for sponsor settlement (same root cause as FND-026) | 07 §8 | ACCEPTED | — |
+| FND-061 | BLOCKER | Voluntary-support payments: no automatic payment confirmation; QR not verified as owner's merchant (relates to FND-009) | 08 §3, §7 | BLOCKER | owner |
+| FND-062 | LOW | Donations: no amount choice, no admin tab (RPC only), static QR, policy/offer silent (extends FND-027), "days of use" local | 08 §7 | OPEN | owner/T14 |
+| FND-070 | MED | Commission is an estimate; "net profit" can only be estimated | 10 §6.1 | ACCEPTED (D-031) | — |
+| FND-071 | MED | Partial refunds not in Kaspi API data (field `refundedQty` optional, absent in real data) | 10 §6.2 | ACCEPTED limitation | — |
+| FND-072 | LOW | Period by creation date → not sensitive to order maturity | 10 §6.3 | ACCEPTED (D-032) | — |
+| FND-073 | MED | Cost per SKU shared across stores; no per-store purchase price | 10 §6.4 | OPEN (data-model change) | owner |
+| FND-074 | LOW | Tax = rate × revenue only; KZ tax regimes not modelled | 10 §6.5 | ACCEPTED | — |
+| FND-075 | MED | Top KPIs (revenue/orders/AOV) still use old code with fixed UTC+5; finance block uses configurable timezone → two bases on one screen; pre-2024-03-01 Almaty offset differs | 10 §6.7, §8 M5 | OPEN | T14 |
+| FND-076 | LOW | Tax/expenses excluded from `.spbackup`; restore drops `profit.defaultDelivery` | 10 §6.8 | OPEN | T14 |
+| FND-077 | LOW | Per-product profit sum can differ from per-order profit when order lines partly unknown; ABC by product revenue | 10 §6.9 | ACCEPTED (documented) | — |
+| FND-078 | MED | Not verified: real Kaspi data with partial returns/discounts, load at tens of thousands of orders, Firefox/Safari, screen reader | 10 §6.10 | OPEN | T12 |
+| FND-079 | LOW | Stage 10 test counts: 29 files (report §9) vs 31 files (report §7); inconsistency inside the report; extends FND-039 | 10 §7, §9 | OPEN | T12 |
