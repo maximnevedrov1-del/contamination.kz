@@ -129,7 +129,7 @@ const TR = path.join(ROOT, '../docs/transformation/TEST-REGISTRY.md');
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 // Patterns that must never appear on a public page. `secret` = credentials / internal identifiers; `claim` = unverified or absolute claims.
 export const SECRET = [/eyJ[A-Za-z0-9_-]{10,}\./, /\bsk_(live|test)_\w+/, /service_role|SUPABASE_|TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|BACKUP_PASSPHRASE|PASSPHRASE|\bapikey\b|api[_-]?key/i,
-  /\bksh\.\w+|chrome\.storage|\bRLS\b|\bRPC\b|referral_\w+|ad_stats|bot_jobs|digest_report|usage_report|report_client_error|public\.\w+/i, /\bFND-\d+|\bD-\d{3}\b|Task \d\d|Stage \d\d/, /[A-Za-z0-9+/_-]{40,}/];
+  /\bksh\.\w+|chrome\.storage|\bRLS\b|\bRPC\b|referral_\w+|ad_stats|bot_jobs|digest_report|usage_report|report_client_error|public\.\w+/i, /\bFND-\d+|\bD-\d{3}\b|Task \d\d|Stage \d\d|[Ээ]тап\p{L}* ?\d+|\d+-кезең/iu, /[A-Za-z0-9+/_-]{40,}/];
 export const CLAIM = [/никогда не (покида|уход|отправля)|ешқашан (шықпайды|жіберілмейді)|never leave|zero errors|no errors/iu, /без ошибок|қатесіз|100\s?%\s*(безопас|надёж|гарант)/iu,
   /абсолютн\p{L}* (безопасн|защит)|гарантир\p{L}* (безопасн|сохранн)|полностью (безопасн|анонимн)/iu, /топ-?\s?\d|1-?е место|первы\p{L} (мест|позици)|гарантир\p{L}* (позици|трафик|рейтинг)|гарант\p{L}* (топ|позиц)/iu,
   /военн\p{L}* уровн|military[- ]grade|ISO ?27001|SOC ?2|сертифицирован/iu];
@@ -138,7 +138,7 @@ const scan = (text, list) => list.filter((re) => re.test(text)).map(String);
 const trustHtml = { ru: read('trust/index.html'), kk: read('kk/trust/index.html') };
 t('trust: no secrets / internal identifiers on any public page (all 64); scanner has negative controls', () => {
   for (const { html, p } of pages) assert.deepEqual(scan(textOf(html), SECRET), [], p);
-  for (const bad of ['key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc', 'SUPABASE_URL', 'table referral_devices', 'see FND-050', 'ksh.refDeviceId', 'chrome.storage.local', 'a'.repeat(45)])
+  for (const bad of ['key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc', 'SUPABASE_URL', 'table referral_devices', 'see FND-050', 'формула (Этап 10)', 'Этапа 17', '10-кезең', 'ksh.refDeviceId', 'chrome.storage.local', 'a'.repeat(45)])
     assert.ok(scan(bad, SECRET).length > 0, `control: ${bad.slice(0, 20)}`);
 });
 t('trust: no prohibited claims on any public page (limits section may negate them); scanner has negative controls', () => {
