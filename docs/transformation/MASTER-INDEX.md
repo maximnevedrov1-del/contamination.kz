@@ -46,7 +46,7 @@ Referral attribution/anti-abuse (migration `040`, FEAT-35/36, D-045…048, FND-1
 
 ## Evidence index
 - Reports: `docs/transformation/NN-*.md`. Raw logs/screenshots: `docs/transformation/evidence/` (`sql-baseline.txt`, `sql-wip.txt`, `unit-summary.tsv`, `stage03-sql.txt`, `stage03-unit.tsv`, `stage04-sql.txt`, `stage05-sql.txt`, `stage06-e2e.txt`, 10 `stage06-*.png`).
-- Older, pre-transformation reports (repo root and `docs/reports/`): **not indexed, not reviewed** here; treat as unverified history.
+- Older, pre-transformation reports (repo root, now `docs/archive/`; the old `docs/reports/` was deleted 2026-11-29, see git history): **not indexed, not reviewed** here; treat as unverified history.
 
 ## Current state (as of 2026-11-29)
 - Nothing from Stages 03–06 is deployed; migrations 035–037 not applied to any real database (`FND-029`).

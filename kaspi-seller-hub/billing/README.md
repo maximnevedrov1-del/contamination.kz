@@ -294,7 +294,7 @@ node tools/build-release.mjs
 | Очередь в админке | `billing/admin/admin.js` → блок «Платежи на проверку» |
 
 **Установка:**
-1. SQL Editor: выполните `028_payment_autoconfirm.sql`, затем `030_audit_fixes.sql`, `031_phone_verified.sql` и `032_support_bot.sql`, затем `grants.sql` (на рабочем проекте, где 001–029 уже есть, достаточно `APPLY-PROD-2026-11-24-d.sql`). После этого заново разверните бота: `supabase functions deploy telegram-bot --no-verify-jwt`.
+1. SQL Editor: выполните `028_payment_autoconfirm.sql`, затем `030_audit_fixes.sql`, `031_phone_verified.sql` и `032_support_bot.sql`, затем `grants.sql` (снимки `APPLY-PROD-2026-11-24*.sql` удалены 2026-11-29: они дублировали эти миграции; при необходимости они есть в истории git). После этого заново разверните бота: `supabase functions deploy telegram-bot --no-verify-jwt`.
 2. Задайте секрет и разверните функцию:
    ```
    supabase secrets set PAYMENT_WEBHOOK_SECRET=<случайная строка не короче 32 символов>
