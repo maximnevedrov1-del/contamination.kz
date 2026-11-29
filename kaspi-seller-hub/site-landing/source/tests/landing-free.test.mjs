@@ -36,7 +36,10 @@ ok(!/"price": ?"(12000|20000|25000|30000)"/.test(html), 'no old prices in struct
 const pricing = await txt('#pricing');
 ok(/0\s*₸/.test(pricing) && /5 000\s*₸/.test(pricing) && /Любая/.test(pricing), 'model section: 0 ₸ / 5 000 ₸ per month / any amount');
 ok((pricing.match(/\d[\d ]*\s*₸/g) || []).filter((x) => !/^0\s*₸$/.test(x.trim()) && !/^5 000\s*₸$/.test(x.trim())).length === 0, 'no other money amount in the model section');
-ok(/Приём платежей подключается/.test(pricing) && /Приём взносов подключается/.test(pricing) && /Работает сейчас/.test(pricing), 'current vs not-yet-enabled clearly labelled');
+ok(/Приём платежей пока не включён/.test(pricing) && /Приём взносов пока не включён/.test(pricing) && /Работает сейчас/.test(pricing) && !/подключается/.test(pricing), 'current vs not-yet-enabled clearly labelled (no "подключается")');
+ok(!/менеджер/i.test(body) && !/Без финансов/.test(body), 'no non-existent manager role / "without finances" claim (review H2/H3)');
+ok(/исключения — перенос на телефон/i.test(await txt('#install')), 'install step repeats the token exceptions');
+ok(await page.locator('.privacy-table [role=cell]').count() === 12, 'privacy table cells have role=cell');
 // 4. Navigation and CTA targets
 const hrefs = await page.$$eval('a[href^="#"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
 for (const h of hrefs) if (h !== '#top') ok(await page.locator(h).count() > 0, `anchor ${h} resolves`);

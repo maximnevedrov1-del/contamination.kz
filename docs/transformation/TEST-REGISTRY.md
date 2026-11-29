@@ -38,6 +38,9 @@ Validity check performed 2026-11-29: `git diff --name-only ebb39e1 HEAD -- kaspi
 | T-023 | Regression after Stage 10 edits to `dashboard.js` | `adbanner.js`, `adanalytics.js`, `donate.js` | `85d26e9` | 2026-11-29 | 74/74, 24/24, 96/96 | `10` §9 | CONDITIONAL-VALID; supersedes T-017 |
 | T-024 | All unit files after Stage 10 (locales 1370 keys) | `node tests/unit/*.test.mjs` | `85d26e9` | 2026-11-29 | all exit 0 (29 or 31 files, FND-079) | `10` §9 | CONDITIONAL-VALID; supersedes T-015 |
 
+| T-025 | Landing node test (positioning, no outdated/forbidden claims, pricing accuracy, anchors/CTA, form flow, metadata, JSON-LD parity, a11y + axe A/AA, responsive 320–1440, kk, perf, no external requests) | `AXE_JS=<axe.min.js> node kaspi-seller-hub/site-landing/source/tests/landing-free.test.mjs` | Stage 11 working copy → Stage 11 commit | 2026-11-29 | 83 passed, 0 failed; Playwright 1.63.0, Chromium, Node v22.23.4, axe-core 4.10.2 | `evidence/stage11-landing-test.txt` | **VALID** for landing files; STALE if `site-landing/` changes |
+| T-026 | Existing landing browser suites vs Vite dev server :3000 (`test_landing_refactor` 10, `test_i18n` 8, `test_prompt3` 4, `test_connection_demo` 6, `test_live_demo` 6, `test_express_demo` 6, `test_picker_demo` 4, `test_account_scope` 2, `test_display` 6) | `python3 tests/<name>.py` in `site-landing/source` | Stage 11 | 2026-11-29 | all OK (`test_display` before review fixes only) | report `11` §6 (no raw log) | CONDITIONAL-VALID |
+
 ## Gaps (no valid evidence at HEAD)
 - Builds (`build-app`, `build-release`) at HEAD `0b10b8f`: not recorded → rerun required before release (Task 15).
 - Syntax check at HEAD: only 4–9 changed files checked per stage; full `node --check` not re-recorded.

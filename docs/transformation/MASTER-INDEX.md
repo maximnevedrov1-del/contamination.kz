@@ -25,6 +25,7 @@ Last updated: 2026-11-29 · Repo HEAD at indexing: `0b10b8f` (Stage 06) · Branc
 | 08 | `08-voluntary-support.md` | `fa6d3cf` | Voluntary support UI/reminders/backend; **payments BLOCKED**; not deployed |
 | 09 | `09-privacy-audit.md` | `ffd6aef` | Privacy audit: **FAIL on public claims, PASS on extension architecture, BLOCKED on production**; no fixes made |
 | 10 | `10-product-financial-analytics.md` | `85d26e9` | `shared/finance.js` + analytics block; integer tiyn; unit 38 ×6 TZ, e2e 42/42; not deployed |
+| 11 | `11-landing-page.md` | see git log (Stage 11) | Landing repositioned as free platform; node test 83/83 + 9 browser suites; **deploy gated on releases 035/036 + extension and on legal text (FND-080, FND-027)** |
 Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **11–15**: no reports yet. Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
 
 ## Task ownership (deduplication)

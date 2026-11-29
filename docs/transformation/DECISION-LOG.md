@@ -39,3 +39,7 @@ Decisions extracted from stage reports. Do not re-litigate; supersede with a new
 | D-033 | 10 | Profit comparison only when both periods fully known; tax only from an explicit rate; expenses scoped to displayed stores | `10` §8 H3, M3 |
 | D-034 | 10 | Opus not used (no accounting fork requiring escalation) | `10` §0 |
 | D-035 | 09 | Task 09 audit made no fixes; remediation deferred to Task 14 | `09` §10 |
+| D-036 | 11 | Landing states current vs not-yet-enabled explicitly: payments, donations and ads are «пока не включён», no dates promised | `11` §3 |
+| D-037 | 11 | Privacy wording restricted to the allowed phrasings of `09` §9; competitor comparison and unsupported speed/storage claims removed | `11` §3 |
+| D-038 | 11 | Structured data: single free `Offer` (0 KZT) without `availability`; supporter subscription not marked up (payments off); FAQPage generated from `faq-data.js` | `11` §5 |
+| D-039 | 11 | Landing deploy gated on 035/036 + extension release; `build-landing.mjs` stays untracked WIP (not committed) | `11` §0, §7 |

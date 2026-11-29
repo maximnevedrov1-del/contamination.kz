@@ -89,3 +89,12 @@ Origin refs: `NN §x` = stage report. Fix owner = task that should remediate (Ta
 | FND-077 | LOW | Per-product profit sum can differ from per-order profit when order lines partly unknown; ABC by product revenue | 10 §6.9 | ACCEPTED (documented) | — |
 | FND-078 | MED | Not verified: real Kaspi data with partial returns/discounts, load at tens of thousands of orders, Firefox/Safari, screen reader | 10 §6.10 | OPEN | T12 |
 | FND-079 | LOW | Stage 10 test counts: 29 files (report §9) vs 31 files (report §7); inconsistency inside the report; extends FND-039 | 10 §7, §9 | OPEN | T12 |
+
+## Added 2026-11-29 — Stage 11 (landing)
+| ID | Sev | Finding | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-080 | HIGH | Landing says free/«Работает сейчас» but 035/036 and the extension release are not deployed; old extension on expired account stays blocked | 11 §5 H1, 03 §4 | BLOCKER (release gate) | T15/owner |
+| FND-081 | LOW | Demo blocks still say «сборщик видит только свои задания» (interface-level; packer file holds the token, 09 H2) | 11 §5 H3 | OPEN | T14 |
+| FND-082 | LOW | 4 pre-existing axe colour-contrast violations inside animated demos (`express-step`, `picker-clock`, `window-bar` ×2) | 11 §6 | OPEN | T14 |
+| FND-083 | LOW | `kh/tools/build-landing.mjs` is not tracked in git; landing builds not reproducible from repo (extends FND-040) | 11 §0 | OPEN | owner |
+Updates: FND-014 (landing text/prices) — landing part FIXED in Stage 11 (admin price form, mirrors, `saas-core-template/` still open). FND-027/FND-050 — landing now follows 09 §9, but offer/terms/privacy still contradict it (BLOCKER, owner/legal). FND-075/ 07-ads: none.
