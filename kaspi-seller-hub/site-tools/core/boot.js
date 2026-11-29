@@ -6,6 +6,7 @@ import { loadDictionary } from './i18n.js';
 import { TOOLS, toolBySlug, runTool } from './calc-adapter.js';
 import { renderToolPage, renderHub, renderResult } from './shell.js';
 import { mountPdfMerger } from './pdf-page.js';
+import { mountTrade } from './trade-page.js';
 
 const lang = document.documentElement.lang === 'kk' ? 'kk' : 'ru';
 const slug = document.body.dataset.tool || '';
@@ -18,6 +19,7 @@ document.title = `${t(tool ? `tools.${tool.id}.title` : 'shell.hubTitle')} — $
 mount.innerHTML = tool ? renderToolPage(tool, lang, t) : renderHub(TOOLS, lang, t);
 
 if (tool?.kind === 'pdf') mountPdfMerger(document.getElementById('pdf-app'), t);
+else if (tool?.kind === 'app') mountTrade(tool, document.getElementById('trade-app'), t, lang);
 else if (tool) {
   const form = document.getElementById('tool-form');
   const out = document.getElementById('result');

@@ -29,9 +29,10 @@ t('i18n: every key the shell/tools use exists in both dictionaries', () => {
   const src = ['shell.js', 'boot.js'].map((f) => fs.readFileSync(path.join(ROOT, 'site-tools/core', f), 'utf8')).join('\n');
   for (const m of src.matchAll(/t\('((?:shell|meta)\.[\w.]+)'\)/g)) used.add(m[1]);
   for (const tool of TOOLS) {
+    if (tool.id !== 'breakEven') continue;  // the other 11 tools are covered key-by-key in site-tools-12.test.mjs
     for (const f of tool.fields) used.add(`tools.${tool.id}.in.${f.name}`);
     for (const k of ['title', 'lead', 'source']) used.add(`tools.${tool.id}.${k}`);
-    for (const r of tool.compute({ fixedCosts: 1, price: 10, unitCost: 1, plannedUnits: 100 }).rows) used.add(`tools.${tool.id}.out.${r.key}`);
+    if (tool.id === 'breakEven') for (const r of tool.compute({ fixedCosts: 1, price: 10, unitCost: 1, plannedUnits: 100 }).rows) used.add(`tools.${tool.id}.out.${r.key}`);
   }
   for (const l of ['ru', 'kk']) for (const k of used) assert.ok(T[l].has(k), `${l}: ${k}`);
 });

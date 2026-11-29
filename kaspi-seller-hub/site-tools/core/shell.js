@@ -67,6 +67,9 @@ export function renderToolPage(tool, lang, t, state = {}) {
       `<p id="pdf-msg" class="muted" aria-live="polite"></p><div id="pdf-out"></div></section>` +
       `<p class="muted privacy">${u('privacy')}</p>` + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
   }
+  if (tool.kind === 'app') {
+    return head + `<section id="trade-app" data-trade="${esc(tool.id)}"></section><p class="muted privacy">${esc(t('shell.privacyFiles'))}</p>` + renderCitation(tool, t) + renderCta(lang, t) + `</main>`;
+  }
   return head +
     `<form id="tool-form" novalidate><h2>${esc(t('shell.inputs'))}</h2>${renderInputs(tool, t, state.values)}` +
     `<div class="actions"><button type="submit">${esc(t('shell.calculate'))}</button><button type="reset">${esc(t('shell.reset'))}</button></div></form>` +

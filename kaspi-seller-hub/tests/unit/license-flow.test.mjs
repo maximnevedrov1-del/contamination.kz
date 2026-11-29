@@ -22,6 +22,7 @@ writeFileSync(path.join(dir, 'background/billing.js'), readFileSync(path.join(RO
 writeFileSync(path.join(dir, 'shared/license-signature.js'), readFileSync(path.join(ROOT, 'shared/license-signature.js')));
 writeFileSync(path.join(dir, 'shared/ads.js'), readFileSync(path.join(ROOT, 'shared/ads.js')));
 writeFileSync(path.join(dir, 'shared/support.js'), readFileSync(path.join(ROOT, 'shared/support.js')));
+writeFileSync(path.join(dir, 'shared/referral.js'), readFileSync(path.join(ROOT, 'shared/referral.js')));
 const cfg = readFileSync(path.join(ROOT, 'shared/billing-config.js'), 'utf8')
   .replace(/supabaseUrl: '[^']*'/, `supabaseUrl: '${URL_}'`)
   .replace(/supabaseAnonKey: '[^']*'/, "supabaseAnonKey: 'anon'")

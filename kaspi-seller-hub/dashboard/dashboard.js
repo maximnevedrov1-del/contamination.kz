@@ -2800,6 +2800,7 @@ function viewAccount() {
         }, refState.copied ? t('account.referral.copied') : t('account.referral.copy')),
       ),
       h('p', { class: 'muted' }, t('account.referral.stats', { count: ref.count || 0, days: ref.bonus_days || 0 })),
+      (ref.pending || ref.rewarded) ? h('p', { class: 'muted', dataset: { fkey: 'ref-progress' } }, t('account.referral.progress', { pending: ref.pending || 0, rewarded: ref.rewarded || 0 })) : null,
       ref.can_apply &&
         h(
           'form',

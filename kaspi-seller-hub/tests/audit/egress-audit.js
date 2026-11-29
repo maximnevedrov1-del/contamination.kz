@@ -248,7 +248,8 @@ function rpcAnswer(fn, args) {
     case 'team_list': return [];
     case 'team_invite': return { id: 1, email: args.p_email, name: args.p_name, shop_ids: args.p_shop_ids, can_accept: args.p_can_accept, enabled: true };
     case 'my_referral': return { code: 'SP-AAAAAA', invited: 0 };
-    case 'apply_referral_code': return { bonus_days: 7 };
+    case 'apply_referral_code': return { ok: true, bonus_days: 7 };
+    case 'referral_register_device': return { ok: true };
     case 'feedback_due': return 'nps';
     case 'upgrade_quote': return { amount: 1000 };
     case 'create_invoice': case 'create_supporter_invoice': return { id: 1, amount: 1000 };

@@ -26,9 +26,9 @@ const SAMPLE = {
   'profit-planning': { targetProfit: '50000', fixedCosts: '100000', price: '10000', unitCost: '6000', commissionPct: '10' },
 };
 
-t('registry: the 8 new slugs exist next to the 12 earlier tools (20), unique ids/slugs, dated', () => {
+t('registry: the 8 new slugs exist next to the 12 earlier tools (+10 trade tools of Task 22 = 30), unique ids/slugs, dated', () => {
   for (const s of NEW) assert.ok(toolBySlug(s), s);
-  assert.equal(TOOLS.length, 20); assert.equal(new Set(TOOLS.map((x) => x.slug)).size, 20); assert.equal(new Set(TOOLS.map((x) => x.id)).size, 20);
+  assert.equal(TOOLS.length, 30); assert.equal(new Set(TOOLS.map((x) => x.slug)).size, 30); assert.equal(new Set(TOOLS.map((x) => x.id)).size, 30);
   for (const s of NEW) assert.match(toolBySlug(s).source.updated, /^\d{4}-\d{2}-\d{2}$/);
 });
 

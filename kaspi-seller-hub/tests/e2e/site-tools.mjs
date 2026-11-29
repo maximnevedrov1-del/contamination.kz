@@ -39,7 +39,7 @@ for (const [lang, base, calc, unitsLabel] of [['ru', '/tools/', 'Рассчит�
   await page.waitForSelector('html[data-ready]');
   ok((await page.locator('html').getAttribute('lang')) === (lang === 'kk' ? 'kk' : 'ru'), `${lang}: html lang`);
   ok((await page.locator('ul.tools a').count()) >= 1, `${lang}: hub lists tools`);
-  ok((await page.locator('ul.tools a').count()) === 20, `${lang}: hub lists 20 tools`);
+  ok((await page.locator('ul.tools a').count()) === 30, `${lang}: hub lists 30 tools`);
   await page.click(`ul.tools a[href="${base}break-even/"]`);
   await page.waitForSelector('html[data-ready]');
   ok(page.url().includes(`${base}break-even/`), `${lang}: navigated to tool`);

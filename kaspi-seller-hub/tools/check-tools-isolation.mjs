@@ -34,20 +34,22 @@ const importsOf = (src) => [...strip(src).matchAll(/(?:^|\n)\s*(?:import|export)
 
 /** Vendored browser libraries the public pages may load as classic scripts: pinned by hash, scanned like our own code. */
 export const VENDOR = Object.freeze({ 'pdf-lib.min.js': '0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f' });
+/** Vendored ES modules the core may import (relative '../vendor/…'): same pinning and scan as VENDOR. qrcode-generator 1.4.4 (MIT) for the QR tool. */
+export const VENDOR_MODULES = Object.freeze({ 'qrcode.module.js': '621274cde94b14a3b1c69465c78149a02739061786dd99e1b078b8f11cf36e29' });
 const VENDOR_FORBIDDEN = FORBIDDEN.filter(([, label]) => label !== 'dynamic code/import').concat([[/\bfetch\s*\(/, 'fetch()'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval/new Function']]);
 
 function checkVendor(errors) {
   const dir = path.join(ROOT, 'site-tools/vendor');
-  for (const [name, sha] of Object.entries(VENDOR)) {
+  for (const [name, sha] of Object.entries({ ...VENDOR, ...VENDOR_MODULES })) {
     const file = path.join(dir, name);
     if (!fs.existsSync(file)) { errors.push(`vendor/${name}: missing`); continue; }
     const buf = fs.readFileSync(file);
     if (createHash('sha256').update(buf).digest('hex') !== sha) errors.push(`vendor/${name}: sha256 differs from the pinned hash`);
     const code = buf.toString('utf8');
     for (const [re, label] of VENDOR_FORBIDDEN) if (re.test(code)) errors.push(`vendor/${name}: forbidden ${label}`);
-    for (const m of code.matchAll(/['"`](https?:)?\/\/[^'"`\s]+/g)) errors.push(`vendor/${name}: absolute/external URL literal ${m[0]}`);
+    for (const m of code.matchAll(/['"`](https?:)?\/\/[^'"`\s]+/g)) if (!/^['"`]http:\/\/www\.w3\.org\/2000\/svg$/.test(m[0])) errors.push(`vendor/${name}: absolute/external URL literal ${m[0]}`);   // the SVG XML-namespace identifier is not a request
   }
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !(f in VENDOR)) errors.push(`vendor/${f}: not on the vendor allow-list`);
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (/\.m?js$/.test(f) && !(f in VENDOR) && !(f in VENDOR_MODULES)) errors.push(`vendor/${f}: not on the vendor allow-list`);
 }
 
 export function checkIsolation() {
@@ -71,6 +73,10 @@ export function checkIsolation() {
       const target = path.resolve(path.dirname(file), spec);
       const inCore = target.startsWith(CORE + path.sep);
       const inShared = path.dirname(target) === path.join(ROOT, 'shared');
+      if (path.dirname(target) === path.join(ROOT, 'site-tools/vendor')) {   // pinned + scanned by checkVendor; not walked as our own code
+        if (!(path.basename(target) in VENDOR_MODULES)) errors.push(`${rel}: import of non-allow-listed vendor '${spec}'`);
+        continue;
+      }
       if (inShared && SHARED_ALLOW.has(path.basename(target))) sharedModules.add(path.basename(target));
       else if (!inCore && !inShared) errors.push(`${rel}: import '${spec}' leaves the allowed area`);
       else if (inShared) errors.push(`${rel}: import of private/non-allow-listed shared/${path.basename(target)}`);

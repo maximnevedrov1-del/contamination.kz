@@ -10,6 +10,7 @@ import { BILLING } from '../shared/billing-config.js';
 import { createLicenseVerifier } from '../shared/license-signature.js';
 import { normalizeEntitlements, normalizeAds } from '../shared/ads.js';
 import { normalizeSupport } from '../shared/support.js';
+import { normalizeRefCode, newDeviceId, validDeviceId, interpretApply, normalizeReferralCard } from '../shared/referral.js';
 
 const SESSION_KEY = 'ksh.session';
 const LAST_USER_KEY = 'ksh.lastUser';
@@ -696,8 +697,21 @@ export const upgradeQuote = (stores) => rpc('upgrade_quote', { p_stores: stores 
 export const trialBoost = () => rpc('start_trial_boost', {});
 export const cancelFlow = ({ reason, outcome, comment }) => rpc('cancel_flow', { p_reason: String(reason), p_outcome: String(outcome), p_comment: comment ? String(comment).slice(0, 1000) : null });
 export const resumeSubscription = () => rpc('resume_subscription', {});
-export const referralInfo = () => rpc('my_referral', {});
-export const applyReferral = (code) => rpc('apply_referral_code', { p_code: String(code || '').slice(0, 32) });
+/** Random per-install id (not hardware-derived). The server stores only its SHA-256, for the referral anti-abuse check (040). */
+async function referralDeviceId() {
+  const cur = await get('ksh.refDeviceId');
+  if (validDeviceId(cur)) return cur;
+  const id = newDeviceId();
+  await set('ksh.refDeviceId', id);
+  return id;
+}
+export const referralInfo = async () => {
+  try { await rpc('referral_register_device', { p_device: await referralDeviceId() }); } catch { /* the card still works without it */ }
+  return normalizeReferralCard(await rpc('my_referral', {}));
+};
+/** Resolves to {ok:true,bonusDays} or {ok:false,error}; hard rejections (already_referred, self_referral, …) still throw. */
+export const applyReferral = async (code) =>
+  interpretApply(await rpc('apply_referral_code', { p_code: normalizeRefCode(code) || String(code || '').slice(0, 32), p_device: await referralDeviceId() }));
 export const tgStatus = () => rpc('tg_status', {});
 export const tgLinkCreate = () => rpc('tg_link_create', {});
 export const tgSettings = ({ digest, alerts }) => rpc('tg_settings', { p_digest: digest, p_alerts: alerts });

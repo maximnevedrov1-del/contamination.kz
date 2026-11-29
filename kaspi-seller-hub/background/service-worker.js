@@ -1326,8 +1326,9 @@ const uiHandlers = {
   'ui:billingApplyReferral': ({ code }) =>
     billingCall(async () => {
       const r = await B.applyReferral(code);
+      if (!r.ok) return { ok: false, error: r.error };   // logged rejection (wrong code, device, rate limit): keep the pending code
       await chrome.storage.local.remove('pendingRefCode').catch(() => {});
-      return { ok: true, result: r };
+      return { ok: true, result: { ok: true, bonus_days: r.bonusDays } };
     }),
   'ui:billingCreateInvoice': (p) => billingCall(async () => ({ ok: true, license: await B.createInvoice(p) })),
   'ui:supporterGet': ({ force } = {}) => billingCall(async () => ({ ok: true, entitlements: await B.entitlements({ force: !!force }) })),
