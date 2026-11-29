@@ -12,13 +12,16 @@
  * cover (tax, acquiring, storage, inverse price, discount, ads, comparison, preorder) — in the same
  * integer-tiyn arithmetic (`toMinor`/`applyBp`).
  *
+ * Trade-operations tools (Task 22): `abcAnalysis` (Stage 10, unchanged) powers the assortment ABC tool through `runAbc` below; the barcode/QR/tag/Excel tools are
+ * `kind: 'app'` (no formula, their logic lives in trade-*.js and their DOM in trade-page.js) and the procurement calculator is a normal compute tool.
+ *
  * A tool = { id, slug, kind?, fields[], compute(values) → { ok, rows[] | reason }, source{ updated }, fees? }.
  * Tools hold no UI text: labels are i18n keys, so RU and KZ share one definition.
  * Marketplace fee rates are NEVER embedded (D-046/D-047): the seller types them. `fees:'user'` makes the
  * citation footer say so.
  */
 import { breakEven, marginMarkup, priceForMargin, priceForMarkup, roi, workingCapital, inventoryTurnover, compoundForecast, kzMsmeTax, KZ_TAX_RULES } from '../../shared/analytics-core.js';
-import { orderFinance, toMinor, fromMinor, toBp, applyBp, ratio } from '../../shared/finance.js';
+import { orderFinance, toMinor, fromMinor, toBp, applyBp, ratio, abcAnalysis } from '../../shared/finance.js';
 import { parseNumber } from './i18n.js';
 
 /** Input fields: min/max are validated here so every tool gets the same error handling. */
@@ -30,6 +33,55 @@ const UPDATED = '2026-11-29';
 const r2 = (n) => Math.round(n * 100) / 100;
 const pctOf = (a, b) => { const q = ratio(a, b); return q == null ? null : r2(q * 100); };
 const kzt = (key, minor, extra = {}) => ({ key, unit: 'kzt', value: fromMinor(minor), ...extra });
+
+/* ------------------------------------------------------------------ trade operations (Task 22) ------------------------------------------------------------------ */
+
+const round6 = (n) => Math.round(n * 1e6) / 1e6;
+/** Stage 10 shares are ratios rounded to 6 decimals (parts per million); show them as percent with 2 decimals, half-up on the integer, no float drift. */
+const ppmToPct = (ratio6) => Math.round(Math.round(ratio6 * 1e6) / 100) / 100;
+
+/**
+ * Purchase plan. target stock = daily sales × (lead time + cover days + safety days); order = target − stock − in transit (never negative,
+ * whole units, raised to the supplier's minimum order and then to a whole number of packs). Money in integer tiyn.
+ * @returns {{target:number, reorderPoint:number, available:number, need:number, order:number, packs:number|null, daysOfStock:number|null, belowReorder:boolean, cost:number|null}|null}
+ */
+export function procurementPlan(v) {
+  const daily = v.dailySales, lead = v.leadTimeDays ?? 0, cover = v.coverDays, safety = v.safetyDays ?? 0;
+  if (![daily, cover].every(Number.isFinite) || daily < 0 || cover < 1) return null;
+  const stock = v.stock ?? 0, transit = v.inTransit ?? 0;
+  const target = round6(daily * (lead + cover + safety));
+  const reorderPoint = round6(daily * (lead + safety));
+  const available = stock + transit;
+  const need = Math.max(0, Math.ceil(round6(target - available)));
+  let order = need;
+  if (order > 0 && v.moq) order = Math.max(order, v.moq);
+  if (order > 0 && v.packSize > 1) order = Math.ceil(order / v.packSize) * v.packSize;
+  return {
+    target, reorderPoint, available, need, order,
+    packs: v.packSize > 1 ? order / v.packSize : null,
+    daysOfStock: daily > 0 ? r2(stock / daily) : null,
+    belowReorder: available <= reorderPoint,
+    cost: v.unitCost != null ? toMinor(v.unitCost) * order : null,
+  };
+}
+
+/**
+ * ABC analysis of a seller's own list through Stage 10 `abcAnalysis` (NOT re-implemented: sorting, cumulative share and the 80 % / 95 % class
+ * boundaries are the engine's). Only the unit conversion happens here: tenge → integer tiyn in, tenge and percent out.
+ * @param {{key:string,name:string,revenue:number,profit?:number}[]} items  @param {'revenue'|'contribution'} metric
+ */
+export function runAbc(items, metric = 'revenue') {
+  const products = items.map((i) => ({ key: i.key, name: i.name, revenue: toMinor(i.revenue), contribution: i.profit == null ? null : toMinor(i.profit) }));
+  const r = abcAnalysis(products, metric);
+  const counts = { A: 0, B: 0, C: 0 }, sums = { A: 0, B: 0, C: 0 };
+  const rows = r.rows.map((x) => {
+    counts[x.class]++; sums[x.class] += x.value;
+    return { key: x.key, name: x.name, value: fromMinor(x.value), sharePct: ppmToPct(x.share), cumulativePct: ppmToPct(x.cumulative), class: x.class };
+  });
+  return { metric, total: fromMinor(r.total), excluded: r.excluded, rows, counts, shareByClass: { A: pctOf(sums.A, r.total), B: pctOf(sums.B, r.total), C: pctOf(sums.C, r.total) } };
+}
+
+const appTool = (id, slug) => Object.freeze({ id, slug, kind: 'app', fields: [], compute: null, source: { updated: UPDATED } });
 
 /* ------------------------------------------------------------------ unit economics (Stage 10) ------------------------------------------------------------------ */
 
@@ -381,6 +433,32 @@ export const TOOLS = Object.freeze([
     },
     source: { updated: UPDATED },
   }),
+  // ---- Task 22: trade operations ----
+  appTool('barcodeGen', 'barcode-generator'),
+  appTool('priceTag', 'price-tag-generator'),
+  appTool('qrGen', 'qr-generator'),
+  appTool('nktHelper', 'nkt-helper'),
+  appTool('excelCheck', 'excel-validator'),
+  appTool('dedupe', 'duplicate-remover'),
+  Object.freeze({
+    id: 'procurement', slug: 'procurement-calculator',
+    fields: [field('dailySales', 'qty'), opt('leadTimeDays', 'qty', { max: 365, int: true }), field('coverDays', 'qty', { min: 1, max: 365, int: true }), opt('safetyDays', 'qty', { max: 365, int: true }), opt('stock', 'qty', { int: true }), opt('inTransit', 'qty', { int: true }), opt('packSize', 'qty', { min: 1, max: 100000, int: true }), opt('moq', 'qty', { min: 1, max: 1000000, int: true }), opt('unitCost', 'kzt')],
+    compute(v) {
+      const p = procurementPlan(v);
+      if (!p) return { ok: false, reason: 'invalid' };
+      const rows = [{ key: 'order', unit: 'qty', value: p.order, primary: true }];
+      if (p.packs != null) rows.push({ key: 'packs', unit: 'qty', value: p.packs });
+      if (p.cost != null) rows.push(kzt('orderCost', p.cost));
+      rows.push({ key: 'target', unit: 'qty', value: p.target }, { key: 'reorderPoint', unit: 'qty', value: p.reorderPoint }, { key: 'available', unit: 'qty', value: p.available });
+      if (p.daysOfStock != null) rows.push({ key: 'daysOfStock', unit: 'qty', value: p.daysOfStock });
+      rows.push({ key: 'belowReorder', unit: 'i18n', value: p.belowReorder ? 'shell.yes' : 'shell.no' });
+      return { ok: true, rows };
+    },
+    source: { updated: UPDATED },
+  }),
+  appTool('warehouseTpl', 'warehouse-template'),
+  appTool('expenseTpl', 'expense-template'),
+  appTool('abcTool', 'assortment-abc'),
 ]);
 
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug) || null;

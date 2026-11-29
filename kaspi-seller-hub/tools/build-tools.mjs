@@ -26,7 +26,7 @@ const w = (p, s) => { fs.mkdirSync(path.dirname(path.join(OUT, p)), { recursive:
 const cp = (from, to, rewrite) => { let s = fs.readFileSync(path.join(ROOT, from), 'utf8'); if (rewrite) s = rewrite(s); w(to, s); };
 
 // assets (RU tree owns them; KZ pages reference the same absolute paths)
-for (const f of fs.readdirSync(path.join(ROOT, 'site-tools/core'))) cp(`site-tools/core/${f}`, `tools/_core/${f}`, (s) => s.replaceAll("'../../shared/", "'../_shared/"));
+for (const f of fs.readdirSync(path.join(ROOT, 'site-tools/core'))) cp(`site-tools/core/${f}`, `tools/_core/${f}`, (s) => s.replaceAll("'../../shared/", "'../_shared/").replaceAll("'../vendor/", "'../_vendor/"));
 for (const f of iso.sharedModules) cp(`shared/${f}`, `tools/_shared/${f}`);
 for (const f of fs.readdirSync(path.join(ROOT, 'site-tools/vendor'))) cp(`site-tools/vendor/${f}`, `tools/_vendor/${f}`);
 for (const l of Object.keys(LANGS)) cp(`site-tools/locales/${l}.json`, `tools/locales/${l}.json`);

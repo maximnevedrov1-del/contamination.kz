@@ -1,0 +1,9 @@
+A4 price tags PDF (stage22-pricetags-a4.pdf) rasterised at 300 dpi with pdftoppm, decoded with zxing-cpp:
+Pages:           2
+Page size:       594.96 x 841.92 pts (A4)
+a4-1.png barcodes decoded: 24 ['4006381333931']
+a4-2.png barcodes decoded: 6 ['4006381333931']
+
+LibreOffice 'soffice --convert-to xlsx' recalculation of the RU templates (values read back with openpyxl data_only):
+warehouse ['Склад', 'Итого', 'Как пользоваться'] [('Позиций с остатком', 2), ('Единиц на складе', 28), ('Стоимость остатков, ₸', 89900)]
+expense ['Расходы', 'Итоги', 'Как пользоваться'] [('Категория', 'Сумма, ₸', 'Доля, %'), ('Закупка товара', 350000, 70.7), ('Доставка и логистика', 0, 0), ('Реклама', 25000, 5.1), ('Аренда', 120000, 24.2), ('Зарплата', 0, 0), ('Налоги и взносы', 0, 0), ('Комиссии площадок и банков', 0, 0), ('Прочее', 0, 0), ('Всего', 495000, 100)]
