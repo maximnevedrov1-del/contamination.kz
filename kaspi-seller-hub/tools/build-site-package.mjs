@@ -9,6 +9,8 @@
  *        /offer, /privacy, /legal and their styles from the previous site (dist/site, else site-deploy/),
  *        /app (phone app), /install-button.js on every page, /captcha, /kk → /?lang=kk,
  *        _headers (security headers, Cloudflare Pages)
+ *   --with-tools (opt-in; run `node tools/build-tools.mjs` first): also /tools, /kk/tools, /trust, /kk/trust, sitemap-tools.xml and their
+ *        _headers. Off by default: publishing the tools and the Trust Center is gated (FND-128, FND-121).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,6 +78,15 @@ const walk = (dir) => {
 };
 walk(OUT);
 
+// opt-in: public tools + Trust Center from dist/tools-site (copied AFTER the install-button pass: those pages stay script-free)
+const withTools = process.argv.includes('--with-tools');
+if (withTools) {
+  const T = path.join(ROOT, 'dist', 'tools-site');
+  if (!fs.existsSync(path.join(T, 'tools/index.html'))) { console.error('missing dist/tools-site: run node tools/build-tools.mjs first'); process.exit(1); }
+  for (const d of ['tools', 'kk/tools', 'trust', 'kk/trust']) fs.cpSync(path.join(T, d), path.join(OUT, d), { recursive: true });
+  fs.copyFileSync(path.join(T, 'sitemap-tools.xml'), path.join(OUT, 'sitemap-tools.xml'));
+}
+
 fs.writeFileSync(
   path.join(OUT, '_headers'),
   `/*
@@ -94,6 +105,6 @@ fs.writeFileSync(
 
 /app/index.html
   Cache-Control: no-cache
-`,
+` + (withTools ? '\n' + fs.readFileSync(path.join(ROOT, 'dist/tools-site/_headers'), 'utf8') : ''),
 );
-console.log(`dist/site-package (legal pages from ${BASE}): Manus landing + /app + /captcha, «Установить» on ${pages} pages${storeUrl ? '' : ' (no store link yet: desktop button goes to «Как подключить»)'}`);
+console.log(`dist/site-package (legal pages from ${BASE}): Manus landing + /app + /captcha, «Установить» on ${pages} pages${withTools ? ', + /tools /trust' : ''}${storeUrl ? '' : ' (no store link yet: desktop button goes to «Как подключить»)'}`);
