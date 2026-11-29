@@ -28,6 +28,7 @@ import { legalUrl, SUPPORT } from '../shared/billing-config.js';
 import { getCaptchaToken } from '../shared/captcha.js';
 import { createCatalogView, copyText } from './catalog-view.js';
 import { mountAdBanner } from './ad-banner.js';
+import { mountQualityWidget } from './quality-widget.js';
 import { mountDonate } from './donate.js';
 import { financeSection } from './finance-view.js';
 import { summarize, previousPeriod, comparePeriods, abcAnalysis, rankProducts, financeCsv, fromMinor, dayKey as tzDayKey, addDays, isDayKey, DEFAULT_TZ } from '../shared/finance.js';
@@ -3639,6 +3640,7 @@ async function main() {
   await refreshInvoiceCount();
   await loadState();
   try { adBanner = mountAdBanner({ root: $('adSlot'), send, t, enabled: () => !staffMode() }); adBanner.start(); } catch { /* an advertising failure must never stop the dashboard */ }
+  try { mountQualityWidget({ root: $('qualitySlot'), send, t, enabled: () => !staffMode() }).start(); } catch { /* the quality strip must never stop the dashboard */ }
   try { donate = mountDonate({ send, t, getRoute: () => state.route, isBusy: donateBusy, enabled: () => !staffMode() }); donate.start(); } catch { /* voluntary support must never stop the dashboard */ }
   if (state.route === 'help') refreshTickets();
   noteSection();

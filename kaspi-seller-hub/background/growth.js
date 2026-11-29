@@ -7,7 +7,8 @@
  * The server never gets buyers' data: only counts, sums, order numbers and store names.
  */
 import { BILLING } from '../shared/billing-config.js';
-import { getSnapshots } from '../shared/storage.js';
+import { getSnapshots, getSettings, getChat } from '../shared/storage.js';
+import { aggregateQuality, markLate, chatGuard, planAlerts, LIMITS } from '../shared/quality-guard.js';
 import { dayKey, deadlineOf, urgencyOf } from '../shared/utils.js';
 import * as B from './billing.js';
 
@@ -93,8 +94,65 @@ export async function alertDeadlines(fresh) {
   return n;
 }
 
+/* ===================================================================== */
+/* Quality Index Monitor + Chat Response Guard (Stage 17)                  */
+/* Local only: reads snapshots + the chat list that are already cached (no Kaspi request, no new  */
+/* alarm — runs right after the existing sync and chat poll). Nothing here is sent to a server:   */
+/* Telegram needs a new alert kind on the bot function (FND-113), so alerts are Chrome notifications. */
+/* ===================================================================== */
+const QKEY = 'ksh.quality';           // local: { late: {shopId: {orderId: ts}} } — orders seen past their courier handover time
+const QSENT = 'ksh.qualitySent';      // session: alert keys already shown
+
+/** A courier-handover deadline (Kaspi's, not the seller's own acceptance target) that has passed. */
+const lateNow = (settings, now) => (it) => {
+  const dl = deadlineOf(it, settings);
+  return dl?.kind === 'ship' && urgencyOf(dl, settings, now) === 'overdue';
+};
+
+/** Current quality of every enabled store + the pooled total + chats waiting too long. Pure read; also updates the late-order memory. */
+export async function qualitySnapshot(now = Date.now()) {
+  const [settings, snapshots, chat, got] = await Promise.all([getSettings(), getSnapshots(), getChat(), chrome.storage.local.get(QKEY)]);
+  const isOverdue = lateNow(settings, now);
+  const store = got[QKEY] || {};
+  const late = { ...(store.late || {}) };
+  let changed = false;
+  for (const [shopId, snap] of Object.entries(snapshots || {})) {
+    if (!settings.stores?.[shopId]?.enabled) continue;
+    const next = markLate(late[shopId], snap?.sections?.orders?.items, { now, isOverdue });
+    if (JSON.stringify(next) !== JSON.stringify(late[shopId] || {})) { late[shopId] = next; changed = true; }
+  }
+  if (changed) { try { await chrome.storage.local.set({ [QKEY]: { ...store, late } }); } catch (e) { console.warn('[ksh.growth] storage write failed', e?.message || e); } }
+  const lateByShop = Object.fromEntries(Object.entries(late).map(([k, v]) => [k, Object.keys(v)]));
+  const quality = aggregateQuality(snapshots, settings.stores, { now, lateByShop, isOverdue });
+  const convs = {};
+  for (const [shopId, c] of Object.entries(chat || {})) if (settings.stores?.[shopId]?.enabled) convs[shopId] = c.conversations || [];
+  const waiting = chatGuard(convs, { now, hours: settings.qualityHours || LIMITS.hours });
+  const names = Object.fromEntries(Object.entries(settings.stores || {}).map(([k, v]) => [k, v.alias || v.name || k]));
+  return { quality, chat: { waiting: waiting.map((w) => ({ shopId: w.shopId, store: names[w.shopId], minutes: w.minutes, level: w.level })), raw: waiting }, limits: LIMITS, now };
+}
+
+/** Alert triggers: new warnings/breaches not yet shown today. Returns alerts for the worker to notify; marks them as sent. */
+export async function checkQuality(now = Date.now()) {
+  const snap = await qualitySnapshot(now);
+  let sent = {};
+  try { sent = (await chrome.storage.session.get(QSENT))[QSENT] || {}; } catch { /* session storage unavailable */ }
+  const plan = planAlerts({ quality: snap.quality, chat: snap.chat.raw, sent, now, dayKey });
+  if (plan.alerts.length) { try { await chrome.storage.session.set({ [QSENT]: plan.sent }); } catch (e) { console.warn('[ksh.growth] storage write failed', e?.message || e); } }
+  const names = Object.fromEntries(snap.quality.stores.map((s) => [s.shopId, s.name]));
+  for (const a of plan.alerts) a.store ??= snap.chat.waiting.find((w) => w.shopId === a.shopId)?.store || names[a.shopId] || a.shopId;
+  return { alerts: plan.alerts, snapshot: { quality: snap.quality, chat: snap.chat.waiting, limits: snap.limits, now } };
+}
+
 export function growthHandlers({ license }) {
   return {
+    'ui:quality': async () => {
+      try {
+        const r = await qualitySnapshot();
+        return { ok: true, quality: r.quality, chat: r.chat.waiting, limits: r.limits, now: r.now };
+      } catch (e) {
+        return err(e);
+      }
+    },
     'ui:tgStatus': async (p) => {
       try {
         return { ok: true, tg: await tgStatus(!!p?.force) };

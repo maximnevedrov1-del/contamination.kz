@@ -46,7 +46,7 @@ import { spbackupHandlers } from './spbackup-service.js';
 import { startHealth, flushHealth, scheduleHealth, ALARM_HEALTH } from './health.js';
 import { supportHandlers, pollTickets } from './support.js';
 import { usageHandlers, flushUsage, noteAction, ACTION_OF } from './usage.js';
-import { growthHandlers, reportDigest, alertDeadlines } from './growth.js';
+import { growthHandlers, reportDigest, alertDeadlines, checkQuality } from './growth.js';
 import { packingHandlers } from './packing.js';
 import { initI18n, t, formatMoney, formatDate } from '../shared/i18n.js';
 import { migrateStorage, DATA_VERSION } from '../shared/migrations.js';
@@ -531,6 +531,7 @@ async function syncNow() {
   });
   await updateBadge();
   await notifyDeadlines().catch((e) => console.warn(LOG, 'deadline notify', e));
+  await notifyQuality().catch((e) => console.warn(LOG, 'quality guard', e));
   // shipped orders → stock − quantity in the catalog → fresh price list for Kaspi
   await applyStockFromOrders().catch((e) => console.warn(LOG, 'stock write-off', e));
   // photos of ordered products from their Kaspi page, a few per sync (not awaited: it paces itself)
@@ -543,6 +544,26 @@ async function syncNow() {
   const state = await getState();
   broadcast('bg:stateChanged', state);
   return state;
+}
+
+/**
+ * Quality Index Monitor + Chat Response Guard: runs after a sync and after a chat poll (no polling of its own).
+ * Chrome notifications only; no chat text is used (growth.js checkQuality).
+ */
+async function notifyQuality() {
+  const settings = await getSettings();
+  const { alerts, snapshot } = await checkQuality();
+  broadcast('bg:qualityUpdated', snapshot);
+  if (!alerts.length || settings.notifications.quality === false) return;
+  await initI18n();
+  for (const a of alerts.slice(0, 6)) {
+    if (a.type === 'quality') {
+      const vars = { store: a.store, metric: t(`quality.metric.${a.metric}`), rate: a.ratePct, limit: a.limitPct, left: a.headroom };
+      await notify(`quality-${a.shopId}-${a.metric}-${a.level}`, t(a.level === 'breach' ? 'notifications.qualityBreachTitle' : 'notifications.qualityWarnTitle'), t(a.level === 'breach' ? 'notifications.qualityBreach' : 'notifications.qualityWarn', vars), 'home');
+    } else {
+      await notify(`chatguard-${a.shopId}-${a.level}`, t(a.level === 'overdue' ? 'notifications.chatOverdueTitle' : 'notifications.chatWarnTitle'), t('notifications.chatGuard', { store: a.store, count: a.count, minutes: a.maxMinutes }), 'chat');
+    }
+  }
 }
 
 /** Warn once per order when its deadline is near or missed. */
@@ -976,6 +997,7 @@ async function pollChat() {
   }
   await updateBadge();
   broadcast('bg:chatUpdated', await getChat());
+  await notifyQuality().catch((e) => console.warn(LOG, 'chat guard', e)); // 2-hour rule on the list just read
 }
 
 /**

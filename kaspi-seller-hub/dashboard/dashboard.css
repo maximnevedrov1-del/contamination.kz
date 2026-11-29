@@ -801,3 +801,15 @@ tr.row--problem td { background: var(--danger-bg); }
 .abc--B { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
 .abc--C { background: transparent; color: var(--text-3); border: 1px dashed var(--border-strong); }
 @media print { .fin__row, .fin__formulas { display: none; } }
+
+/* Quality Index strip (dashboard/quality-widget.js) */
+.qi { margin: var(--space-3) var(--space-8) 0; padding: var(--space-2) var(--space-4); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.qi[hidden], .staff-mode .qi { display: none; }
+.qi[data-level="warn"] { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
+.qi[data-level="breach"] { border-color: var(--danger); background: var(--danger-bg); }
+.qi__row, .qi__chat, .qi__head { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 0; }
+.qi__name { font-weight: 600; min-width: 120px; }
+[data-level="warn"] > .qi__metric, .qi__chat[data-level="warn"], .qi__chats[data-level="warn"] { color: var(--warn); }
+[data-level="breach"] > .qi__metric, .qi__chat[data-level="overdue"] { color: var(--danger); font-weight: 600; }
+.qi__hint { font-size: 11px; margin-top: 4px; }
+@media (max-width: 720px) { .qi { margin: var(--space-2) var(--space-4) 0; } }

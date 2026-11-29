@@ -61,7 +61,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   lang: 'ru',
   theme: 'system',
   chatPollSec: 30,
-  notifications: { newOrders: true, newMessages: true, returns: false, deadlines: true },
+  notifications: { newOrders: true, newMessages: true, returns: false, deadlines: true, quality: true },
   // acceptHours is the seller's own target: Kaspi publishes no fixed acceptance limit.
   deadlines: { acceptHours: 2, warnHours: 2 },
   // Kaspi commission in % — by product category, else the default. null = not set.
