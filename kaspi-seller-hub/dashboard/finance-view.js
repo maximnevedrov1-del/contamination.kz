@@ -55,6 +55,8 @@ export function financeSection({ t, sum, prev, cmp, abcRev, abcProfit, rank, fin
   const missing = miss.length ? h('div', { class: 'fin__missing', role: 'note', dataset: { fin: 'missing' } }, h('p', null, h('b', null, t('finance.missing.title')), ' ', t('finance.missing.lead')), h('ul', null, ...miss)) : null;
 
   /* ---- KPIs ---- */
+  const cmpNote = cmp && !cmp.comparable ? h('p', { class: 'muted small', dataset: { fin: 'cmp-note' } }, t('finance.cmpNote')) : null;
+  const unassigned = sum.expenses.unassignedHidden ? h('p', { class: 'muted small', dataset: { fin: 'unassigned-note' } }, t('finance.unassignedHidden', { amount: money(sum.expenses.unassignedHidden) })) : null;
   const kpis = h('div', { class: 'kpis fin__kpis' },
     kpi('completed', t('finance.completed'), fmt.formatNumber(sum.counts.completed), { sub: t('finance.units', { count: sum.counts.unitsSold }), p: cmp?.completed, isMoney: false }),
     kpi('revenue', t('finance.revenue'), money(sum.revenue.completed), { basis: 'actual', sub: sum.revenue.open ? t('finance.openRevenue', { amount: money(sum.revenue.open), count: sum.counts.open }) : null, p: cmp?.revenue }),
@@ -68,7 +70,7 @@ export function financeSection({ t, sum, prev, cmp, abcRev, abcProfit, rank, fin
     kpi('other', t('finance.other'), sum.expenses.other ? money(sum.expenses.other) : '—', { basis: 'recorded', sub: sum.expenses.other ? null : t('finance.otherNone') }),
     kpi('tax', t('finance.tax'), sum.tax.value == null ? '—' : money(sum.tax.value), { basis: sum.tax.value == null ? null : 'estimated', sub: sum.tax.pct == null ? t('finance.taxNone') : t('finance.taxRate', { pct: sum.tax.pct }) }),
     kpi('gross', t('finance.gross'), cov.complete ? money(sum.totals.grossProfit) : '—', { basis: 'actual', sub: cov.complete ? t('finance.grossMargin', { pct: pct(sum.totals.grossMargin) }) : covText, p: cmp?.grossProfit, warn: partial }),
-    kpi('net', t('finance.net'), ns.value == null ? '—' : money(ns.value), { basis: 'estimated', sub: ns.value == null ? covText : `${t(`finance.status.${ns.status}`)} · ${t('finance.netMargin', { pct: pct(ns.margin) })}`, p: cmp?.netProfit, warn: ns.status === 'partial' }),
+    kpi('net', t('finance.net'), ns.value == null ? '—' : money(ns.value), { basis: 'estimated', sub: ns.value != null ? [t('finance.netMargin', { pct: pct(ns.margin) }), ns.excludesAds ? t('finance.status.noAds') : ''].filter(Boolean).join(' · ') : ns.subset != null ? `${t('finance.netSubset', { amount: money(ns.subset), complete: cov.complete, total: cov.total })}${ns.excludesAds ? ` · ${t('finance.status.noAds')}` : ''}` : covText, p: cmp?.netProfit, warn: ns.value == null || ns.excludesAds }),
   );
 
   /* ---- stores ---- */
@@ -144,7 +146,7 @@ export function financeSection({ t, sum, prev, cmp, abcRev, abcProfit, rank, fin
     h('div', { class: 'card__header' }, h('div', null, h('h2', { class: 'card__title' }, t('finance.title')),
       h('div', { class: 'card__sub' }, t('finance.sub', { from: sum.period.from, to: sum.period.to, tz: sum.tz, prevFrom: prev?.period.from || '', prevTo: prev?.period.to || '' }))),
       h('button', { type: 'button', class: 'btn', dataset: { fin: 'export' }, onclick: actions.exportCsv }, t('finance.export'))),
-    missing, kpis,
+    missing, kpis, cmpNote, unassigned,
     h('h3', { class: 'fin__h' }, t('finance.byStore')), storeTable,
     h('div', { class: 'grid-2' }, profitTable(t('finance.topTitle'), rank.top, t('finance.topNone'), 'top'), profitTable(t('finance.lossTitle'), rank.unprofitable, t('finance.lossNone'), 'loss')),
     rank.unknown ? h('p', { class: 'muted small' }, t('finance.unknownProducts', { count: rank.unknown })) : null,

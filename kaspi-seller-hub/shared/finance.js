@@ -32,7 +32,7 @@ export const fromMinor = (m) => (m == null ? null : Math.round(m) / 100);
 export function toBp(pct) {
   if (pct == null || pct === '' || typeof pct === 'boolean') return null;
   const n = Number(pct);
-  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) : null;
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100 + 1e-7) : null;
 }
 /** minor × bp / 10000, rounded half away from zero, exact in integers. */
 export function applyBp(minor, bp) {
@@ -94,7 +94,7 @@ export function classify(o) {
   if (o.kind === 'return' || o.status === 'returned') return CLASS.returned;
   if (o.kind === 'refusal' || o.status === 'cancelled' || o.status === 'refused') return CLASS.cancelled;
   if (o.status === 'delivered') return CLASS.completed;
-  return OPEN.has(o.status) || o.status == null ? CLASS.open : CLASS.open;
+  return CLASS.open;   // new / accepted / packed / delivering / unknown / anything else: in progress, never a sale
 }
 export const productKey = (e) => e.sku || e.name || '';
 
@@ -119,18 +119,19 @@ export function orderFinance(o, ctx) {
   let revenue = 0, cogs = 0, commission = 0, costKnown = true, rateKnown = true;
   for (const e of entries) {
     const qty = Number.isFinite(Number(e.quantity)) && Number(e.quantity) > 0 ? Math.floor(Number(e.quantity)) : 1;
-    const gross = toMinor(e.total) ?? (toMinor(e.price) != null ? toMinor(e.price) * qty : 0);
+    const gross = toMinor(e.total) ?? (toMinor(e.price) != null ? toMinor(e.price) * qty : null);
+    if (gross == null) out.missing.entries = true;   // a line without any amount is a missing input, not a confirmed 0
     const refundedQty = Math.min(qty, Math.max(0, Math.floor(Number(e.refundedQty) || 0)));
     const keptQty = qty - refundedQty;
     if (refundedQty) out.refunded = true;
-    const lineRev = refundedQty ? applyBp(gross, Math.round((keptQty / qty) * 10000)) : gross;   // proportional share of the line that was not sent back
+    const lineRev = gross == null ? 0 : refundedQty ? (gross < 0 ? -1 : 1) * Math.floor((Math.abs(gross) * keptQty * 2 + qty) / (2 * qty)) : gross;   // exact share of the line that was not sent back, half away from zero
     const costMinor = toMinor(costs[e.sku]);
     const lineCogs = costMinor != null ? costMinor * keptQty : null;
     const bp = toBp(Number.isFinite(prof.byCategory?.[e.category]) ? prof.byCategory[e.category] : prof.defaultCommission);
     const lineCom = bp != null ? applyBp(lineRev, bp) : null;
     if (costMinor == null) { costKnown = false; out.missing.cost.push(e.sku || e.name || '?'); }
     if (bp == null) { rateKnown = false; out.missing.rate.push(e.category || ''); }
-    revenue += lineRev;
+    revenue += lineRev ?? 0;
     if (lineCogs != null) cogs += lineCogs;
     if (lineCom != null) commission += lineCom;
     out.units += keptQty;
@@ -144,7 +145,7 @@ export function orderFinance(o, ctx) {
   if (api != null) { out.delivery = api; out.deliveryBasis = 'actual'; }
   else if (dflt != null) { out.delivery = dflt; out.deliveryBasis = 'estimated'; }
   else out.missing.delivery = true;
-  out.complete = costKnown && rateKnown && out.delivery != null;
+  out.complete = costKnown && rateKnown && out.delivery != null && !out.missing.entries;
   return out;
 }
 
@@ -155,11 +156,19 @@ export function orderProfitLegacy(item, costs, profitSettings) {
   const known = f.cogs != null && f.commission != null && f.delivery != null;
   const profit = known ? f.revenue - f.cogs - f.commission - f.delivery : null;
   return { revenue: fromMinor(f.revenue), cogs: fromMinor(f.cogs ?? 0), commission: fromMinor(f.commission ?? 0), delivery: fromMinor(f.delivery ?? 0),
-    profit: fromMinor(profit ?? f.revenue - (f.cogs ?? 0) - (f.commission ?? 0) - (f.delivery ?? 0)), margin: known && f.revenue ? ratio(profit, f.revenue) : null, complete: f.complete };
+    // profit stays null while any input is unknown: an incomplete order has no profit figure (it must not sort or sum as one)
+    profit: fromMinor(profit), margin: known && f.revenue ? ratio(profit, f.revenue) : null, complete: f.complete };
 }
 
 /* ------------------------------------------------------------------ summary ------------------------------------------------------------------ */
 const zeroAgg = () => ({ revenue: 0, cogs: 0, commission: 0, delivery: 0, contribution: 0, orders: 0, units: 0 });
+const RANK = { returned: 4, cancelled: 3, completed: 2, open: 1 };
+/** Two copies of the SAME order (e.g. from the orders page and the returns page): the copy with the strongest outcome wins (returned > cancelled > completed > open), the contents come from the richest copy. */
+function mergeCopies(a, b) {
+  const [win, other] = (RANK[classify(b)] || 0) > (RANK[classify(a)] || 0) ? [b, a] : [a, b];
+  const rich = (b.entries?.length || 0) > (a.entries?.length || 0) ? b : a;
+  return { ...win, entries: win.entries?.length ? win.entries : rich.entries, api: win.api || other.api, date: win.date || other.date, amount: win.amount ?? other.amount };
+}
 const SORT_ORDERS = (a, b) => (a.shopId < b.shopId ? -1 : a.shopId > b.shopId ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /**
@@ -174,18 +183,18 @@ const SORT_ORDERS = (a, b) => (a.shopId < b.shopId ? -1 : a.shopId > b.shopId ? 
  * @param {string} [p.tz]
  * @param {string[]} [p.shopIds]   limit to these stores
  */
-export function summarize({ orders = [], costs = {}, profit = {}, expenses = [], taxPct = null, from, to, tz = DEFAULT_TZ, shopIds = null }) {
+export function summarize({ orders = [], costs = {}, profit = {}, expenses = [], taxPct = null, from, to, tz = DEFAULT_TZ, shopIds = null, includeUnassigned = true }) {
   if (!isDayKey(from) || !isDayKey(to) || from > to) throw new RangeError('invalid_period');
   const scope = shopIds ? new Set(shopIds.map(String)) : null;
-  const excluded = { noStore: 0, noDate: 0, duplicates: 0, outOfRange: 0, otherStore: 0 };
+  const excluded = { noStore: 0, noId: 0, noDate: 0, duplicates: 0, outOfRange: 0, otherStore: 0 };
   const seen = new Map();
   for (const o of orders) {
-    if (!o || o.id == null || o.id === '') { excluded.noDate++; continue; }
+    if (!o || o.id == null || o.id === '') { excluded.noId++; continue; }
     if (!o.shopId) { excluded.noStore++; continue; }
     if (scope && !scope.has(String(o.shopId))) { excluded.otherStore++; continue; }
     const k = `${o.shopId}\u0000${o.id}`;
     const prev = seen.get(k);
-    if (prev) { excluded.duplicates++; if ((o.entries?.length || 0) > (prev.entries?.length || 0)) seen.set(k, o); continue; }   // the copy with the order's contents wins
+    if (prev) { excluded.duplicates++; seen.set(k, mergeCopies(prev, o)); continue; }   // one order, one outcome: the strongest status wins, the richest contents are kept
     seen.set(k, o);
   }
   const rows = [];
@@ -244,13 +253,14 @@ export function summarize({ orders = [], costs = {}, profit = {}, expenses = [],
   }
 
   // expenses of the period (advertising and others the seller recorded); duplicates by id are ignored
-  const exp = { ads: 0, other: 0, ids: new Set(), count: 0, duplicates: 0, invalid: 0, byShop: new Map(), unassigned: 0 };
+  const exp = { ads: 0, other: 0, ids: new Set(), count: 0, duplicates: 0, invalid: 0, byShop: new Map(), unassigned: 0, unassignedHidden: 0 };
   for (const e of expenses) {
     const amt = toMinor(e?.amount);
     if (!e || amt == null || amt < 0 || !isDayKey(e.date)) { exp.invalid++; continue; }
     if (e.id != null) { if (exp.ids.has(e.id)) { exp.duplicates++; continue; } exp.ids.add(e.id); }
     if (e.date < from || e.date > to) continue;
     if (e.shopId && scope && !scope.has(String(e.shopId))) continue;
+    if (!e.shopId && !includeUnassigned) { exp.unassignedHidden += amt; continue; }   // a single-store view does not take a share of expenses that belong to no store
     const kind = e.kind === 'ads' ? 'ads' : 'other';
     exp[kind] += amt; exp.count++;
     if (e.shopId) exp.byShop.set(e.shopId, (exp.byShop.get(e.shopId) || 0) + amt); else exp.unassigned += amt;
@@ -258,11 +268,15 @@ export function summarize({ orders = [], costs = {}, profit = {}, expenses = [],
   const tpBp = toBp(taxPct);
   const completedRevenue = money.completed;
   const coverage = { complete: sums.orders, total: count.completed, ratio: ratio(sums.orders, count.completed, 4) };
-  const grossProfit = sums.revenue - sums.cogs;
-  const tax = tpBp != null ? applyBp(sums.revenue, tpBp) : null;
-  const netBeforeTax = sums.contribution - exp.ads - exp.other;
-  const netProfit = netBeforeTax - (tax ?? 0);
-  const netStatus = !count.completed ? 'none' : !sums.orders ? 'unknown' : sums.orders < count.completed ? 'partial' : 'complete';
+  const has = sums.orders > 0;                 // at least one order whose every input is known; otherwise profit figures are UNKNOWN (null), never 0
+  const grossProfit = has ? sums.revenue - sums.cogs : null;
+  const tax = tpBp != null ? applyBp(completedRevenue, tpBp) : null;                       // the tax estimate is on ALL completed-sale revenue
+  const taxSubset = tpBp != null ? applyBp(sums.revenue, tpBp) : null;                     // …and on the costed subset, for the subset figure below
+  const netStatus = !count.completed ? 'none' : !has ? 'unknown' : sums.orders < count.completed ? 'partial' : 'complete';
+  const full = netStatus === 'complete';
+  const netBeforeTax = has ? sums.contribution - exp.ads - exp.other : null;
+  const netProfit = full ? netBeforeTax - (tax ?? 0) : null;                               // a net profit exists only when EVERY completed order is fully known
+  const netSubset = has ? netBeforeTax - (taxSubset ?? 0) : null;                          // otherwise: the figure for the costed orders only, labelled as such
 
   const prodList = [...products.values()].map((p) => {
     const known = p.knownLines === p.lines && p.lines > 0;
@@ -276,8 +290,8 @@ export function summarize({ orders = [], costs = {}, profit = {}, expenses = [],
   const storeList = [...stores.values()].sort((a, b) => (a.shopId < b.shopId ? -1 : 1)).map((s) => {
     const sExp = exp.byShop.get(s.shopId) || 0;
     return { shopId: s.shopId, count: s.count, revenue: s.revenue, units: s.units, coverage: { complete: s.complete, total: s.count.completed, ratio: ratio(s.complete, s.count.completed, 4) },
-      cogs: s.agg.cogs, commission: s.agg.commission, delivery: s.agg.delivery, contribution: s.agg.contribution, grossProfit: s.agg.revenue - s.agg.cogs,
-      margin: ratio(s.agg.contribution, s.agg.revenue), expensesAssigned: sExp };
+      cogs: s.complete ? s.agg.cogs : null, commission: s.complete ? s.agg.commission : null, delivery: s.complete ? s.agg.delivery : null, contribution: s.complete ? s.agg.contribution : null,
+      grossProfit: s.complete ? s.agg.revenue - s.agg.cogs : null, margin: s.complete ? ratio(s.agg.contribution, s.agg.revenue) : null, expensesAssigned: sExp };
   });
 
   return {
@@ -288,13 +302,13 @@ export function summarize({ orders = [], costs = {}, profit = {}, expenses = [],
     aov: count.completed ? Math.floor((completedRevenue * 2 + count.completed) / (2 * count.completed)) : null,   // tiyn, half up
     coverage,
     incomplete,
-    totals: { revenue: sums.revenue, cogs: sums.cogs, commission: sums.commission, delivery: sums.delivery, grossProfit, contribution: sums.contribution,
-      grossMargin: ratio(grossProfit, sums.revenue), contributionMargin: ratio(sums.contribution, sums.revenue) },
-    expenses: { ads: exp.ads, other: exp.other, total: exp.ads + exp.other, count: exp.count, unassigned: exp.unassigned, duplicates: exp.duplicates, invalid: exp.invalid,
+    totals: { revenue: has ? sums.revenue : null, cogs: has ? sums.cogs : null, commission: has ? sums.commission : null, delivery: has ? sums.delivery : null, grossProfit, contribution: has ? sums.contribution : null,
+      grossMargin: ratio(grossProfit, sums.revenue), contributionMargin: ratio(has ? sums.contribution : null, sums.revenue) },
+    expenses: { ads: exp.ads, other: exp.other, total: exp.ads + exp.other, count: exp.count, unassigned: exp.unassigned, unassignedHidden: exp.unassignedHidden, duplicates: exp.duplicates, invalid: exp.invalid,
       adsRecorded: exp.ads > 0 },
-    tax: { pct: tpBp != null ? tpBp / 100 : null, value: tax, basis: tax == null ? 'none' : 'estimated' },
-    netProfit: { value: netStatus === 'none' || netStatus === 'unknown' ? null : netProfit, beforeTax: netStatus === 'none' || netStatus === 'unknown' ? null : netBeforeTax,
-      margin: netStatus === 'none' || netStatus === 'unknown' ? null : ratio(netProfit, sums.revenue), status: netStatus, basis: 'estimated' },
+    tax: { pct: tpBp != null ? tpBp / 100 : null, value: tax, onCostedRevenue: taxSubset, basis: tax == null ? 'none' : 'estimated' },
+    netProfit: { value: netProfit, beforeTax: full ? netBeforeTax : null, margin: full ? ratio(netProfit, completedRevenue) : null, status: netStatus, basis: 'estimated',
+      subset: has && !full ? netSubset : null, excludesAds: has && exp.ads === 0 },   // excludesAds: no advertising was recorded, so it is NOT in the figure
     basis: { revenue: 'actual', cogs: 'actual', commission: 'estimated', delivery: estimatedDelivery ? 'mixed' : 'actual', grossProfit: 'actual', contribution: 'estimated', netProfit: 'estimated' },
     missing: { costSkus: [...missing.cost].sort(), categoriesWithoutRate: [...missing.rate].sort(), orders: missing.orders, estimatedDeliveryOrders: estimatedDelivery },
     products: prodList, stores: storeList,
@@ -305,6 +319,7 @@ export function summarize({ orders = [], costs = {}, profit = {}, expenses = [],
 const pair = (cur, prev) => ({ cur, prev, delta: cur == null || prev == null ? null : cur - prev, deltaPct: ratio(cur == null || prev == null ? null : cur - prev, prev == null ? null : Math.abs(prev), 4) });
 /** Current vs previous period (same length, directly before): absolute and relative change; relative is null when the previous value is 0 or unknown. */
 export function comparePeriods(cur, prev) {
+  const profitOk = cur.coverage.total > 0 && prev.coverage.total > 0 && cur.coverage.complete === cur.coverage.total && prev.coverage.complete === prev.coverage.total;
   return {
     current: cur.period, previous: prev.period,
     completed: pair(cur.counts.completed, prev.counts.completed),
@@ -312,11 +327,12 @@ export function comparePeriods(cur, prev) {
     aov: pair(cur.aov, prev.aov),
     cancelled: pair(cur.counts.cancelled, prev.counts.cancelled),
     returned: pair(cur.counts.returned, prev.counts.returned),
-    grossProfit: pair(cur.totals.grossProfit, prev.totals.grossProfit),
-    contribution: pair(cur.totals.contribution, prev.totals.contribution),
-    netProfit: pair(cur.netProfit.value, prev.netProfit.value),
+    // profit is compared only when BOTH periods are fully costed (a partly-known profit against a complete one says nothing)
+    grossProfit: profitOk ? pair(cur.totals.grossProfit, prev.totals.grossProfit) : pair(null, null),
+    contribution: profitOk ? pair(cur.totals.contribution, prev.totals.contribution) : pair(null, null),
+    netProfit: profitOk ? pair(cur.netProfit.value, prev.netProfit.value) : pair(null, null),
     coverage: { cur: cur.coverage.ratio, prev: prev.coverage.ratio },
-    comparable: cur.coverage.complete === cur.coverage.total && prev.coverage.complete === prev.coverage.total,
+    comparable: profitOk,
   };
 }
 
@@ -344,17 +360,19 @@ export function rankProducts(products, n = 10) {
 }
 
 /* ------------------------------------------------------------------ export ------------------------------------------------------------------ */
-const csvCell = (v) => {
+const csvCell = (v, sep = ',') => {
   if (v == null) return '';
   let s = String(v);
   if (/^[=+@\t\r-]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;   // a text starting with = + - @ would be a spreadsheet formula
-  return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return s.includes('"') || s.includes(sep) || /[\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;   // quote only when the cell contains the separator, a quote or a line break
 };
-const kzt = (m) => (m == null ? '' : (m / 100).toFixed(2));
-const pctCell = (r) => (r == null ? '' : (r * 100).toFixed(2));
+
 /** CSV of the same numbers the screen shows: one summary block, per-store rows and per-product rows. Empty cell = unknown / not defined. */
 export function financeCsv(s, { sep = ',' } = {}) {
-  const row = (...c) => c.map(csvCell).join(sep);
+  const dec = (x) => (sep === ';' ? x.replace('.', ',') : x);   // RU/KK spreadsheets read 4500,00 as a number and 4500.00 as text
+  const kzt = (m) => (m == null ? '' : dec((m / 100).toFixed(2)));
+  const pctCell = (r) => (r == null ? '' : dec((r * 100).toFixed(2)));
+  const row = (...c) => c.map((x) => csvCell(x, sep)).join(sep);
   const L = [];
   L.push(row('section', 'key', 'value', 'basis'));
   const kv = (k, v, b = '') => L.push(row('summary', k, v, b));
@@ -366,8 +384,8 @@ export function financeCsv(s, { sep = ',' } = {}) {
   kv('coverage_complete_orders', s.coverage.complete); kv('coverage_completed_orders', s.coverage.total);
   kv('revenue_costed', kzt(s.totals.revenue), 'actual'); kv('cogs', kzt(s.totals.cogs), s.basis.cogs); kv('gross_profit', kzt(s.totals.grossProfit), s.basis.grossProfit);
   kv('commission', kzt(s.totals.commission), 'estimated'); kv('delivery', kzt(s.totals.delivery), s.basis.delivery); kv('contribution', kzt(s.totals.contribution), 'estimated');
-  kv('advertising', kzt(s.expenses.ads), 'recorded'); kv('other_expenses', kzt(s.expenses.other), 'recorded'); kv('tax', kzt(s.tax.value), s.tax.basis);
-  kv('net_profit', kzt(s.netProfit.value), `estimated:${s.netProfit.status}`); kv('gross_margin_pct', pctCell(s.totals.grossMargin)); kv('net_margin_pct', pctCell(s.netProfit.margin));
+  kv('advertising', s.expenses.adsRecorded ? kzt(s.expenses.ads) : '', 'recorded'); kv('other_expenses', s.expenses.other ? kzt(s.expenses.other) : '', 'recorded'); kv('tax', kzt(s.tax.value), s.tax.basis);
+  kv('net_profit', kzt(s.netProfit.value), `estimated:${s.netProfit.status}`); kv('net_profit_costed_orders_only', kzt(s.netProfit.subset), 'estimated:subset'); kv('net_excludes_advertising', s.netProfit.excludesAds ? 'yes' : 'no'); kv('gross_margin_pct', pctCell(s.totals.grossMargin)); kv('net_margin_pct', pctCell(s.netProfit.margin));
   L.push(row('store', 'shop_id', 'completed', 'revenue', 'units', 'gross_profit', 'contribution', 'margin_pct', 'costed_orders', 'expenses_assigned'));
   for (const t of s.stores) L.push(row('store', t.shopId, t.count.completed, kzt(t.revenue), t.units, kzt(t.grossProfit), kzt(t.contribution), pctCell(t.margin), `${t.coverage.complete}/${t.coverage.total}`, kzt(t.expensesAssigned)));
   L.push(row('product', 'sku_or_name', 'name', 'units', 'revenue', 'cogs', 'commission', 'delivery', 'contribution', 'margin_pct', 'profit_known'));

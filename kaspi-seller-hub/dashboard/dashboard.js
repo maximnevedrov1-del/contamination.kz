@@ -673,7 +673,7 @@ function exportRows(route, list) {
       t(`payment.${r.paymentStatus}`),
       (r.entries || []).map((e) => `${e.name || e.category || ''}${e.sku ? ` [${e.sku}]` : ''} × ${e.quantity || 1}`).join(' | '),
       (r.entries || []).reduce((n, e) => n + (e.quantity || 1), 0) || '',
-      p?.complete ? Math.round(p.profit) : '',
+      p?.complete ? p.profit.toFixed(2).replace('.', ',') : '',
       reasonText(r.reason),
     ].map(cell).join(';');
   });
@@ -1166,8 +1166,9 @@ function financePeriod() {
 const financeOrders = () => filteredStores().flatMap((s) => ['orders', 'returns', 'refusals'].flatMap((sec) => (state.data.snapshots[s.id]?.sections?.[sec]?.items || []).map((it) => ({ ...it, shopId: s.id }))));
 function financeCompute() {
   const per = financePeriod();
-  const shopIds = state.filters.shopId === 'all' ? null : [state.filters.shopId];
-  const common = { orders: financeOrders(), costs: state.costs || {}, profit: settingsNow().profit || {}, expenses: state.fin?.expenses || [], taxPct: state.fin?.taxPct ?? null, tz: per.tz, shopIds };
+  const shopIds = filteredStores().map((s) => s.id);   // always the stores actually shown: expenses and orders of other (disabled / not allowed) stores never leak in
+  const includeUnassigned = state.filters.shopId === 'all';
+  const common = { orders: financeOrders(), costs: state.costs || {}, profit: settingsNow().profit || {}, expenses: state.fin?.expenses || [], taxPct: state.fin?.taxPct ?? null, tz: per.tz, shopIds, includeUnassigned };
   const sum = summarize({ ...common, from: per.from, to: per.to });
   const pp = previousPeriod(per.from, per.to);
   const prev = summarize({ ...common, from: pp.from, to: pp.to });
@@ -1258,7 +1259,7 @@ function viewAnalytics() {
     kpi(t('analytics.returnRate'), formatPercent(A.kpi.returnRate), t('nav.returns'), openList('returns')),
     kpi(t('analytics.refusalRate'), formatPercent(A.kpi.refusalRate), t('nav.refusals'), openList('refusals')),
     kpi(t('analytics.conversion'), formatPercent(A.kpi.conversion, 2), A.kpi.conversion == null ? t('analytics.conversionNA') : t('analytics.conversionHint')),
-    kpi(t('analytics.profit'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
+    kpi(t('finance.contribution'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
     kpi(t('analytics.margin'), formatPercent(A.profit.margin), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
   );
 

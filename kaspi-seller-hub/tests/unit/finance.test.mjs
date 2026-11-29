@@ -98,9 +98,10 @@ await t('known dataset: expenses (duplicate id, invalid and out-of-period rows i
   const s = S();
   assert.equal(s.expenses.ads, M(200)); assert.equal(s.expenses.other, M(100)); assert.equal(s.expenses.total, M(300)); assert.equal(s.expenses.duplicates, 1); assert.equal(s.expenses.invalid, 2);
   assert.equal(s.expenses.unassigned, M(200)); assert.equal(s.expenses.adsRecorded, true);
-  assert.deepEqual(s.tax, { pct: 3, value: M(105), basis: 'estimated' });
-  assert.equal(s.netProfit.beforeTax, M(1736.5)); assert.equal(s.netProfit.value, M(1631.5)); assert.equal(s.netProfit.status, 'partial'); assert.equal(s.netProfit.basis, 'estimated');
-  assert.equal(s.netProfit.margin, F.ratio(1631.5, 3500));
+  assert.deepEqual(s.tax, { pct: 3, value: M(135), onCostedRevenue: M(105), basis: 'estimated' }, 'tax is estimated on ALL completed revenue (4 500); 105 is the share on the costed orders');
+  assert.equal(s.netProfit.status, 'partial'); assert.equal(s.netProfit.basis, 'estimated');
+  assert.equal(s.netProfit.value, null, 'a net profit exists only when EVERY completed order is fully known'); assert.equal(s.netProfit.margin, null); assert.equal(s.netProfit.beforeTax, null);
+  assert.equal(s.netProfit.subset, M(1631.5), 'costed orders only: 2036.5 − 300 − 3 % × 3500'); assert.equal(s.netProfit.excludesAds, false);
   assert.equal(s.basis.cogs, 'actual'); assert.equal(s.basis.commission, 'estimated'); assert.equal(s.basis.contribution, 'estimated'); assert.equal(s.basis.revenue, 'actual');
 });
 await t('store-level and consolidated profitability add up exactly, stores never mix', () => {
@@ -211,9 +212,11 @@ await t('zero denominators: no sales → every ratio is null, nothing is NaN', (
   assert.equal(zeroRev.totals.grossMargin, null, 'revenue 0 → margin undefined, not 0');
 });
 await t('tax is only an estimate and only when the seller gave a rate; none otherwise', () => {
-  const s = F.summarize({ orders: ORDERS, costs, profit, ...NOV });
-  assert.deepEqual(s.tax, { pct: null, value: null, basis: 'none' }); assert.equal(s.netProfit.value, M(2036.5));
-  assert.equal(F.summarize({ orders: ORDERS, costs, profit, ...NOV, taxPct: 0 }).tax.value, 0); assert.equal(F.summarize({ orders: ORDERS, costs, profit, ...NOV, taxPct: 150 }).tax.basis, 'none');
+  const FULL = ORDERS.filter((o) => ['o1', 'o2', 'o3'].includes(o.id) && o.entries.length || o.shopId === 'S2');   // only fully-known completed orders
+  const s = F.summarize({ orders: FULL, costs, profit, ...NOV });
+  assert.deepEqual(s.tax, { pct: null, value: null, onCostedRevenue: null, basis: 'none' }); assert.equal(s.netProfit.status, 'complete'); assert.equal(s.netProfit.value, M(2036.5)); assert.equal(s.netProfit.excludesAds, true, 'no advertising recorded → the figure says so');
+  assert.equal(F.summarize({ orders: FULL, costs, profit, ...NOV, taxPct: 0 }).tax.value, 0); assert.equal(F.summarize({ orders: FULL, costs, profit, ...NOV, taxPct: 150 }).tax.basis, 'none');
+  assert.equal(F.summarize({ orders: FULL, costs, profit, ...NOV, taxPct: 3 }).netProfit.value, M(2036.5 - 3500 * 0.03), 'complete: net = contribution − tax on all completed revenue');
 });
 
 await t('period comparison: previous period of the same length; relative change is null when the previous value is 0', () => {
@@ -227,7 +230,7 @@ await t('period comparison: previous period of the same length; relative change 
   assert.equal(none.revenue.prev, 0); assert.equal(none.revenue.deltaPct, null); assert.equal(none.aov.delta, null); assert.equal(none.netProfit.delta, null);
   assert.equal(c.comparable, false, 'November has an order with an unknown cost');
   const clean = F.comparePeriods(F.summarize({ orders: oct, costs, profit, from: '2026-10-01', to: '2026-10-31' }), F.summarize({ orders: [], costs, profit, from: '2026-09-01', to: '2026-09-30' }));
-  assert.equal(clean.comparable, true);
+  assert.equal(clean.comparable, false, 'no completed sales in the previous period → there is no profit to compare');
 });
 
 await t('isolation: orders without a store are excluded, never attached to one; same order id in two stores is two orders', () => {
@@ -238,13 +241,13 @@ await t('isolation: orders without a store are excluded, never attached to one; 
 await t('bad rows never throw: junk orders, dates, entries, expenses', () => {
   const junk = [null, undefined, {}, { id: 1 }, { shopId: 'S', id: 'a', date: 'nope', status: 'delivered' }, { shopId: 'S', id: 'b', date: '2026-11-10T10:00:00Z', status: 'delivered', entries: [{}, { sku: 'A', quantity: -3, total: 'x' }, null].filter(Boolean) }];
   const s = F.summarize({ orders: junk, costs, profit, expenses: [null, {}, { id: 1, date: '2026-11-10', amount: 'x' }], ...NOV });
-  assert.ok(s.excluded.noDate >= 2); assert.ok(Number.isFinite(s.revenue.completed));
+  assert.ok(s.excluded.noId + s.excluded.noStore + s.excluded.noDate >= 4); assert.ok(Number.isFinite(s.revenue.completed));
 });
 
 await t('the legacy order helper (tables, order card, exports) uses the same integer arithmetic and the same completeness rule', () => {
   const a = F.orderProfitLegacy(ORDERS[0], costs, profit);
   assert.deepEqual(a, { revenue: 1500, cogs: 450.5, commission: 150, delivery: 150, profit: 749.5, margin: F.ratio(749.5, 1500), complete: true });
-  assert.equal(F.orderProfitLegacy(ORDERS[3], costs, profit).complete, false); assert.equal(F.orderProfitLegacy(ORDERS[3], costs, profit).margin, null);
+  assert.equal(F.orderProfitLegacy(ORDERS[3], costs, profit).complete, false); assert.equal(F.orderProfitLegacy(ORDERS[3], costs, profit).margin, null); assert.equal(F.orderProfitLegacy(ORDERS[3], costs, profit).profit, null, 'an incomplete order has no profit figure');
   assert.equal(F.orderProfitLegacy(ORDERS[4], costs, profit), null); assert.equal(F.orderProfitLegacy(ORDERS[5], costs, profit), null); assert.equal(F.orderProfitLegacy({ kind: 'order', status: 'delivered', entries: [] }, costs, profit), null);
   const sum = F.summarize({ orders: ORDERS.slice(0, 3), costs, profit, ...NOV });
   assert.equal(Math.round(ORDERS.slice(0, 3).reduce((x, o) => x + F.orderProfitLegacy(o, costs, profit).profit, 0) * 100), sum.totals.contribution);
@@ -256,11 +259,72 @@ await t('CSV export carries the same numbers as the summary; text cells cannot b
   const csv = F.financeCsv(s); const lines = csv.split('\r\n');
   const get = (k) => lines.find((l) => l.startsWith(`summary,${k},`)).split(',')[2];
   assert.equal(get('revenue_completed'), '4500.00'); assert.equal(get('cogs'), '801.00'); assert.equal(get('gross_profit'), '2699.00'); assert.equal(get('contribution'), '2036.50');
-  assert.equal(get('net_profit'), '1631.50'); assert.equal(get('tax'), '105.00'); assert.equal(get('advertising'), '200.00'); assert.equal(get('aov'), '900.00'); assert.equal(get('timezone'), 'Asia/Almaty');
+  assert.equal(get('net_profit'), ''); assert.equal(get('net_profit_costed_orders_only'), '1631.50'); assert.equal(get('tax'), '135.00'); assert.equal(get('advertising'), '200.00'); assert.equal(get('aov'), '900.00'); assert.equal(get('timezone'), 'Asia/Almaty');
   assert.match(csv, /"'=HYPERLINK\(""http:\/\/x""\)"/); assert.match(csv, /"Name, with ""quotes"""/);
   const d = lines.find((l) => l.startsWith('product,D,')); assert.match(d, /,,,,,no$/, 'unknown profit cells are empty and flagged');
   assert.ok(csv.endsWith('\r\n')); assert.ok(!/NaN|undefined|Infinity/.test(csv));
   assert.equal(F.financeCsv(F.summarize({ orders: [], costs, profit, ...NOV })).includes('net_profit,,'), true);
+});
+
+await t('partial refunds are exact for quantities that do not divide evenly (1 of 3, 2 of 7)', () => {
+  const r = (q, rf, tot) => F.summarize({ orders: [ord('S1', 'x', '2026-11-10T10:00:00+05:00', 'delivered', [ent('A', q, tot, 'Other', { refundedQty: rf })], 0)], costs, profit: { defaultCommission: 0, byCategory: {} }, ...NOV });
+  assert.equal(r(3, 1, 900).totals.revenue, M(600), '2/3 of 900.00 is exactly 600.00 (not 600.03)');
+  assert.equal(r(7, 2, 1000).totals.revenue, 71429, '5/7 of 1000.00 = 714.2857… → 714.29');
+  assert.equal(r(3, 1, 1000000).totals.revenue, M(666666.67), 'no drift on a large line');
+});
+await t('CSV never writes an unknown as 0.00 and matches the screen: no costs → empty cells; no advertising → empty', () => {
+  const s = F.summarize({ orders: ORDERS, costs: {}, profit, ...NOV }); const csv = F.financeCsv(s); const get = (k) => csv.split('\r\n').find((l) => l.startsWith(`summary,${k},`)).split(',')[2];
+  for (const k of ['cogs', 'gross_profit', 'commission', 'delivery', 'contribution', 'net_profit', 'revenue_costed', 'advertising', 'other_expenses', 'tax']) assert.equal(get(k), '', k);
+  assert.equal(get('revenue_completed'), '4500.00', 'revenue is known');
+  assert.match(csv.split('\r\n').find((l) => l.startsWith('store,S2,')), /^store,S2,1,600\.00,1,,,,1?/, 'per-store profit cells are empty too');
+  assert.equal(s.totals.grossProfit, null); assert.equal(s.stores[0].contribution, null);
+});
+await t('CSV with ";" uses a decimal comma (RU/KK spreadsheets), with "," a decimal point', () => {
+  const s = S(); const a = F.financeCsv(s, { sep: ';' }); const b = F.financeCsv(s);
+  assert.match(a, /summary;revenue_completed;4500,00;actual/); assert.match(a, /summary;gross_margin_pct;77,11/); assert.match(b, /summary,revenue_completed,4500\.00,actual/);
+});
+await t('profit comparison only when BOTH periods are fully costed; revenue and counts are always compared', () => {
+  const FULLNOV = ORDERS.filter((o) => ['o1', 'o2', 'o3'].includes(o.id) && o.entries.length || o.shopId === 'S2');
+  const oct = [ord('S1', 'k1', '2026-10-20T10:00:00+05:00', 'delivered', [ent('A', 1, 1000)], 0)];
+  const costed = F.comparePeriods(F.summarize({ orders: [...FULLNOV, ...oct], costs, profit, ...NOV }), F.summarize({ orders: [...FULLNOV, ...oct], costs, profit, ...F.previousPeriod(NOV.from, NOV.to) }));
+  assert.equal(costed.comparable, true); assert.notEqual(costed.grossProfit.delta, null);
+  const noCostsPrev = F.comparePeriods(F.summarize({ orders: [...FULLNOV, ...oct], costs, profit, ...NOV }), F.summarize({ orders: [ord('S1', 'k2', '2026-10-20T10:00:00+05:00', 'delivered', [ent('Z', 1, 700)], 0)], costs, profit, ...F.previousPeriod(NOV.from, NOV.to) }));
+  assert.equal(noCostsPrev.comparable, false); assert.equal(noCostsPrev.grossProfit.delta, null); assert.equal(noCostsPrev.contribution.delta, null); assert.equal(noCostsPrev.netProfit.delta, null);
+  assert.equal(noCostsPrev.revenue.prev, M(700)); assert.notEqual(noCostsPrev.revenue.delta, null, 'revenue is compared regardless');
+});
+await t('one order, one outcome: the same order in the orders and returns lists is counted ONCE, as the strongest status', () => {
+  const sold = ord('S1', 'dup', '2026-11-10T10:00:00+05:00', 'delivered', [ent('A', 1, 1000)], 0);
+  const back = { ...sold, kind: 'return', status: 'returned' };
+  for (const list of [[sold, back], [back, sold]]) { const r = F.summarize({ orders: list, costs, profit, ...NOV }); assert.deepEqual([r.counts.completed, r.counts.returned], [0, 1]); assert.equal(r.revenue.completed, 0); }
+  const backNoEntries = { ...back, entries: [] };
+  const r2 = F.summarize({ orders: [sold, backNoEntries], costs, profit, ...NOV }); assert.deepEqual([r2.counts.completed, r2.counts.returned], [0, 1]); assert.equal(r2.revenue.returned, M(1000), 'the contents come from the richest copy');
+  const canc = { ...sold, kind: 'refusal', status: 'cancelled' }; const r3 = F.summarize({ orders: [sold, canc], costs, profit, ...NOV }); assert.deepEqual([r3.counts.completed, r3.counts.cancelled], [0, 1]);
+  assert.equal(F.summarize({ orders: [sold, sold, sold], costs, profit, ...NOV }).counts.completed, 1);
+});
+await t('net profit: only "complete" when every completed order is known; otherwise null + a labelled costed-orders figure; advertising absence is flagged', () => {
+  const partial = S(); assert.equal(partial.netProfit.value, null); assert.equal(partial.netProfit.status, 'partial'); assert.notEqual(partial.netProfit.subset, null);
+  const FULLNOV = ORDERS.filter((o) => ['o1', 'o2', 'o3'].includes(o.id) && o.entries.length || o.shopId === 'S2');
+  const withAds = F.summarize({ orders: FULLNOV, costs, profit, expenses: [{ id: 'a', date: '2026-11-05', kind: 'ads', amount: 100 }], ...NOV });
+  assert.equal(withAds.netProfit.status, 'complete'); assert.equal(withAds.netProfit.excludesAds, false); assert.equal(withAds.netProfit.value, M(1936.5)); assert.equal(withAds.netProfit.subset, null);
+  assert.equal(F.summarize({ orders: FULLNOV, costs, profit, ...NOV }).netProfit.excludesAds, true);
+});
+await t('expenses scope: unassigned expenses are not charged to a single store; other stores\' expenses never leak in', () => {
+  const ex = [{ id: 'u', date: '2026-11-05', kind: 'ads', amount: 200 }, { id: 's1', date: '2026-11-06', kind: 'other', amount: 50, shopId: 'S1' }, { id: 's9', date: '2026-11-06', kind: 'other', amount: 999, shopId: 'S9' }];
+  const all = F.summarize({ orders: ORDERS, costs, profit, expenses: ex, ...NOV, shopIds: ['S1', 'S2'] });
+  assert.equal(all.expenses.total, M(250), 'S9 is not among the selected stores'); assert.equal(all.expenses.unassigned, M(200));
+  const one = F.summarize({ orders: ORDERS, costs, profit, expenses: ex, ...NOV, shopIds: ['S1'], includeUnassigned: false });
+  assert.equal(one.expenses.total, M(50)); assert.equal(one.expenses.unassignedHidden, M(200)); assert.equal(one.expenses.unassigned, 0);
+  const two = F.summarize({ orders: ORDERS, costs, profit, expenses: ex, ...NOV, shopIds: ['S2'], includeUnassigned: false });
+  assert.equal(two.expenses.total, 0, 'the same 200 is not charged to S2 as well');
+});
+await t('a line with no amount at all is a missing input (the order is incomplete), not a confirmed 0', () => {
+  const o = [ord('S1', 'na', '2026-11-10T10:00:00+05:00', 'delivered', [{ sku: 'A', name: 'A', quantity: 1, category: 'Other' }], 0)];
+  const s = F.summarize({ orders: o, costs, profit, ...NOV });
+  assert.equal(s.coverage.complete, 0); assert.equal(s.missing.orders.entries, 1);
+});
+await t('counters: an order without an id is counted as noId, not as noDate', () => {
+  const s = F.summarize({ orders: [{ shopId: 'S', status: 'delivered', date: '2026-11-10T10:00:00Z' }, { shopId: 'S', id: 'b', date: 'bad' }], costs, profit, ...NOV });
+  assert.equal(s.excluded.noId, 1); assert.equal(s.excluded.noDate, 1);
 });
 
 await t('invariants on 600 random orders: stores add up to the total, shuffling changes nothing, products add up, nothing is NaN', () => {

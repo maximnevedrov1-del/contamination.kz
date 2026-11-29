@@ -34,6 +34,7 @@ const num = (s) => { const m = String(s).replace(/[  \s₸%]/g, '').replace('
 
 async function open(ctx, sw, id, { costs = COSTS, fin = FIN, viewport, hash = 'analytics', lang = 'ru', profit = { defaultCommission: 10, byCategory: { Phones: 12.5 } } } = {}) {
   const p = await ctx.newPage();
+  p.on('console', (m) => { if (m.type() === 'error' && process.env.DEBUG_E2E) console.log('CONSOLE', m.text().slice(0, 300)); });
   const errs = []; p.on('pageerror', (e) => { if (!/ViewTransition/.test(e.message)) errs.push(e.message); });
   const external = []; p.on('request', (r) => { if (!/^(chrome-extension|data|blob|about):/.test(r.url())) external.push(r.url()); });
   if (viewport) await p.setViewportSize(viewport);
@@ -44,12 +45,15 @@ async function open(ctx, sw, id, { costs = COSTS, fin = FIN, viewport, hash = 'a
     const snapshots = Object.fromEntries(Object.entries(ITEMS).map(([sid, s]) => [sid, { status: 'ok', shopId: sid, shopName: sid, at: Date.now(), sections: { orders: { status: 'ok', items: s.orders }, returns: { status: 'ok', items: s.returns }, refusals: { status: 'ok', items: s.refusals }, analytics: { status: 'none' } } }]));
     window.__settings = settings; window.__calls = [];
     const fullState = () => ({ settings: window.__settings, snapshots, lastSync: Date.now(), tabs: [], unauthTabs: 0, license: { status: 'active', canUse: true, freeAccess: true, storeLimit: 50 }, allowedStoreIds: null, apiStores: ['S1', 'S2'], catalogReady: true });
+    // the real worker broadcasts ITS state (no sign-in → no licence) at random moments; this test owns the state, so those pushes are dropped
+    const addL = chrome.runtime.onMessage.addListener.bind(chrome.runtime.onMessage);
+    chrome.runtime.onMessage.addListener = (fn) => addL((msg, ...r) => (msg && msg.type === 'bg:stateChanged' ? undefined : fn(msg, ...r)));
     const orig = chrome.runtime.sendMessage.bind(chrome.runtime);
     window.__types = [];
     chrome.runtime.sendMessage = (msg, ...rest) => {
       window.__types.push(msg && msg.type);
       if (msg && (msg.type === 'ui:getState' || msg.type === 'ui:sync')) return Promise.resolve(fullState());
-      if (msg && msg.type === 'ui:billingState') return Promise.resolve({ status: 'active', canUse: true, freeAccess: true, storeLimit: 50 });
+      if (msg && typeof msg.type === 'string' && msg.type.startsWith('ui:billing')) return Promise.resolve({ ok: true, status: 'active', canUse: true, freeAccess: true, storeLimit: 50 });
       if (msg && msg.type === 'ui:saveSettings') { window.__calls.push(msg.type); window.__settings = { ...window.__settings, ...msg.payload.patch }; return Promise.resolve(window.__settings); }
       return orig(msg, ...rest);
     };
@@ -77,9 +81,11 @@ const stored = (sw, k) => sw.evaluate(async (key) => (await chrome.storage.local
     check('average order value: 900 ₸', num(await kv(p, 'aov')) === 900);
     check('cancelled: 1 order (777 ₸); returned: 1 order (1 000 ₸)', num(await kv(p, 'cancelled')) === 1 && /777/.test(await p.locator('[data-fin=cancelled] .kpi__sub').innerText()) && num(await kv(p, 'returned')) === 1);
     check('COGS 801 ₸, commission 362,50 ₸, delivery 300 ₸ (over the 4 fully-known orders)', num(await kv(p, 'cogs')) === 801 && num(await kv(p, 'commission')) === 362.5 && num(await kv(p, 'delivery')) === 300);
-    check('advertising 200 ₸, other expenses 100 ₸, estimated tax 3 % of 3 500 = 105 ₸', num(await kv(p, 'ads')) === 200 && num(await kv(p, 'other')) === 100 && num(await kv(p, 'tax')) === 105);
+    check('advertising 200 ₸, other expenses 100 ₸, estimated tax 3 % of ALL completed revenue 4 500 = 135 ₸', num(await kv(p, 'ads')) === 200 && num(await kv(p, 'other')) === 100 && num(await kv(p, 'tax')) === 135);
     check('gross profit 2 699 ₸', num(await kv(p, 'gross')) === 2699);
-    check('net profit is 1 631,50 ₸ and labelled ESTIMATED and "by part of the orders"', num(await kv(p, 'net')) === 1631.5 && /расчёт/.test(await p.locator('[data-fin=net] .fin__basis').innerText()) && /части заказов/.test(await p.locator('[data-fin=net] .kpi__sub').innerText()), await p.locator('[data-fin=net]').innerText());
+    const netSub = (await p.locator('[data-fin=net] .kpi__sub').innerText()).replace(/\u00a0/g, ' ');
+    check('net profit is NOT shown as a number while one completed order is not fully known: "—", labelled estimated, with the costed-orders-only figure 1 631,50 ₸ (4 of 5)', (await kv(p, 'net')).trim() === '—' && /расчёт/.test(await p.locator('[data-fin=net] .fin__basis').innerText()) && /1 631,50/.test(netSub) && /4 из 5/.test(netSub), await p.locator('[data-fin=net]').innerText());
+    check('no tax-free illusion: advertising is recorded here, so the net figure does not say "without advertising"', !/без учёта рекламы/.test(netSub));
     check('actual vs estimated badges: revenue "факт", commission "расчёт", advertising "внесено вами"', /факт/.test(await p.locator('[data-fin=revenue] .fin__basis').innerText()) && /расчёт/.test(await p.locator('[data-fin=commission] .fin__basis').innerText()) && /внесено/.test(await p.locator('[data-fin=ads] .fin__basis').innerText()));
     const miss = await p.locator('[data-fin=missing]').innerText();
     check('missing inputs are listed, not treated as zero: the SKU without a cost price (D)', /Нет себестоимости/.test(miss) && /\bD\b/.test(miss), miss);
@@ -123,9 +129,9 @@ const stored = (sw, k) => sw.evaluate(async (key) => (await chrome.storage.local
     const file = path.join(os.tmpdir(), 'fin-export.csv'); await dl.saveAs(file);
     const csv = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
     const get = (k) => (csv.split('\r\n').find((l) => l.startsWith(`summary;${k};`)) || '').split(';')[2];
-    check('CSV (UTF-8 with BOM, ";" separator) summary matches the screen: revenue 4500.00, COGS 801.00, gross 2699.00, net 1631.50, tax 105.00', get('revenue_completed') === '4500.00' && get('cogs') === '801.00' && get('gross_profit') === '2699.00' && get('net_profit') === '1631.50' && get('tax') === '105.00', csv.slice(0, 400));
-    check('CSV: period and time zone are explicit; net profit is marked estimated', /summary;timezone;Asia\/Almaty/.test(csv) && /net_profit;1631.50;estimated:partial/.test(csv));
-    check('CSV: per-store and per-product rows; unknown profit is an empty cell flagged "no"', /store;S1;4;3900.00/.test(csv) && /product;D;Product D;1;1000.00;;;;;;no/.test(csv));
+    check('CSV (UTF-8 with BOM, ";" separator, decimal comma) summary matches the screen: revenue 4500,00, COGS 801,00, gross 2699,00, tax 135,00', get('revenue_completed') === '4500,00' && get('cogs') === '801,00' && get('gross_profit') === '2699,00' && get('tax') === '135,00', csv.slice(0, 400));
+    check('CSV: net profit is EMPTY (not fully known) and the costed-orders-only figure is 1631,50; period and time zone are explicit', get('net_profit') === '' && get('net_profit_costed_orders_only') === '1631,50' && /summary;timezone;Asia\/Almaty/.test(csv) && /net_profit;;estimated:partial/.test(csv));
+    check('CSV: per-store and per-product rows; unknown profit is an empty cell flagged "no"', /store;S1;4;3900,00/.test(csv) && /product;D;Product D;1;1000,00;;;;;;no/.test(csv));
     check('CSV file name carries the period', /^saudapulse-finance-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), dl.suggestedFilename());
     await p.close();
   }
@@ -135,15 +141,15 @@ const stored = (sw, k) => sw.evaluate(async (key) => (await chrome.storage.local
     const { p } = await open(ctx, sw, id);
     await p.fill('[data-fin=inputs] input[aria-label="Сумма, ₸"]', '50');
     await p.click('[data-fin=add-expense]'); await p.waitForTimeout(500);
-    check('adding a 50 ₸ advertising expense raises "advertising" to 250 ₸ and lowers net profit to 1 581,50 ₸', num(await kv(p, 'ads')) === 250 && num(await kv(p, 'net')) === 1581.5);
+    check('adding a 50 ₸ advertising expense raises "advertising" to 250 ₸ and lowers the costed-orders net figure to 1 581,50 ₸', num(await kv(p, 'ads')) === 250 && /1 581,50/.test((await p.locator('[data-fin=net] .kpi__sub').innerText()).replace(/\u00a0/g, ' ')));
     const st = await stored(sw, 'ksh.finance');
     check('the expense is stored only in this browser (ksh.finance) with its date and kind', st.expenses.length === 3 && st.expenses.some((e) => e.amount === 50 && e.kind === 'ads'));
     await p.reload(); await p.waitForSelector('[data-block=finance]'); await p.waitForTimeout(500);
     check('it survives a reload', num(await kv(p, 'ads')) === 250);
     await p.locator('[data-fin=expenses] li', { hasText: '50' }).first().locator('button').click(); await p.waitForTimeout(400);
-    check('removing it restores the figures', num(await kv(p, 'ads')) === 200 && num(await kv(p, 'net')) === 1631.5);
+    check('removing it restores the figures', num(await kv(p, 'ads')) === 200 && /1 631,50/.test((await p.locator('[data-fin=net] .kpi__sub').innerText()).replace(/\u00a0/g, ' ')));
     await p.fill('[data-fin=inputs] input[aria-label="Налог, % от выручки"]', ''); await p.click('[data-fin=save-settings]'); await p.waitForTimeout(500);
-    check('no tax rate → tax is "—" (not 0) and net profit rises to 1 736,50 ₸', (await kv(p, 'tax')).trim() === '—' && num(await kv(p, 'net')) === 1736.5, await kv(p, 'tax'));
+    check('no tax rate → tax is "—" (not 0) and the costed-orders net figure rises to 1 736,50 ₸', (await kv(p, 'tax')).trim() === '—' && /1 736,50/.test((await p.locator('[data-fin=net] .kpi__sub').innerText()).replace(/\u00a0/g, ' ')), await p.locator('[data-fin=net]').innerText());
     await p.fill('[data-fin=inputs] input[aria-label="Доставка по умолчанию"]', '70'); await p.click('[data-fin=save-settings]'); await p.waitForTimeout(600);
     check('a default delivery cost is stored in settings (estimated, never silent)', (await p.evaluate(() => window.__calls.length)) >= 1);
     await p.close();
