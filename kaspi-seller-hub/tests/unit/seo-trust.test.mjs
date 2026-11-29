@@ -12,6 +12,7 @@ import { loadTrust } from '../../tools/lib/trust.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = path.join(ROOT, 'dist/tools-site');
 execFileSync('node', ['tools/build-tools.mjs'], { cwd: ROOT, stdio: 'pipe' });
+execFileSync('node', ['tools/build-app.mjs'], { cwd: ROOT, stdio: 'pipe' }); // fresh phone-app build for the mirror check
 const read = (p) => fs.readFileSync(path.join(DIST, p), 'utf8');
 const ORIGIN = 'https://saudapulse.kz';
 const LANGS = { ru: { prefix: '', hl: 'ru-KZ' }, kk: { prefix: '/kk', hl: 'kk-KZ' } };
