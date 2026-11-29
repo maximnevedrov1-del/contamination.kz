@@ -20,3 +20,28 @@
 
 /app/index.html
   Cache-Control: no-cache
+
+/tools/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/kk/tools/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/trust/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/kk/trust/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/tools/_core/*
+  Cache-Control: public, max-age=600
+/tools/_shared/*
+  Cache-Control: public, max-age=600
+/tools/locales/*
+  Cache-Control: public, max-age=600
+/tools/_vendor/*
+  Cache-Control: public, max-age=86400

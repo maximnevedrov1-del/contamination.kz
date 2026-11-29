@@ -269,7 +269,7 @@
      ],
      "tests": [
       {
-       "id": "T-062",
+       "id": "T-067",
        "expect": "\\d+ passed, 0 failed",
        "paths": [
         "kaspi-seller-hub/billing/supabase",
@@ -300,7 +300,7 @@
        ]
       },
       {
-       "id": "T-062",
+       "id": "T-067",
        "expect": "\\d+ passed, 0 failed",
        "paths": [
         "kaspi-seller-hub/billing/supabase",

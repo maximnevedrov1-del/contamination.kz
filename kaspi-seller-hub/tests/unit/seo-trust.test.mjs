@@ -236,4 +236,13 @@ t('landing (site-landing and published site-deploy): light single file, woff2 fo
   const hdr = fs.readFileSync(path.join(ROOT, 'site-deploy/_headers'), 'utf8');
   assert.match(hdr, /\/landing-fonts\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
 });
+t('published folder site-deploy contains tools, Trust Center and every sitemap-tools URL; phone-app mirror equals a fresh build', () => {
+  const sm2 = fs.readFileSync(path.join(ROOT, 'site-deploy/sitemap-tools.xml'), 'utf8');
+  const locs = [...sm2.matchAll(/<loc>https:\/\/saudapulse\.kz([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, 64);
+  for (const l of locs) assert.ok(fs.existsSync(path.join(ROOT, 'site-deploy', l, 'index.html')), `site-deploy${l}`);
+  assert.equal(fs.readFileSync(path.join(ROOT, 'site-deploy/sitemap-tools.xml'), 'utf8'), read('sitemap-tools.xml'));
+  assert.match(fs.readFileSync(path.join(ROOT, 'site-deploy/_headers'), 'utf8'), /\/trust\/\*\n  X-Content-Type-Options: nosniff/);
+  for (const f of ['js/main.js', 'sw.js', 'core/shared/storage.js']) assert.equal(fs.readFileSync(path.join(ROOT, 'site-deploy/app', f), 'utf8'), fs.readFileSync(path.join(ROOT, 'dist/app-site/app', f), 'utf8'), `site-deploy/app/${f} is stale: run build-app + build-site-package and copy`);
+});
 console.log(`seo-trust: ${n} checks`);

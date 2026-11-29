@@ -1,4 +1,4 @@
-self.__SHELL__ = ["./","./app.css","./core/background/billing.js","./core/background/kaspi-api.js","./core/shared/api-sync.js","./core/shared/billing-config.js","./core/shared/errorlog.js","./core/shared/kaspi-relay-client.js","./core/shared/license-signature.js","./core/shared/qr-transfer.js","./core/shared/selectors.js","./core/shared/spbackup.js","./core/shared/storage-adapter.js","./core/shared/storage.js","./core/shared/store-key.js","./core/shared/token-crypto.js","./core/shared/utils.js","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./js/boot.js","./js/config.js","./js/data.js","./js/install.js","./js/main.js","./js/scan.js","./js/turnstile.js","./manifest.webmanifest","./vendor/jsQR-LICENSE.txt","./vendor/jsQR.js"];
+self.__SHELL__ = ["./","./app.css","./core/background/billing.js","./core/background/kaspi-api.js","./core/shared/ads.js","./core/shared/api-sync.js","./core/shared/billing-config.js","./core/shared/errorlog.js","./core/shared/finance.js","./core/shared/kaspi-relay-client.js","./core/shared/license-signature.js","./core/shared/qr-transfer.js","./core/shared/referral.js","./core/shared/selectors.js","./core/shared/spbackup.js","./core/shared/storage-adapter.js","./core/shared/storage.js","./core/shared/store-key.js","./core/shared/support.js","./core/shared/token-crypto.js","./core/shared/utils.js","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./js/boot.js","./js/config.js","./js/data.js","./js/install.js","./js/main.js","./js/scan.js","./js/turnstile.js","./manifest.webmanifest","./vendor/jsQR-LICENSE.txt","./vendor/jsQR.js"];
 /**
  * SaudaPulse phone app — service worker: offline APP SHELL ONLY.
  *
@@ -8,7 +8,7 @@ self.__SHELL__ = ["./","./app.css","./core/background/billing.js","./core/backgr
  * Those requests are not intercepted at all — they go straight to the network.
  * The build (tools/build-app.mjs) fills SHELL and VERSION.
  */
-const VERSION = '042d057d3a83';
+const VERSION = '0e645951d1a4';
 const CACHE = `sp-shell-${VERSION}`;
 const SHELL = self.__SHELL__ || ['./', './index.html', './app.css', './manifest.webmanifest'];
 
