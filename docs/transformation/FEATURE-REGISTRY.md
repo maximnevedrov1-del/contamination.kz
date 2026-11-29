@@ -40,3 +40,13 @@ Scope: the 19-item roadmap named in the task is **not in the repo** (FND-042). S
 | FEAT-21 | R8 Stock forecast / reorder list (= deficit forecast) | OUT OF SCOPE (low priority) | stock moves exist `catalog-service.js:123-142`, `tests/unit/stock-moves.test.mjs` | Not in active build scope |
 
 Count (inventory above, before task-analytics): IMPLEMENTED_VERIFIED 0 · PARTIAL 3 · MISSING 5 · out of scope 2 (+ 3 low-priority items with no repo trace).
+Stages/tasks 07–15: no feature records exist.
+
+## Added 2026-11-29 (Stages 07–10, from their reports; not re-audited)
+| ID | Feature | Stage | Status | Key artifacts | Tests | Notes |
+|---|---|---|---|---|---|---|
+| FEAT-12 | Ad analytics (impressions, visible impressions, clicks, reach, CTR, eCPM/eCPC, date-range reports, delivery status) | 07 | DONE-SANDBOX | `shared/ad-tracker.js`, SQL `test33` (see report 07) | `ad-tracker.test`, `adanalytics` e2e 24/24, `test33` | Figures indicative, not for sponsor billing |
+| FEAT-13 | Voluntary support (reminder rules, donate UI, backend) | 08 | DONE-SANDBOX; **payments BLOCKED** | `shared/support.js`, `dashboard/donate.js`, `test34` | `support.test` 32, `donate` e2e 96/96 | Policy/offer silent on donations (owner) |
+| FEAT-14 | Privacy audit deliverable | 09 | DONE (audit only; no fixes) | `09-privacy-audit.md`, `evidence/stage09-*` | evidence per report | FAIL on claims |
+| FEAT-15 | Product & financial analytics: revenue, completed/cancelled/returned, qty, AOV, COGS, commission (estimate), delivery, ads, other expenses, tax (if rate entered), gross/net (estimated) profit, product/store/consolidated profitability, margin, period comparison, best/unprofitable products, ABC, CSV export | 10 | DONE-SANDBOX | `kh/shared/finance.js`, analytics block in `dashboard/dashboard.js`, `tests/unit/finance.test.mjs`, `tests/e2e/finance.js` | T-021…T-024 | Local-only; free. Limits in `10` §6 (FND-070…) |
+| FEAT-16 | Landing repositioned: free model, privacy/data table with audit exceptions, FAQ (13), JSON-LD Offer 0 KZT + FAQPage, llms.txt, og.png, RU/KK | 11 | DONE-SANDBOX (built artifacts in repo, not deployed) | `kh/site-landing/{index.html,source/src/*}`, `site-deploy/index.html` | T-025, T-026 | Gate: FND-080; legal pages FND-027 |

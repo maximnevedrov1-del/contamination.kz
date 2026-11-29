@@ -1,11 +1,13 @@
 import part1 from './locales/kk-part-1.json';
 import part2 from './locales/kk-part-2.json';
+import landingFree from './locales/kk-landing-free.json';
 import './i18n.css';
 
 const normalize = (text) => text.replace(/\s+/gu, ' ').trim();
 const messages = Object.fromEntries(Object.entries({
   ...part1,
   ...part2,
+  ...landingFree,
   'Выберите язык': 'Тілді таңдаңыз',
   'Заполните это поле.': 'Осы өрісті толтырыңыз.',
   'Подтвердите согласие.': 'Келісіміңізді растаңыз.',

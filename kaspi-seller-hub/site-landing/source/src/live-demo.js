@@ -45,7 +45,7 @@ export function mountLiveDemo(anchor) {
           <div class="demo-notification"><span class="demo-notification-icon">${checkIcon}</span><div><b data-demo-notice></b><small data-demo-detail></small></div><span class="demo-notification-time">ДЕМО</span></div>
         </div>
         <div class="demo-steps" aria-label="Выберите этап демонстрации">${stepNames.map((name, i) => `<button type="button" data-demo-step="${i}" aria-pressed="${i === 0}"><span class="demo-step-no">0${i + 1}</span><b>${name}</b><span class="demo-step-progress"><i></i></span></button>`).join('')}</div>
-        <div class="demo-player-foot"><span>Демонстрационные данные. 18 секунд анимации показывают сценарий, а не скорость обработки заказа.</span><a href="#install" data-sp-install data-open-label="Открыть SaudaPulse">Попробовать 14 дней бесплатно <span aria-hidden="true">→</span></a></div>
+        <div class="demo-player-foot"><span>Демонстрационные данные. 18 секунд анимации показывают сценарий, а не скорость обработки заказа.</span><a href="#install" data-sp-install data-open-label="Открыть SaudaPulse">Установить бесплатно <span aria-hidden="true">→</span></a></div>
       </div>
     </section>`);
 

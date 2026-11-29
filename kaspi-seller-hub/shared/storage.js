@@ -65,7 +65,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // acceptHours is the seller's own target: Kaspi publishes no fixed acceptance limit.
   deadlines: { acceptHours: 2, warnHours: 2 },
   // Kaspi commission in % — by product category, else the default. null = not set.
-  profit: { defaultCommission: null, byCategory: {} },
+  profit: { defaultCommission: null, byCategory: {}, defaultDelivery: null },   // defaultDelivery: seller's own delivery cost per order when the API does not say (Stage 10); null = unknown
   // waybills: original | label (thermal printer, labelW×labelH mm) | a4 | a4x4 — dashboard/print-layout.js
   print: { paper: 'original', labelW: 100, labelH: 150 },
   // «Только чтение»: nothing is changed in Kaspi (no accept / pack / card upload / price list)

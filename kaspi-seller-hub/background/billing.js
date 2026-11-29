@@ -9,14 +9,17 @@
 import { BILLING } from '../shared/billing-config.js';
 import { createLicenseVerifier } from '../shared/license-signature.js';
 import { normalizeEntitlements, normalizeAds } from '../shared/ads.js';
+import { normalizeSupport } from '../shared/support.js';
 
 const SESSION_KEY = 'ksh.session';
 const LAST_USER_KEY = 'ksh.lastUser';
 /** Per-account data on this computer (support questions, «ответ помог?» marks, unsent usage counts). */
-const ACCOUNT_KEYS = ['ksh.tickets', 'ksh.csat', 'ksh.usage', 'ksh.tg', 'ksh.entitlements', 'ksh.ads'];
+const ACCOUNT_KEYS = ['ksh.tickets', 'ksh.csat', 'ksh.usage', 'ksh.tg', 'ksh.entitlements', 'ksh.ads', 'ksh.supportCfg'];
 const LICENSE_KEY = 'ksh.license';
 const ENT_KEY = 'ksh.entitlements';
 const ADS_KEY = 'ksh.ads';
+const LOGIN_KEY = 'ksh.loginAt';
+const SUPPORT_CFG_KEY = 'ksh.supportCfg';
 const DAY = 86400000;
 
 export const isConfigured = () => !!(BILLING.supabaseUrl && BILLING.supabaseAnonKey);
@@ -116,6 +119,7 @@ export async function verifyCode(email, code) {
   const s = await http('/auth/v1/verify', { body: { type: 'email', email: String(email).trim().toLowerCase(), token } });
   if (!s?.access_token) throw new BillingError('billingBadCode');
   await saveSession(s);
+  await set(LOGIN_KEY, Date.now());   // the support reminder waits 60 s after sign-in
   await set(LICENSE_KEY, null);
   // another account on this computer: its questions, ratings and unsent counts are not ours
   const last = await get(LAST_USER_KEY);
@@ -194,7 +198,7 @@ export async function acceptTerms() {
 export async function logout() {
   const s = await get(SESSION_KEY);
   if (s?.access_token) await http('/auth/v1/logout', { token: s.access_token }).catch(() => {});
-  await chrome.storage.local.remove([SESSION_KEY, LICENSE_KEY, ENT_KEY, ADS_KEY]);
+  await chrome.storage.local.remove([SESSION_KEY, LICENSE_KEY, ENT_KEY, ADS_KEY, LOGIN_KEY, SUPPORT_CFG_KEY]);
   return { ok: true };
 }
 
@@ -585,13 +589,47 @@ export async function ads({ force = false } = {}) {
     return NO_ADS;
   }
 }
-/** Aggregate counter only (server stores +1 per campaign per day, nothing about the caller). Fire and forget. */
-export async function adEvent({ id, event }) {
+/**
+ * Advertising measurement (Stage 07). Sends ONLY the campaign id, the event kind and the random per-page-view token made by
+ * shared/ad-tracker.js; the server validates, de-duplicates and keeps aggregate counters (037/038). Fire and forget: never throws.
+ */
+export async function adEvent({ id, event, view }) {
   try {
-    if (!['impression', 'click'].includes(event) || !Number.isSafeInteger(Number(id))) return false;
-    return (await rpc('ad_record', { p_campaign: Number(id), p_event: event })) === true;
+    if (!['impression', 'viewable', 'click'].includes(event) || !Number.isSafeInteger(Number(id)) || typeof view !== 'string' || !/^[0-9a-f]{32}$/.test(view)) return false;
+    return (await rpc('ad_track', { p_campaign: Number(id), p_event: event, p_view: String(view) })) === true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Voluntary support (Stage 08): what the dashboard needs to decide whether to offer the support dialog and its payment link.
+ * NEVER throws and is never awaited by a business flow: signed out / offline / server error / bad data = payments disabled.
+ * The answer carries only the payment link the owner configured, the time of this account's last VERIFIED contribution, and
+ * the account id + sign-in time the reminder rules need. Nothing about stores, orders or products is sent or received.
+ */
+const SUPPORT_TTL_MIN = 15;
+const NO_SUPPORT = Object.freeze({ enabled: false, payUrl: null, merchant: '', lastContributionAt: 0, userId: null, loginAt: null, adFree: false });
+export async function supportState({ force = false } = {}) {
+  try {
+    if (!isConfigured()) return NO_SUPPORT;
+    const session = await get(SESSION_KEY);
+    if (!session) return NO_SUPPORT;
+    const cache = await get(SUPPORT_CFG_KEY);
+    const mine = cache && cache.user === session.user_id;
+    const age = mine ? Date.now() - cache.fetchedAt : Infinity;
+    let view;
+    if (mine && age >= -60000 && age < SUPPORT_TTL_MIN * 60000 && !force) view = normalizeSupport(cache.data);
+    else {
+      const data = await rpc('get_support_state');
+      await set(SUPPORT_CFG_KEY, { data, fetchedAt: Date.now(), user: session.user_id });
+      view = normalizeSupport(data);
+    }
+    const ent = normalizeEntitlements(await get(ENT_KEY).then((c) => (c && c.user === session.user_id ? c.data : null)));
+    const loginAt = Number(await get(LOGIN_KEY));
+    return { ...view, userId: session.user_id || null, loginAt: Number.isFinite(loginAt) && loginAt > 0 ? loginAt : null, adFree: ent.adFree === true };
+  } catch {
+    return NO_SUPPORT;
   }
 }
 

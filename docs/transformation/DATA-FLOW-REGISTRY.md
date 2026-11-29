@@ -18,4 +18,13 @@ Index of data flows known from stage reports. **Task 09 owns the complete privac
 | DF-12 | Captcha | token | Cloudflare Turnstile (off in builds) | disabled in default build | CLAIMED | 02 §6 |
 | DF-13 | Admin RPCs (`admin_*`) | user phones, invoices, ad campaigns | admin UI `billing/admin` | `is_admin()`; tables RLS-closed | TESTED for ad RPCs (`test32`); full list may be incomplete (FND-038) | 05 §4 |
 | DF-14 | DB backup workflow | database dump | CI artifact/storage (`seller-hub-db-backup`) | `BACKUP_PASSPHRASE` secret | UNVERIFIED | 02 §10.11 |
-| DF-15 | Delivery city on order records | delivery town name only (no street, name, phone) | local extension storage (existing order snapshots); analytics computed in the dashboard page | no network call, no server storage; `analytics-extra.js` e2e records 0 external requests | TESTED (e2e T-019); city granularity classification is a Task 09 decision | task-analytics |
+| DF-19 | Delivery city on order records | delivery town name only (no street, name, phone) | local extension storage (existing order snapshots); analytics computed in the dashboard page | no network call, no server storage; `analytics-extra.js` e2e records 0 external requests | TESTED (e2e T-028); city granularity classification is a Task 09 decision | task-analytics |
+
+## Added 2026-11-29 (from Task 09 audit `09-privacy-audit.md`; not re-verified here)
+| ID | Flow | Data | Destination | Finding | Verification | Refs |
+|---|---|---|---|---|---|---|
+| DF-15 | Phone-app relay | Kaspi token, orders, buyer data | our relay (`kaspi-relay`) → Kaspi | undisclosed (FND-051) | READ | 09 H1 |
+| DF-16 | Packer file | owner's full token, amounts, buyer data | file given to staff | FND-052 | READ + manual check | 09 H2 |
+| DF-17 | Telegram summary/alerts | revenue, order numbers, store names | Telegram | default-on (FND-056 M1) | READ | 09 M1 |
+| DF-18 | Local financial analytics (Stage 10) | orders, costs, expenses, tax rate | **none — computed and stored on device**; CSV export is a local file | e2e asserts zero external requests | TESTED (T-022) | 10 §5 |
+Updates: DF-09 → VERIFIED public and indefinite (FND-053); DF-14 → VERIFIED public repo + daily dump artifacts (FND-054); DF-10 telemetry → free-text risk (FND-056 M2).

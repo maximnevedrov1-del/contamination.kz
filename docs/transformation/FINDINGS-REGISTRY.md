@@ -69,5 +69,44 @@ Origin refs: `NN §x` = stage report. Fix owner = task that should remediate (Ta
 | FND-045 | MED | No tests cover packing journal, scanner matching, `orderProfit`/commission, chat unread alerts. Zero feature rows can reach IMPLEMENTED_VERIFIED | `tests/unit` listing | OPEN | T12 |
 | FND-046 | LOW | Profit lacks VAT 16% and Kaspi Delivery 2026 tariff; commission is user-typed only | `shared/utils.js:304-335` | OPEN | T10 |
 | FND-047 | LOW | Packing log is local-only and capped at 500 rows, which blocks packer piece-rate reports and parcel-photo evidence | `background/packing.js:34-36` | OPEN (design input for FEAT-13/18) | T13 |
-| FND-048 | MED | Dependencies of task-analytics missing: no Stage 10 report/formula fixtures and no Stage 16 gap report on this branch (`ls docs/transformation`); work built on `orderProfit` (`shared/utils.js`) and `DATA-FLOW-REGISTRY.md`. Payout calendar lag (3 business days after delivery, no holidays) is an assumption, not a verified Kaspi rule | task-analytics | OPEN — verify lag with Kaspi docs/real payouts; re-check formulas when Stage 10 lands | owner / T10 |
-| FND-049 | LOW | `city` taken from `attributes.deliveryAddress.town` in `toOrderItem`; field name not verified against a real Kaspi API response; cities show an empty state until verified/synced. Old stored orders have no city | `kh/background/kaspi-api.js` | OPEN | T12 |
+| FND-084 | MED | Dependencies of task-analytics missing: Stage 16 gap report absent; Stage 10 (`shared/finance.js`, `10-product-financial-analytics.md`) landed on the remote only at merge time, so the new formulas were built on `orderProfit` (`shared/utils.js`) and NOT cross-checked against Stage 10 fixtures. Payout calendar lag (3 business days after delivery, no holidays) is an assumption, not a verified Kaspi rule | task-analytics | OPEN — verify lag with Kaspi docs/real payouts; re-check formulas when Stage 10 lands | owner / T10 |
+| FND-085 | LOW | `city` taken from `attributes.deliveryAddress.town` in `toOrderItem`; field name not verified against a real Kaspi API response; cities show an empty state until verified/synced. Old stored orders have no city | `kh/background/kaspi-api.js` | OPEN | T12 |
+## Added 2026-11-29 — Task 09 (privacy audit; full text `09-privacy-audit.md` §5, claims D1–D14 §4). Severity as stated there.
+| ID | Sev | Finding (short) | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-050 | HIGH | Public privacy claims inaccurate (D1–D14: "orders/token never leave device", CWS questionnaire, policy, llms.txt, landing). Overlaps FND-014 and FND-027 (same document set) | 09 §4, §10 | OPEN — **blocks any claim publication** | T14 + owner |
+| FND-051 | HIGH | Phone-app relay passes Kaspi token and buyer data through our server; undisclosed (H1). Refines FND-007 | 09 H1 | OPEN | T14/owner |
+| FND-052 | HIGH | Packer file contains owner's full token; no revocation on dismissal (H2) | 09 H2 | OPEN | T14 |
+| FND-053 | HIGH | Public, indefinite price list (assortment/prices/stock), no delete (H3). Confirms FND-008 | 09 H3 | OPEN (FND-008 now VERIFIED) | T14 |
+| FND-054 | HIGH | Public GitHub repo + daily DB dump artifacts (H4). Confirms DF-14 concern | 09 H4 | OPEN | owner/T14 |
+| FND-055 | HIGH | No self-service export/delete of data; deletion relies on admin (H5) | 09 H5 | OPEN | T14 |
+| FND-056 | MED | M1–M9: Telegram summary/alerts default-on with revenue/order numbers; free text in telemetry; ticket diagnostics default-on; retention depends on external job; QR transfer shows token unencrypted; PWA shares origin with landing; cost/buyer data stored in clear locally; CWS form inaccurate; LevelDB residue | 09 §5 M1–M9 | OPEN | T14 |
+| FND-057 | LOW | L1–L7 (refresh token plaintext, packing log retention, pre-migration backup, store-key hash reversibility, CORS `*`, ad images third-party host (=FND-028), account_ref unsalted hash) | 09 §5 L1–L7 | OPEN | T14 |
+| FND-058 | — | Production Supabase, CWS package, Cloudflare/GitHub logs, deployed relay version not inspected | 09 §10 | BLOCKED (access) | owner |
+
+## Added 2026-11-29 — Stages 07, 08, 10 (open items only)
+| ID | Sev | Finding | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-060 | LOW | Ad-analytics numbers indicative; not a basis for sponsor settlement (same root cause as FND-026) | 07 §8 | ACCEPTED | — |
+| FND-061 | BLOCKER | Voluntary-support payments: no automatic payment confirmation; QR not verified as owner's merchant (relates to FND-009) | 08 §3, §7 | BLOCKER | owner |
+| FND-062 | LOW | Donations: no amount choice, no admin tab (RPC only), static QR, policy/offer silent (extends FND-027), "days of use" local | 08 §7 | OPEN | owner/T14 |
+| FND-070 | MED | Commission is an estimate; "net profit" can only be estimated | 10 §6.1 | ACCEPTED (D-031) | — |
+| FND-071 | MED | Partial refunds not in Kaspi API data (field `refundedQty` optional, absent in real data) | 10 §6.2 | ACCEPTED limitation | — |
+| FND-072 | LOW | Period by creation date → not sensitive to order maturity | 10 §6.3 | ACCEPTED (D-032) | — |
+| FND-073 | MED | Cost per SKU shared across stores; no per-store purchase price | 10 §6.4 | OPEN (data-model change) | owner |
+| FND-074 | LOW | Tax = rate × revenue only; KZ tax regimes not modelled | 10 §6.5 | ACCEPTED | — |
+| FND-075 | MED | Top KPIs (revenue/orders/AOV) still use old code with fixed UTC+5; finance block uses configurable timezone → two bases on one screen; pre-2024-03-01 Almaty offset differs | 10 §6.7, §8 M5 | OPEN | T14 |
+| FND-076 | LOW | Tax/expenses excluded from `.spbackup`; restore drops `profit.defaultDelivery` | 10 §6.8 | OPEN | T14 |
+| FND-077 | LOW | Per-product profit sum can differ from per-order profit when order lines partly unknown; ABC by product revenue | 10 §6.9 | ACCEPTED (documented) | — |
+| FND-078 | MED | Not verified: real Kaspi data with partial returns/discounts, load at tens of thousands of orders, Firefox/Safari, screen reader | 10 §6.10 | OPEN | T12 |
+| FND-079 | LOW | Stage 10 test counts: 29 files (report §9) vs 31 files (report §7); inconsistency inside the report; extends FND-039 | 10 §7, §9 | OPEN | T12 |
+
+## Added 2026-11-29 — Stage 11 (landing)
+| ID | Sev | Finding | Origin | Status | Owner |
+|---|---|---|---|---|---|
+| FND-080 | HIGH | Landing says free/«Работает сейчас» but 035/036 and the extension release are not deployed; old extension on expired account stays blocked | 11 §5 H1, 03 §4 | BLOCKER (release gate) | T15/owner |
+| FND-081 | LOW | Demo blocks still say «сборщик видит только свои задания» (interface-level; packer file holds the token, 09 H2) | 11 §5 H3 | OPEN | T14 |
+| FND-082 | LOW | 4 pre-existing axe colour-contrast violations inside animated demos (`express-step`, `picker-clock`, `window-bar` ×2) | 11 §6 | OPEN | T14 |
+| FND-083 | LOW | `kh/tools/build-landing.mjs` is not tracked in git; landing builds not reproducible from repo (extends FND-040) | 11 §0 | OPEN | owner |
+Updates: FND-014 (landing text/prices) — landing part FIXED in Stage 11 (admin price form, mirrors, `saas-core-template/` still open). FND-027/FND-050 — landing now follows 09 §9, but offer/terms/privacy still contradict it (BLOCKER, owner/legal). FND-075/ 07-ads: none.
+| FND-086 | LOW | Merge left duplicate IDs FEAT-12..16 in `FEATURE-REGISTRY.md` (platform inventory rows vs Stage 07–11 rows); not renumbered to keep cross-references intact | merge of task-analytics with remote | OPEN | owner |

@@ -32,7 +32,7 @@ class LandingRefactorTests(unittest.TestCase):
 
     def test_journey_is_grouped_in_requested_order_with_working_anchors(self):
         ids = self.page.locator('main > section').evaluate_all('es=>es.map(e=>e.id)')
-        self.assertEqual(ids, ['hero','process','assembly','economy','connection-demo','install','pricing','pilot'])
+        self.assertEqual(ids, ['hero','','process','assembly','economy','connection-demo','install','pricing','faq','pilot'])
         for selector in ['#live-demo','#screens','.role-demo','#express-demo','#picker-demo']:
             self.assertEqual(self.page.locator(selector).count(), 1, selector)
         for href in self.page.locator('.main-nav a').evaluate_all('es=>es.map(e=>e.getAttribute("href"))'):
@@ -51,27 +51,26 @@ class LandingRefactorTests(unittest.TestCase):
 
     def test_new_conversion_offer_and_pricing_are_present_in_both_languages(self):
         self.assertEqual(self.page.locator('.hero-actions a[data-sp-install]').first.inner_text().strip(), 'Установить бесплатно')
-        self.assertIn('14 дней бесплатно, до 3 магазинов', self.page.locator('.hero-barrier').inner_text())
+        self.assertIn('Все выпущенные функции бесплатно', self.page.locator('.hero-barrier').inner_text())
         self.assertEqual(self.page.locator('.benefit-card').count(), 3)
-        self.assertEqual(self.page.locator('#comparison').count(), 1)
-        self.assertEqual(self.page.locator('#pricing .price-card').count(), 5)
-        self.assertIn('12 000', self.page.locator('#pricing').inner_text())
-        self.assertIn('20 000', self.page.locator('#pricing').inner_text())
-        self.assertIn('25 000', self.page.locator('#pricing').inner_text())
-        self.assertIn('30 000', self.page.locator('#pricing').inner_text())
-        self.assertIn('Начать 14 дней бесплатно', self.page.locator('#pricing').inner_text())
+        self.assertEqual(self.page.locator('#privacy').count(), 1)
+        self.assertEqual(self.page.locator('#pricing .price-card').count(), 3)
+        pricing = self.page.locator('#pricing').inner_text()
+        self.assertIn('5 000', pricing)
+        for old in ['12 000', '20 000', '25 000', '30 000', '14 дней']:
+            self.assertNotIn(old, pricing)
         self.page.locator('[data-language="kk"]').click()
-        self.assertIn('14 күн', self.page.locator('.hero-barrier').inner_text())
-        self.assertIn('14 күн тегін', self.page.locator('#pricing').inner_text())
+        self.assertIn('Шығарылған барлық функция тегін', self.page.locator('.hero-barrier').inner_text())
+        self.assertIn('5 000', self.page.locator('#pricing').inner_text())
         self.page.set_viewport_size({'width':1024,'height':812})
-        self.assertIn('Бұлтты сервистер', self.page.locator('#comparison').inner_text())
+        self.assertIn('деректер және бақылау', self.page.locator('#privacy').inner_text().lower())
 
     def test_hero_sentences_are_separate_and_localized(self):
-        self.assertEqual(self.page.locator('.hero-title-line').inner_text(), '3 Kaspi - магазина.')
-        self.assertEqual(self.page.locator('.hero h1 em').inner_text(), '1 рабочее окно.')
+        self.assertEqual(self.page.locator('.hero-title-line').inner_text(), 'Бесплатная цифровая платформа')
+        self.assertEqual(self.page.locator('.hero h1 em').inner_text(), 'для малого и среднего бизнеса.')
         self.page.locator('[data-language="kk"]').click()
-        self.assertEqual(self.page.locator('.hero-title-line').inner_text(), '3 Kaspi дүкені.')
-        self.assertEqual(self.page.locator('.hero h1 em').inner_text(), '1 жұмыс терезесі.')
+        self.assertEqual(self.page.locator('.hero-title-line').inner_text(), 'Тегін цифрлық платформа')
+        self.assertEqual(self.page.locator('.hero h1 em').inner_text(), 'шағын және орта бизнеске арналған.')
 
     def test_install_flow_has_safe_fallback_and_mobile_instructions(self):
         self.assertEqual(self.page.locator('meta[name="sp-extension-id"]').get_attribute('content'), '')

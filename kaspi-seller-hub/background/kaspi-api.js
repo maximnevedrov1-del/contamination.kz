@@ -331,7 +331,7 @@ export function toOrderItem(o) {
     status: mapStatus(a),
     statusRaw: a.status || '',
     amount: typeof a.totalPrice === 'number' ? a.totalPrice : null,
-    // delivery city only (no street/name/phone); field name per Kaspi docs is [unverified] — FND-049
+    // delivery city only (no street/name/phone); field name per Kaspi docs is [unverified] — FND-085
     city: typeof a.deliveryAddress?.town === 'string' ? a.deliveryAddress.town : undefined,
     paymentStatus: mapPayment(a),
     paymentRaw: a.paymentMode || '',

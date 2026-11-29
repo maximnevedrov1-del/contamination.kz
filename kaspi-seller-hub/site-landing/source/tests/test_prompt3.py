@@ -10,12 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Prompt3Tests(unittest.TestCase):
-    def test_llms_uses_fourteen_day_trial_copy(self):
+    def test_llms_describes_the_free_model(self):
         text = (ROOT / 'public' / 'llms.txt').read_text()
-        self.assertIn('- 14 дней бесплатно, до 3 магазинов, один пробный период на магазин', text)
-        self.assertIn('- 3 дүкенге дейін 14 күн тегін, әр дүкенге бір рет', text)
-        self.assertNotIn('30 дней ' + 'бесплатно', text)
-        self.assertNotIn('30 күн ' + 'тегін', text)
+        self.assertIn('бесплатная цифровая платформа для малого и среднего бизнеса', text)
+        self.assertIn('5 000 ₸ в месяц', text)
+        self.assertIn('айына 5 000 ₸', text)
+        for old in ['14 дней', '14 күн', '12 000', '20 000', '«Мульти»', '«Старт»']:
+            self.assertNotIn(old, text)
 
     def test_index_has_absolute_social_preview_metadata_and_jsonld(self):
         html = (ROOT / 'index.html').read_text()
@@ -28,9 +29,9 @@ class Prompt3Tests(unittest.TestCase):
         ]:
             self.assertIn(value, html)
         self.assertNotIn('aggregateRating', html)
-        self.assertEqual(html.count('application/ld+json'), 1)
-        ld = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)
-        json.loads(ld.group(1))
+        self.assertEqual(html.count('application/ld+json'), 2)  # SoftwareApplication + FAQPage
+        for block in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S):
+            json.loads(block)
 
     def test_og_png_has_required_dimensions_and_size(self):
         path = ROOT / 'public' / 'og.png'

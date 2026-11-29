@@ -31,3 +31,15 @@ Decisions extracted from stage reports. Do not re-litigate; supersede with a new
 | D-025 | 06 | Impression counted when tab visible, not on viewport intersection | `06` §6.4 |
 | D-026 | 00-A | `CLAUDE.md` + five registries are the single transformation documentation system; stage reports remain as detailed records | this task |
 | D-027 | 00-A | Evidence is reused only if its validity condition holds (see `TEST-REGISTRY.md`); unrecorded fields are marked `not recorded` | this task |
+| D-028 | 07–10 | Stages 07–10 stack on local branch `claude/saudapulse-stage08`; merged into the designated branch 2026-11-29 via a clean worktree (main tree WIP untouched) | git history |
+| D-029 | 10 | Money as integer tiyn; rounding half away from zero; ratios return `null` on zero denominator, never NaN | `10` §2, `finance.test` |
+| D-030 | 10 | Unknown financial input is `null`/«—», never 0; orders with unknown inputs are "incomplete" and excluded from net profit; actual vs estimate vs user-entered labelled | `10` §2, §8 |
+| D-031 | 10 | Commission is always an estimate (seller percentage); Kaspi's actual commission is not in the data; net profit always labelled estimated | `10` §6.1 |
+| D-032 | 10 | Order belongs to a period by creation date; duplicate order copies merged (return > cancel > sale > in-progress); same id in two stores = two orders | `10` §6.3, §8 H4 |
+| D-033 | 10 | Profit comparison only when both periods fully known; tax only from an explicit rate; expenses scoped to displayed stores | `10` §8 H3, M3 |
+| D-034 | 10 | Opus not used (no accounting fork requiring escalation) | `10` §0 |
+| D-035 | 09 | Task 09 audit made no fixes; remediation deferred to Task 14 | `09` §10 |
+| D-036 | 11 | Landing states current vs not-yet-enabled explicitly: payments, donations and ads are «пока не включён», no dates promised | `11` §3 |
+| D-037 | 11 | Privacy wording restricted to the allowed phrasings of `09` §9; competitor comparison and unsupported speed/storage claims removed | `11` §3 |
+| D-038 | 11 | Structured data: single free `Offer` (0 KZT) without `availability`; supporter subscription not marked up (payments off); FAQPage generated from `faq-data.js` | `11` §5 |
+| D-039 | 11 | Landing deploy gated on 035/036 + extension release; `build-landing.mjs` stays untracked WIP (not committed) | `11` §0, §7 |

@@ -28,6 +28,10 @@ import { legalUrl, SUPPORT } from '../shared/billing-config.js';
 import { getCaptchaToken } from '../shared/captcha.js';
 import { createCatalogView, copyText } from './catalog-view.js';
 import { mountAdBanner } from './ad-banner.js';
+import { mountDonate } from './donate.js';
+import { financeSection } from './finance-view.js';
+import { summarize, previousPeriod, comparePeriods, abcAnalysis, rankProducts, financeCsv, fromMinor, dayKey as tzDayKey, addDays, isDayKey, DEFAULT_TZ } from '../shared/finance.js';
+import { getFinance, saveFinance } from '../shared/finance-store.js';
 import { FEATURES } from '../shared/features.js';
 import { svgIcon } from '../shared/icons.js';
 import { phoneTransferCard } from './phone-transfer.js';
@@ -99,6 +103,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 /** The single advertising placement (dashboard/ad-banner.js); null until the page is wired. Never awaited by business code. */
 let adBanner = null;
+let donate = null;
 const send = (type, payload) => chrome.runtime.sendMessage({ type, payload });
 
 // page crashes go to the local journal for support (shared/errorlog.js)
@@ -669,7 +674,7 @@ function exportRows(route, list) {
       t(`payment.${r.paymentStatus}`),
       (r.entries || []).map((e) => `${e.name || e.category || ''}${e.sku ? ` [${e.sku}]` : ''} × ${e.quantity || 1}`).join(' | '),
       (r.entries || []).reduce((n, e) => n + (e.quantity || 1), 0) || '',
-      p?.complete ? Math.round(p.profit) : '',
+      p?.complete ? p.profit.toFixed(2).replace('.', ',') : '',
       reasonText(r.reason),
     ].map(cell).join(';');
   });
@@ -946,27 +951,13 @@ async function openPickList(allRows) {
 /* View: products & cost prices                                           */
 /* ===================================================================== */
 
-/** Products sold in the period (from order contents), with cost, commission and profit. */
+/** Products sold in the period (completed sales, from order contents), with cost, commission and profit — the same numbers as the Finance block (shared/finance.js). */
 function productRows() {
-  const map = new Map();
-  for (const r of sectionRows('orders')) {
-    if (!r.entries?.length || r.kind !== 'order' || ['cancelled', 'returned'].includes(r.status)) continue;
-    for (const e of r.entries) {
-      const k = productKey(e);
-      const p = map.get(k) || { key: k, sku: e.sku, name: e.name, category: e.category, units: 0, revenue: 0, shops: new Set() };
-      p.units += e.quantity || 1;
-      p.revenue += e.total ?? (e.price || 0) * (e.quantity || 1);
-      p.shops.add(r.shopId);
-      map.set(k, p);
-    }
-  }
   const prof = settingsNow().profit;
-  return [...map.values()].map((p) => {
+  return financeCompute().sum.products.map((p) => {
     const cost = state.costs[p.sku];
-    const pct = commissionPct(p.category, prof);
-    const known = Number.isFinite(cost) && pct != null;
-    const profit = known ? p.revenue - cost * p.units - (p.revenue * pct) / 100 : null;
-    return { ...p, cost, pct, profit, margin: known && p.revenue ? profit / p.revenue : null };
+    return { key: p.key, sku: p.sku, name: p.name, category: p.category, units: p.units, revenue: fromMinor(p.revenue), shops: new Set(p.shops), cost, pct: commissionPct(p.category, prof),
+      profit: p.contribution == null ? null : fromMinor(p.contribution), margin: p.margin };
   });
 }
 
@@ -1163,25 +1154,48 @@ function computeAnalytics() {
   };
 }
 
-/** Profit over orders that have contents; incomplete ones (missing cost/commission) are counted, not guessed. */
+/* ---- Finance (Stage 10): one calculation for the KPIs, the Finance block, the products table and the export ---- */
+function financePeriod() {
+  const tz = state.fin?.tz || DEFAULT_TZ;
+  const f = state.filters;
+  if (f.preset === 'custom' && isDayKey(f.from) && isDayKey(f.to) && f.from <= f.to) return { from: f.from, to: f.to, tz };
+  const days = Number(f.preset === 'custom' ? 30 : f.preset) || 30;
+  const to = tzDayKey(Date.now(), tz);
+  return { from: addDays(to, -(days - 1)), to, tz };
+}
+/** Every order of the selected stores (orders + returns + refusals sections), each tagged with its store. */
+const financeOrders = () => filteredStores().flatMap((s) => ['orders', 'returns', 'refusals'].flatMap((sec) => (state.data.snapshots[s.id]?.sections?.[sec]?.items || []).map((it) => ({ ...it, shopId: s.id }))));
+function financeCompute() {
+  const per = financePeriod();
+  const shopIds = filteredStores().map((s) => s.id);   // always the stores actually shown: expenses and orders of other (disabled / not allowed) stores never leak in
+  const includeUnassigned = state.filters.shopId === 'all';
+  const common = { orders: financeOrders(), costs: state.costs || {}, profit: settingsNow().profit || {}, expenses: state.fin?.expenses || [], taxPct: state.fin?.taxPct ?? null, tz: per.tz, shopIds, includeUnassigned };
+  const sum = summarize({ ...common, from: per.from, to: per.to });
+  const pp = previousPeriod(per.from, per.to);
+  const prev = summarize({ ...common, from: pp.from, to: pp.to });
+  return { sum, prev, cmp: comparePeriods(sum, prev), abcRev: abcAnalysis(sum.products, 'revenue'), abcProfit: abcAnalysis(sum.products, 'contribution'), rank: rankProducts(sum.products, 10) };   // recomputed on every call: it is cheap and can never be stale
+}
+/** Profit over completed orders whose inputs are ALL known; the rest are counted, never guessed (see shared/finance.js). */
 function computeProfit() {
-  const rows = sectionRows('orders');
-  const per = {};
-  let profit = 0;
-  let revenue = 0;
-  let complete = 0;
-  let total = 0;
-  for (const r of rows) {
-    const p = orderProfit(r, state.costs, settingsNow().profit);
-    if (!p) continue;
-    total++;
-    if (!p.complete) continue;
-    complete++;
-    profit += p.profit;
-    revenue += p.revenue;
-    per[r.shopId] = (per[r.shopId] || 0) + p.profit;
-  }
-  return { profit: complete ? profit : null, margin: complete && revenue ? profit / revenue : null, complete, total, per };
+  const F = financeCompute();
+  const s = F.sum;
+  return {
+    profit: s.coverage.complete ? fromMinor(s.totals.contribution) : null,
+    margin: s.coverage.complete ? s.totals.contributionMargin : null,
+    complete: s.coverage.complete,
+    total: s.coverage.total,
+    per: Object.fromEntries(s.stores.filter((x) => x.coverage.complete).map((x) => [x.shopId, fromMinor(x.contribution)])),
+    fin: F,
+  };
+}
+
+function downloadFinanceCsv() {
+  const F = financeCompute();
+  const csv = financeCsv(F.sum, { sep: ';' });
+  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })), download: `saudapulse-finance-${F.sum.period.from}_${F.sum.period.to}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
 }
 
 /** A chart card with a chart/table toggle (table = accessible alternative). */
@@ -1246,9 +1260,21 @@ function viewAnalytics() {
     kpi(t('analytics.returnRate'), formatPercent(A.kpi.returnRate), t('nav.returns'), openList('returns')),
     kpi(t('analytics.refusalRate'), formatPercent(A.kpi.refusalRate), t('nav.refusals'), openList('refusals')),
     kpi(t('analytics.conversion'), formatPercent(A.kpi.conversion, 2), A.kpi.conversion == null ? t('analytics.conversionNA') : t('analytics.conversionHint')),
-    kpi(t('analytics.profit'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
+    kpi(t('finance.contribution'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
     kpi(t('analytics.margin'), formatPercent(A.profit.margin), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
   );
+
+  const finBlock = financeSection({
+    t, sum: A.profit.fin.sum, prev: A.profit.fin.prev, cmp: A.profit.fin.cmp, abcRev: A.profit.fin.abcRev, abcProfit: A.profit.fin.abcProfit, rank: A.profit.fin.rank,
+    fin: state.fin || { expenses: [], taxPct: null, tz: DEFAULT_TZ }, profitSettings: settingsNow().profit || {},
+    fmt: { formatMoney, formatPercent, formatNumber, storeName, stores: filteredStores().map((s) => ({ id: s.id, name: storeName(s.id) })) },
+    actions: {
+      today: tzDayKey(Date.now(), state.fin?.tz || DEFAULT_TZ),
+      exportCsv: downloadFinanceCsv,
+      saveFinance: async (v) => { state.fin = await saveFinance(v); renderView(); },
+      saveProfit: (patch) => updateSettings({ profit: { ...settingsNow().profit, ...patch, byCategory: { ...(settingsNow().profit?.byCategory || {}) } } }, { silent: true }),
+    },
+  });
 
   const hasSeries = A.series.some((p) => p.revenue);
   const xFmt = (d) => formatDate(d, 'short');
@@ -1357,7 +1383,7 @@ function viewAnalytics() {
   const allOrders = stores.flatMap((s) => state.data.snapshots[s.id]?.sections?.orders?.items || []);
   const extra = analyticsExtra({ orders: allOrders, rangeOrders: allOrders.filter((o) => inRange(o.date, range)), profit: settingsNow().profit });
 
-  return h('div', null, kpis, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)), extra);
+  return h('div', null, kpis, finBlock, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)), extra);
 }
 
 /* ===================================================================== */
@@ -2151,7 +2177,7 @@ function openTerms() {
               type: 'button',
               class: 'btn btn--ghost',
               onclick: async () => {
-                await send('ui:billingLogout');
+                await send('ui:billingLogout'); donate?.refresh();
                 closeTerms();
                 await loadState();
               },
@@ -2335,7 +2361,7 @@ function renderPay() {
             type: 'button',
             class: 'btn btn--ghost',
             onclick: async () => {
-              await send('ui:billingLogout');
+              await send('ui:billingLogout'); donate?.refresh();
               closePay();
               await loadState();
             },
@@ -2396,7 +2422,7 @@ function supporterCard(lic) {
   const ui2 = (state.supUi ??= { months: 1, msg: '' });
   const act = (type, payload) => run(async () => {
     const r = await send(type, payload);
-    if (r?.ok) { state.supEnt = r.entitlements; ui2.msg = ''; adBanner?.refresh(); } else { const k = `account.supporter.err.${r?.error}`; ui2.msg = hasKey(k) ? t(k) : errorText(r?.error); }
+    if (r?.ok) { state.supEnt = r.entitlements; ui2.msg = ''; adBanner?.refresh(); donate?.refresh(); } else { const k = `account.supporter.err.${r?.error}`; ui2.msg = hasKey(k) ? t(k) : errorText(r?.error); }
     renderView();
     return r;
   });
@@ -2584,6 +2610,7 @@ function viewAccount() {
               onsubmit: async (e) => {
                 e.preventDefault();
                 const res = await run(() => send('ui:billingVerify', { email: ui.email, code: codeInput.value, consent: ui.consent }));
+                donate?.refresh();
                 if (res?.ok) {
                   state.acct = null;
                   await loadState();
@@ -3289,6 +3316,13 @@ function renderView() {
   }
 }
 
+/** Voluntary-support reminders never interrupt real work: any open dialog, tour, payment/terms window, sync, or a field being typed in. */
+function donateBusy() {
+  const a = document.activeElement;
+  const typing = !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && a.id !== 'donateOptOut';
+  return !!(state.syncing || pay.open || terms.open || typeof tour !== 'undefined' && tour?.el || document.querySelector('dialog[open]') || typing || staffMode());
+}
+
 /* ---------- «Компьютер склада»: who uses this computer now ---------- */
 function staffMode() {
   const s = state.staffInfo;
@@ -3375,19 +3409,20 @@ function renderAll() {
 
 async function loadState() {
   // everything local in parallel; the first paint never waits for the network
-  const [data, staffInfo, local, chat, costs, photos, catalog, onboard, csat] = await Promise.all([
+  const [data, staffInfo, local, chat, costs, fin, photos, catalog, onboard, csat] = await Promise.all([
     send('ui:getState').then(withSnapshots),
     send('ui:staffState').catch(() => null),
     chrome.storage.local.get(['ksh.tickets', 'ksh.packLog']),
     getChat(),
     getCosts(),
+    getFinance(),
     getPhotos(),
     getCatalog(),
     getOnboarding(),
     getCsat(),
   ]);
   state.stockState = await send('ui:stockState').catch(() => null); // which stores have their price list (assortment + stock)
-  Object.assign(state, { data, staffInfo, chat, costs, photos, catalog, onboard, csat });
+  Object.assign(state, { data, staffInfo, chat, costs, fin, photos, catalog, onboard, csat });
   state.tickets = local['ksh.tickets'] || null;
   state.packProblems = (local['ksh.packLog'] || []).filter((r) => r.action === 'problem' && r.at > Date.now() - 86400000);
   renderAll();
@@ -3562,7 +3597,7 @@ function bindShell() {
     applyTheme();
     if (pollChanged) manageChatPolling();
   });
-  onLangChange(() => { renderAll(); adBanner?.rerender(); });
+  onLangChange(() => { renderAll(); adBanner?.rerender(); donate?.rerender(); });
   // photos: set here, or products added in «Выгрузка товаров» (their first image)
   onKeyChange(KEYS.photos, (next) => {
     state.photos = next || {};
@@ -3604,6 +3639,7 @@ async function main() {
   await refreshInvoiceCount();
   await loadState();
   try { adBanner = mountAdBanner({ root: $('adSlot'), send, t, enabled: () => !staffMode() }); adBanner.start(); } catch { /* an advertising failure must never stop the dashboard */ }
+  try { donate = mountDonate({ send, t, getRoute: () => state.route, isBusy: donateBusy, enabled: () => !staffMode() }); donate.start(); } catch { /* voluntary support must never stop the dashboard */ }
   if (state.route === 'help') refreshTickets();
   noteSection();
   manageChatPolling();

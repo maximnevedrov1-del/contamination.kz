@@ -755,3 +755,49 @@ tr.row--problem td { background: var(--danger-bg); }
 .xa-heat th { font-weight: 500; color: var(--text-3); text-align: center; padding: 0 2px; }
 .xa-heat tbody th { text-align: left; padding-right: 6px; }
 .xa-heat__cell { text-align: center; min-width: 22px; height: 24px; border-radius: 3px; background: color-mix(in srgb, var(--accent) calc(var(--heat) * 100%), var(--surface-2, transparent)); color: var(--text-1, inherit); }
+
+/* ---------- voluntary support (dashboard/donate.js) ---------- */
+.support-btn { position: fixed; left: 16px; bottom: 16px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-lg); }
+.support-btn svg { width: 16px; height: 16px; flex: none; }
+.staff-mode .support-btn { display: none; }
+.sidebar { padding-bottom: 64px; }   /* room under the store list for the fixed support button */
+.dialog--donate { width: min(480px, calc(100vw - 32px)); }
+.donate__sub { margin: var(--space-4) 0 var(--space-2); font-size: 14px; font-weight: 600; }
+.donate__qrbox { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.donate__qr { width: 220px; height: 220px; background: #fff; border-radius: var(--radius); padding: 8px; image-rendering: auto; }
+.donate__note { margin: var(--space-2) 0 0; font-size: 13px; }
+.donate__link { display: inline-flex; }
+.donate__thanks { margin: var(--space-4) 0 0; color: var(--text); font-weight: 600; }
+.donate__opt { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.donate-prompt { position: fixed; left: 256px; bottom: 16px;   /* beside the sidebar, never over the navigation */
+   z-index: 24; width: min(340px, calc(100vw - 32px)); padding: var(--space-4); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.donate-prompt__title { margin: 0 0 var(--space-1); font-weight: 600; }
+.donate-prompt__body { margin: 0; color: var(--text-2); font-size: 13px; }
+.donate-prompt__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.donate-prompt__never { margin-top: var(--space-2); padding: 4px 0; background: none; border: 0; color: var(--text-3); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.donate-prompt__never:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 760px) { .view { padding-bottom: 72px; } .support-btn { left: 12px; bottom: 12px; } .donate-prompt { left: 12px; bottom: 60px; } }
+@media print { .support-btn, .donate-prompt { display: none; } }
+
+/* ---------- finance (dashboard/finance-view.js) ---------- */
+.fin { margin: var(--space-6) 0; }
+.fin__h { margin: var(--space-5) 0 var(--space-2); font-size: 15px; }
+.fin__kpis .kpi__value { font-size: 20px; }
+.fin__basis { font-size: 10px; vertical-align: middle; }
+.fin__delta { margin-top: var(--space-1); font-size: 12px; color: var(--text-3); }
+.fin__delta.pos { color: var(--ok, #10b981); }
+.fin__delta.neg { color: var(--danger, #ef4444); }
+.kpi--warn { border-color: var(--warn, #f59e0b); }
+.fin__missing { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--warn, #f59e0b); border-radius: var(--radius); background: var(--surface-2); font-size: 13px; }
+.fin__missing p { margin: 0 0 var(--space-1); }
+.fin__missing ul { margin: 0; padding-left: 18px; }
+.fin__total td { border-top: 2px solid var(--border-strong); }
+.fin__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; }
+.fin__expenses { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.fin__expenses li { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.fin__formulas { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); }
+.fin__formulas li { margin: 4px 0; font-size: 13px; }
+.abc--A { background: var(--accent); color: var(--accent-text); }
+.abc--B { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+.abc--C { background: transparent; color: var(--text-3); border: 1px dashed var(--border-strong); }
+@media print { .fin__row, .fin__formulas { display: none; } }
