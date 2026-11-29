@@ -121,6 +121,14 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR
   check('4a printed PDF pages: A4 and 100×150', r.boxes.includes('595x842') && r.boxes.includes('283x425') && r.boxes.includes('425x283'), r.boxes.join(' '));
   check('4a links to Kaspi originals (screen only), printing started', r.links === 5 && r.printed, `links=${r.links} printed=${r.printed}`);
 
+  // 4g. after the print dialog closes the worker learns which waybills went out («only unprinted» filter)
+  await sw.evaluate(() => chrome.storage.local.remove('ksh.printedWaybills'));
+  const pg = await ctx.newPage();
+  await pg.addInitScript(() => (window.print = () => setTimeout(() => window.dispatchEvent(new Event('afterprint')), 0)));
+  await pg.goto(`chrome-extension://${id}/dashboard/print.html`); await pg.waitForTimeout(3500); await pg.close();
+  const printedLog = await sw.evaluate(async () => Object.keys((await chrome.storage.local.get('ksh.printedWaybills'))['ksh.printedWaybills'] || {}));
+  check('4g mixed A4+label batch: all 5 waybills recorded as printed after afterprint', printedLog.length === 5 && ['A4-1', 'LB-2', 'LB-3', 'LS-4', 'LB-5'].every((o) => printedLog.includes(`${shopId}::${o}`)), JSON.stringify(printedLog));
+
   // 4b. thermal printer 100×150: every waybill on a 100×150 label, landscape one turned
   await setPaper({ paper: 'label', labelW: 100, labelH: 150 });
   r = await printRun('print-label.png');
