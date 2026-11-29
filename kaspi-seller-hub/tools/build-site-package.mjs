@@ -46,9 +46,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'site-landing'))) {
 fs.mkdirSync(path.join(OUT, 'kk'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'kk', 'index.html'), '<!doctype html><meta charset="utf-8"><title>SaudaPulse</title><meta http-equiv="refresh" content="0; url=/?lang=kk"><link rel="canonical" href="https://saudapulse.kz/?lang=kk"><a href="/?lang=kk">SaudaPulse</a>\n');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://saudapulse.kz/</loc></url>
-  <url><loc>https://saudapulse.kz/?lang=kk</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://saudapulse.kz/</loc><xhtml:link rel="alternate" hreflang="ru-KZ" href="https://saudapulse.kz/"/><xhtml:link rel="alternate" hreflang="kk-KZ" href="https://saudapulse.kz/?lang=kk"/><xhtml:link rel="alternate" hreflang="x-default" href="https://saudapulse.kz/"/></url>
+  <url><loc>https://saudapulse.kz/?lang=kk</loc><xhtml:link rel="alternate" hreflang="ru-KZ" href="https://saudapulse.kz/"/><xhtml:link rel="alternate" hreflang="kk-KZ" href="https://saudapulse.kz/?lang=kk"/><xhtml:link rel="alternate" hreflang="x-default" href="https://saudapulse.kz/"/></url>
   <url><loc>https://saudapulse.kz/offer</loc></url>
   <url><loc>https://saudapulse.kz/privacy</loc></url>
 </urlset>
@@ -102,6 +102,9 @@ fs.writeFileSync(
 
 /assets/*
   Cache-Control: public, max-age=86400
+
+/landing-fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 
 /app/sw.js
   Cache-Control: no-cache

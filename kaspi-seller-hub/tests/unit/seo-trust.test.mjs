@@ -192,4 +192,19 @@ t('headers: security headers kept, short caching on unversioned tool files, day-
   assert.match(h, /\/tools\/_core\/\*\n  Cache-Control: public, max-age=600/); assert.match(h, /\/tools\/_vendor\/\*\n  Cache-Control: public, max-age=86400/);
   assert.ok(!/immutable/.test(h), 'no immutable on unversioned files');
 });
+t('landing (site-landing and published site-deploy): light single file, woff2 fonts as cacheable files, hreflang, links to tools and Trust Center', () => {
+  for (const dir of ['site-landing', 'site-deploy']) {
+    const html = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');
+    assert.ok(html.length < 400 * 1024, `${dir}/index.html is ${html.length} bytes (was ~1 MB with inlined TTF)`);
+    assert.ok(!/data:font\//.test(html), 'no base64 fonts in the HTML');
+    const fonts = [...html.matchAll(/url\(\.\/landing-fonts\/([^)]+\.woff2)\)/g)].map((m) => m[1]);
+    assert.equal(new Set(fonts).size, 5, 'five Manrope weights');
+    for (const f of fonts) assert.ok(fs.existsSync(path.join(ROOT, dir, 'landing-fonts', f)), `${dir}/landing-fonts/${f}`);
+    assert.equal((html.match(/rel="preload"[^>]*as="font"/g) || []).length, 2);
+    for (const h of ['ru-KZ', 'kk-KZ', 'x-default']) assert.ok(html.includes(`hreflang="${h}"`), h);
+    assert.ok(html.includes('href="/tools/" data-lang-path="/tools/"') && html.includes('href="/trust/" data-lang-path="/trust/"'));
+  }
+  const hdr = fs.readFileSync(path.join(ROOT, 'site-deploy/_headers'), 'utf8');
+  assert.match(hdr, /\/landing-fonts\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+});
 console.log(`seo-trust: ${n} checks`);

@@ -152,6 +152,7 @@ export function mountI18n(app) {
     observer.disconnect();
     language = next;
     document.documentElement.lang = next;
+    document.querySelectorAll('a[data-lang-path]').forEach((link) => link.setAttribute('href', (next === 'kk' ? '/kk' : '') + link.dataset.langPath));
     localizeNode(app);
     localizeNode(document.querySelector('title'));
     document.querySelectorAll('meta[name="description"], meta[property="og:title"], meta[property="og:description"]').forEach((meta) => {

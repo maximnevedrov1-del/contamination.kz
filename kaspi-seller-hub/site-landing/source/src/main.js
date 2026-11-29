@@ -44,6 +44,7 @@ app.innerHTML = `
       <a href="#connection-demo">Подключение</a>
       <a href="#pricing">Бесплатно</a>
       <a href="#privacy">Данные</a>
+      <a href="/tools/" data-lang-path="/tools/">Калькуляторы</a>
       <a href="#faq">Вопросы</a>
     </nav>
     <a class="header-cta" href="#install" data-sp-install data-open-label="Открыть SaudaPulse">Установить бесплатно ${icon('arrow', 16)}</a>
@@ -105,6 +106,7 @@ app.innerHTML = `
           <div class="comparison-row" role="row"><b role="rowheader">Аккаунт и служебные данные</b><span role="cell">На нашем сервере</span><strong role="cell">Данные аккаунта, счета, статистика использования и ошибок с идентификатором аккаунта; они могут содержать текст, который вы вводите в приложении. Самостоятельного экспорта и удаления пока нет — пишите в поддержку.</strong></div>
         </div>
         <p class="privacy-note">Мы не продаём данные вашего бизнеса и не передаём их для рекламы. Шифрование токена не защищает от вредоносных программ на вашем компьютере, а автоматических резервных копий нет — сохраняйте файл .spbackup. Мы не обещаем абсолютной безопасности. Полные условия — в <a href="https://saudapulse.kz/privacy">политике конфиденциальности</a>.</p>
+        <p class="privacy-note"><a href="/trust/" data-lang-path="/trust/">Подробнее — в Центре доверия: что проверено тестами и что уходит с устройства.</a></p>
       </section>
     </section>
 
@@ -150,7 +152,7 @@ app.innerHTML = `
             </div>
           </fieldset>
           <label>Примерный объём заказов в день<select name="volume"><option>До 20</option><option>20–100</option><option>100–300</option><option>300+</option></select></label>
-          <label class="consent"><input required type="checkbox" name="consent" /><span>Соглашаюсь на обработку данных для связи по заявке. <a href="https://saudapulse.kz/privacy">Политика конфиденциальности</a></span></label>
+          <label class="consent"><input required type="checkbox" name="consent" /><span>Соглашаюсь на обработку данных для связи по заявке. <a href="https://saudapulse.kz/privacy">Политика конфиденциальности</a><a href="/trust/" data-lang-path="/trust/">Центр доверия</a><a href="/tools/" data-lang-path="/tools/">Калькуляторы</a></span></label>
           <button class="button button-primary submit-button" type="submit">Отправить в Telegram ${icon('arrow', 18)}</button>
           <p class="form-footnote">Данные заявки подготовятся в сообщении Telegram.</p><a class="mail-application" data-mail-application href="mailto:support@saudapulse.kz">или на почту</a>
           <a class="telegram-fallback" data-telegram-fallback href="https://t.me/SaudaPulse" target="_blank" rel="noopener" hidden>Открыть Telegram</a>
