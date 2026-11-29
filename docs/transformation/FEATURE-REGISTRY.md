@@ -94,3 +94,5 @@ Platform-inventory rows FEAT-12 (packing) and FEAT-13 (parcel photo) above are u
 | FEAT-48 | Staff-file warning (token inside) + reissue notice on removal | DONE-SANDBOX | `dashboard/phone-transfer.js`, locales `phone.staffWarn`, `team.removeText` | T-063 | FND-052 (PARTLY) |
 
 Note (FND-086): the platform-inventory rows FEAT-12…16 near the top and the Stage 07–11 rows with the same IDs further down are different features that share a number after a merge. They were **not renumbered** (cross-references in reports); read the feature name, not the number alone.
+
+Task 15 (2026-11-29): deployment state re-checked against HEAD `44cc05fbfeef` — no feature is deployed or verifiable as deployed from the repository; every DONE-SANDBOX / DONE entry above keeps its state (code and tests green: T-069…T-074). `site-deploy/` contains tools + Trust Center but is not published (FND-128).
