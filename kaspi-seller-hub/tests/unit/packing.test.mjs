@@ -168,5 +168,26 @@ if (packing) {
     await H['ui:packLogAdd']({ entry: { action: 'packed', shopId: 'S1', orderId: '900' } });
     assert.equal((await H['ui:packClaim']({ shopId: 'S1', orderId: '900' })).error, 'packAlready');
   });
+  // FND-045: journal rows, barcode memory, commission lookup
+  await t('worker: journal row is sanitised (lengths, enums, numbers), owner rows carry no staff, log is capped', async () => {
+    await session.remove('ksh.staffActive');
+    const r = await H['ui:packLogAdd']({ entry: { action: 'x'.repeat(50), shopId: 'S'.repeat(99), orderId: 'o1', checked: 'weird', wrongScans: 5000, seconds: 1e9, note: 'n'.repeat(500) } });
+    const row = r.row || (await H['ui:packLogGet']?.({}))?.log?.at?.(-1) || (local._d['ksh.packLog'] || []).at(-1);
+    assert.equal(row.action.length, 20); assert.equal(row.shopId.length, 64); assert.equal(row.checked, undefined);
+    assert.equal(row.wrongScans, 999); assert.equal(row.seconds, 86400); assert.equal(row.note.length, 200); assert.equal(row.staff, null);
+    const key = Object.keys(local._d).find((k) => /packLog/i.test(k));
+    local._d[key] = Array.from({ length: 3000 }, (_, i) => ({ action: 'packed', shopId: 'S', orderId: String(i), at: i }));
+    await H['ui:packLogAdd']({ entry: { action: 'packed', shopId: 'S', orderId: 'new' } });
+    assert.equal(local._d[key].length, 3000); assert.equal(local._d[key].at(-1).orderId, 'new'); assert.equal(local._d[key][0].orderId, '1');
+  });
+  await t('worker: barcode scanned once is remembered per SKU (validated, deduplicated, last 10 kept)', async () => {
+    assert.equal((await H['ui:setBarcode']({ sku: 'A1', code: 'bad code!' })).error, 'badBarcode');
+    assert.equal((await H['ui:setBarcode']({ sku: '', code: '4006381333931' })).error, 'badBarcode');
+    assert.equal((await H['ui:setBarcode']({ sku: 'A1', code: '4006381333931' })).ok, true);
+    assert.deepEqual((await H['ui:setBarcode']({ sku: 'A1', code: '4006381333931' })).barcodes, ['4006381333931']);
+    for (let i = 0; i < 12; i++) await H['ui:setBarcode']({ sku: 'A1', code: `CODE-${i}0` });
+    const b = (await packing.getBarcodes()).A1;
+    assert.equal(b.length, 10); assert.equal(b.at(-1), 'CODE-110');
+  });
 }
 console.log(`\n${n} passed`);

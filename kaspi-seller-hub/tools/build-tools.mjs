@@ -74,7 +74,7 @@ for (const lang of Object.keys(LANGS)) {
 sitemapEntries.push({ paths: pathsFor(''), lastmod: LASTMOD }, ...TOOLS.map((tool) => ({ paths: pathsFor(tool.slug), lastmod: tool.source.updated })), { paths: trustPaths, lastmod: LASTMOD });
 
 // Trust Center: curated wording joined with registry evidence; the build fails if a claim does not match the registries.
-const trust = loadTrust({ claimsPath: path.join(ROOT, 'site-tools/trust/claims.json'), dataFlowPath: path.join(ROOT, '../docs/transformation/DATA-FLOW-REGISTRY.md'), testPath: path.join(ROOT, '../docs/transformation/TEST-REGISTRY.md') });
+const trust = loadTrust({ claimsPath: path.join(ROOT, 'site-tools/trust/claims.json'), dataFlowPath: path.join(ROOT, '../docs/transformation/DATA-FLOW-REGISTRY.md'), testPath: path.join(ROOT, '../docs/transformation/TEST-REGISTRY.md'), repoRoot: path.join(ROOT, '..') });
 for (const lang of Object.keys(LANGS)) {
   const t = T[lang];
   const name = trust.ui.title[lang];

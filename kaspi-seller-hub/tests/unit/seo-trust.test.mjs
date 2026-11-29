@@ -151,7 +151,7 @@ t('trust: no prohibited claims on any public page (limits section may negate the
     assert.ok(scan(bad, CLAIM).length > 0, `control: ${bad}`);
 });
 t('trust: every claim is backed by a registry row (flow status, valid test, matched result); output shows them', () => {
-  const trust = loadTrust({ claimsPath: CLAIMS, dataFlowPath: DF, testPath: TR });
+  const trust = loadTrust({ claimsPath: CLAIMS, dataFlowPath: DF, testPath: TR, repoRoot: path.join(ROOT, '..') }); // FND-133: also checks freshness against git history
   let items = 0;
   for (const [lang, html] of Object.entries(trustHtml)) {
     for (const s of trust.sections) for (const it of s.items) {
@@ -179,6 +179,35 @@ t('trust: build gate rejects unverified flows, unknown/stale tests and non-match
   assert.throws(() => probe({ tests: [{ id: 'T-047', expect: '640 passed' }] }), /T-047 validity/); // STALE record
   assert.throws(() => probe({ tests: [{ id: 'T-053', expect: '9999 passed' }] }), /does not match/);
   assert.doesNotThrow(() => probe({ df: ['DF-24'], tests: [{ id: 'T-053', expect: 'passed, 0 failed' }] }));
+});
+t('trust: FND-133 freshness gate: a cited test older than a change of its tested paths fails the build (negative controls)', () => {
+  const repo = path.join(ROOT, '..');
+  const first = execFileSync('git', ['rev-list', '--max-parents=0', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim().split('\n')[0].slice(0, 12);
+  const head = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim();
+  const today = new Date().toISOString().slice(0, 10);
+  const tmpTr = path.join(ROOT, 'dist', '_trust-neg-tests.md'); const tmpCl = path.join(ROOT, 'dist', '_trust-neg-claims.json');
+  const base = JSON.parse(fs.readFileSync(CLAIMS, 'utf8'));
+  const rows = [
+    `| T-901 | old hash | cmd | \`${first}\` | 2020-01-01 | 5 passed | e | VALID |`,
+    `| T-902 | head hash | cmd | \`${head}\` (clean tree) | ${today} | 5 passed | e | VALID |`,
+    `| T-903 | no hash, old date | cmd | \`not recorded\` | 2020-01-01 | 5 passed | e | VALID |`,
+    `| T-904 | no hash, today | cmd | working copy | ${today} | 5 passed | e | VALID |`,
+    `| T-905 | base + uncommitted | cmd | base \`${first}\` + uncommitted changes | 2020-01-01 | 5 passed | e | VALID |`,
+  ].join('\n');
+  fs.writeFileSync(tmpTr, fs.readFileSync(TR, 'utf8') + '\n' + rows + '\n');
+  const probe = (tc) => { fs.writeFileSync(tmpCl, JSON.stringify({ ...base, sections: [{ ...base.sections[0], items: [{ id: 'x', text: { ru: 'x', kk: 'x' }, tests: [{ expect: '5 passed', ...tc }] }] }] })); return loadTrust({ claimsPath: tmpCl, dataFlowPath: DF, testPath: tmpTr, repoRoot: repo }); };
+  const P = ['kaspi-seller-hub/shared/finance.js'];
+  try {
+    assert.throws(() => probe({ id: 'T-901', paths: P }), /T-901: STALE: \d+ tested file\(s\) changed since/);  // hash older than a later change
+    assert.doesNotThrow(() => probe({ id: 'T-902', paths: P }));                                                  // hash = HEAD: nothing changed
+    assert.throws(() => probe({ id: 'T-903', paths: P }), /T-903: STALE: tested paths last changed .* dated 2020-01-01/); // no hash → date fallback
+    assert.doesNotThrow(() => probe({ id: 'T-904', paths: P }));
+    assert.throws(() => probe({ id: 'T-905', paths: P }), /T-905: STALE/);                                        // «base + uncommitted» is not trusted as a hash
+    assert.throws(() => probe({ id: 'T-902' }), /no `paths`/);                                                    // freshness cannot be checked without tested paths
+  } finally { fs.rmSync(tmpTr, { force: true }); fs.rmSync(tmpCl, { force: true }); }
+  // a path that never changed cannot be stale, even for an old row
+  fs.writeFileSync(tmpTr, fs.readFileSync(TR, 'utf8') + `\n| T-901 | old | c | \`${first}\` | 2020-01-01 | 5 passed | e | VALID |\n`);
+  try { assert.doesNotThrow(() => { fs.writeFileSync(tmpCl, JSON.stringify({ ...base, sections: [{ ...base.sections[0], items: [{ id: 'x', text: { ru: 'x', kk: 'x' }, tests: [{ id: 'T-901', expect: '5 passed', paths: ['kaspi-seller-hub/does-not-exist-anywhere'] }] }] }] })); loadTrust({ claimsPath: tmpCl, dataFlowPath: DF, testPath: tmpTr, repoRoot: repo }); }); } finally { fs.rmSync(tmpTr, { force: true }); fs.rmSync(tmpCl, { force: true }); }
 });
 t('robots.txt files point at the tools sitemap and do not block the tools or trust pages', () => {
   for (const f of ['site-deploy/robots.txt', 'site-landing/robots.txt']) {

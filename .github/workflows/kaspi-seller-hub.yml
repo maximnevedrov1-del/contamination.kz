@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the Trust Center build checks cited tests against git history (FND-133); a shallow clone is refused
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -96,7 +98,7 @@ jobs:
           node-version: 20
       - name: Playwright + Chromium
         working-directory: kaspi-seller-hub/tests/e2e
-        run: npm install --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Catalog unit tests
         working-directory: kaspi-seller-hub/tests/e2e
         run: |

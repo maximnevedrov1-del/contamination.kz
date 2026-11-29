@@ -620,7 +620,7 @@
     "chatGuard": "«{store}»: жауапсыз чат — {count}, ең ұзағы — {minutes} мин жұмыс уақыты"
   },
   "errors": {
-    "subscriptionRequired": "белсенді жазылым қажет — «Жазылым» бөлімін ашыңыз",
+    "subscriptionRequired": "кіріп, өзекті офертаны қабылдау қажет — «Жазылым» бөлімін ашыңыз",
     "storeOverLimit": "дүкен тариф шегінен тыс — жазылымға дүкен қосыңыз",
     "storeShared": "бұл логин басқа компьютерде басқа дүкендермен қолданылып жатыр — тариф шегі ортақ; жазылымға дүкен қосыңыз немесе ажыратқаннан кейін 2 сағатқа дейін күтіңіз",
     "billingNetwork": "жазылым серверімен байланыс жоқ",
@@ -687,7 +687,7 @@
     "badFile": "файлды оқу мүмкін болмады — XML немесе Excel (.xlsx) форматындағы Kaspi прайс-парағы қажет",
     "noSkuColumn": "файлда артикул (SKU) бағаны табылмады",
     "noPriceColumn": "файлда баға бағаны табылмады",
-    "billing_subscription_required": "белсенді жазылым қажет",
+    "billing_subscription_required": "өзекті офертаны қабылдау қажет",
     "billing_store_limit": "дүкендер жазылымдағыдан көп",
     "billing_invalid_shop": "дүкен қате",
     "xlsxUnsupported": "бұл браузер Excel оқи алмайды — прайс-парақты XML форматында жүктеңіз немесе браузерді жаңартыңыз",
@@ -710,7 +710,7 @@
     "billingNotConfigured": "жазылым сервері бапталмаған",
     "billing_not_invited": "бұл поштаға иесінен шақыру жоқ",
     "billing_access_disabled": "иесі сіздің қолжетімділігіңізді өшірді",
-    "billing_owner_subscription_required": "иесінің жазылымы аяқталды",
+    "billing_owner_subscription_required": "иесі өзекті офертаны қабылдамады",
     "billing_invite_self": "өзіңізді шақыруға болмайды",
     "billing_team_limit": "20 қызметкерден аспайды",
     "billing_not_found": "жазба табылмады",

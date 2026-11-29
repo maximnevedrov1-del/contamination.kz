@@ -106,25 +106,30 @@ do $$ begin perform admin_ticket_tg(1); raise notice 'FAIL seller looked up a ch
 reset role;
 
 -- ===== monitoring =====
+-- FND-011: this section depends on the Almaty clock (day, 09:30, 10:00). The day is read ONCE (:yday) and the
+-- side of each threshold is read before and after ops_digest; if the clock crossed a threshold meanwhile, that check is skipped.
+select ((now() at time zone 'Asia/Almaty')::date - 1) as yday \gset
 -- yesterday's numbers for both sellers; only one got the digest
-insert into digest_stats (user_id, day, stats) values ('f2000000-0000-0000-0000-00000000000b', (now() at time zone 'Asia/Almaty')::date - 1, '{"orders":3}');
-select pg_temp.ok('digest pending for the linked seller', digest_pending((now() at time zone 'Asia/Almaty')::date - 1) = 1);
-insert into tg_sent (user_id, kind, key, sent_at) values ('f2000000-0000-0000-0000-00000000000b', 'morning', ((now() at time zone 'Asia/Almaty')::date - 1)::text, now() - interval '1 hour');
-select pg_temp.ok('sent → nothing pending', digest_pending((now() at time zone 'Asia/Almaty')::date - 1) = 0);
+insert into digest_stats (user_id, day, stats) values ('f2000000-0000-0000-0000-00000000000b', (:'yday')::date, '{"orders":3}');
+select pg_temp.ok('digest pending for the linked seller', digest_pending((:'yday')::date) = 1);
+insert into tg_sent (user_id, kind, key, sent_at) values ('f2000000-0000-0000-0000-00000000000b', 'morning', ((:'yday')::date)::text, now() - interval '1 hour');
+select pg_temp.ok('sent → nothing pending', digest_pending((:'yday')::date) = 0);
 select pg_temp.ok('daily report: digest, bot, tickets, clients', (select (r->'digest'->>'sent')::int = 1 and r->'digest'->>'first_at' ~ '^\d\d:\d\d$'
   and (r->'bot'->>'asked')::int >= 2 and (r->'bot'->>'unanswered')::int >= 1 and (r->'bot'->>'helped')::int = 1
   and r->'bot'->'top_unanswered' ? 'сәлем, қанша тұрады?' and r->'bot'->'top_faq'->0->>'q' = 'Где взять токен API?'
   and (r->'tickets'->>'new_telegram')::int = 1 and (r->'clients'->>'tg_linked')::int = 1 from (select ops_daily_report() r) x));
 delete from tg_sent where kind = 'morning';
 update ops_settings set digest_alert_day = null, report_day = null;
+select (now() at time zone 'Asia/Almaty')::time >= '09:30' as a0930, (now() at time zone 'Asia/Almaty')::time >= '10:00' as a1000 \gset
 set role service_role;
 select ops_digest('ops-key-0123456789abcdef0123456789abcdef') d1 \gset
 select ops_digest('ops-key-0123456789abcdef0123456789abcdef') d2 \gset
 reset role;
-select pg_temp.ok('«digest late» after 09:30 only, once a day', case when (now() at time zone 'Asia/Almaty')::time >= '09:30'
+select (now() at time zone 'Asia/Almaty')::time >= '09:30' as b0930, (now() at time zone 'Asia/Almaty')::time >= '10:00' as b1000 \gset
+select pg_temp.ok('«digest late» after 09:30 only, once a day', case when :'a0930' <> :'b0930' then true when :'b0930'::boolean
   then (:'d1'::jsonb->'digest_late'->>'pending')::int = 1 and :'d2'::jsonb->'digest_late' = 'null'
   else :'d1'::jsonb->'digest_late' = 'null' end);
-select pg_temp.ok('daily report after 10:00 only, once a day', case when (now() at time zone 'Asia/Almaty')::time >= '10:00'
+select pg_temp.ok('daily report after 10:00 only, once a day', case when :'a1000' <> :'b1000' then true when :'b1000'::boolean
   then :'d1'::jsonb->'daily' ? 'bot' and :'d2'::jsonb->'daily' = 'null'
   else :'d1'::jsonb->'daily' = 'null' end);
 select pg_temp.ok('ops_digest still has the old fields', :'d1'::jsonb ?& array['alerts', 'recovered', 'new_tickets', 'open_tickets', 'new_invoices']);
