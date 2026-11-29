@@ -1,0 +1,20 @@
+# DATA-FLOW REGISTRY
+
+Index of data flows known from stage reports. **Task 09 owns the complete privacy/data-flow audit**; this file is its starting index, built without a new audit. Verification: TESTED (automated test cited) · READ (code read by a report author) · CLAIMED (stated in report, not verified) · UNVERIFIED (mentioned only).
+
+| ID | Flow | Data | Destination / party | Controls (as reported) | Verification | Refs |
+|---|---|---|---|---|---|---|
+| DF-01 | Seller extension → Kaspi API via relay | Kaspi API token/requests, orders, products | Kaspi; relay (`kaspi-relay`) | 60 concurrent, breaker; relay limit 300/min/user in memory (FND-007) | READ (Haiku), not privacy-audited | 02 §11 |
+| DF-02 | Licence / entitlements | user id, licence/subscription state | Supabase (`get_license`, `get_entitlements`); offline cache in extension | signed claims; per-user cache; offline grace | TESTED (`license-signature`, `supporter.test`, `test31`) | 02, 03, 04 |
+| DF-03 | Supporter payment | invoice id, amount, phone, provider payload | Edge Function `payment-webhook` ← provider; RPC `payment_received/failed` | HMAC-SHA256, 5-min window, constant-time compare, fail-closed without secret; client cannot write status | TESTED (`test31`, `payment-webhook.test`); live path never run | 04 §4–5 |
+| DF-04 | Ad fetch | none from the user beyond auth; returns campaign display fields | worker `ui:adsGet` → RPC `get_ads` | `get_ads` writes/logs nothing; supporter excluded; ≤3 campaigns | TESTED (`test32`, `advertising.test`, e2e) | 05 §4 |
+| DF-05 | Ad event | campaign id + event type (impression/click) | RPC `ad_record` → `ad_stats(campaign_id, day, impressions, clicks)` | no user/order/product columns (schema test); `ads_enabled` kill switch; counters indicative (FND-026) | TESTED (`test32`) | 05 §4 |
+| DF-06 | Ad image load | browser IP, User-Agent, time | sponsor image host (whitelist, empty by default) | https-only, host whitelist; no third-party scripts | CLAIMED limitation (FND-028) | 05 §8.2, 06 #14 |
+| DF-07 | Ad click | none sent to us | sponsor URL opened directly in new tab | `noopener`, `sponsored`, `no-referrer`; no redirect through us | TESTED (e2e T-017) | 06 §3 |
+| DF-08 | Browser-local state | `localStorage ksh.adHint` (per browser), ad `seen` list, supporter cache (per user), IndexedDB invoice cache (30 d/500/50 MB), `chrome.storage` | local device | cleared on logout (supporter cache) | TESTED partly (`supporter.test`); IndexedDB/PIN storage not re-read | 01 §9, 02, 06 §6.1 |
+| DF-09 | Price-list bucket | price-list XML | public Supabase Storage bucket `pricelists` | none reported | UNVERIFIED (FND-008) | 02 §10.5 |
+| DF-10 | Own telemetry | funnel events, UX behaviour, client errors (migrations 022–024, 027) | Supabase tables | no third-party trackers/error services | CLAIMED; fields not audited | 02 §10.6 |
+| DF-11 | Support/retention bot | chat/support messages, nudges | Telegram (CI secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`), `bot_jobs` | payment-style nudges removed in Stage 03 | TESTED (`test20`, `test30`) for nudges only | 03 §5–6 |
+| DF-12 | Captcha | token | Cloudflare Turnstile (off in builds) | disabled in default build | CLAIMED | 02 §6 |
+| DF-13 | Admin RPCs (`admin_*`) | user phones, invoices, ad campaigns | admin UI `billing/admin` | `is_admin()`; tables RLS-closed | TESTED for ad RPCs (`test32`); full list may be incomplete (FND-038) | 05 §4 |
+| DF-14 | DB backup workflow | database dump | CI artifact/storage (`seller-hub-db-backup`) | `BACKUP_PASSPHRASE` secret | UNVERIFIED | 02 §10.11 |
