@@ -26,7 +26,9 @@ Last updated: 2026-11-29 · Repo HEAD at indexing: `0b10b8f` (Stage 06) · Branc
 | 09 | `09-privacy-audit.md` | `ffd6aef` | Privacy audit: **FAIL on public claims, PASS on extension architecture, BLOCKED on production**; no fixes made |
 | 10 | `10-product-financial-analytics.md` | `85d26e9` | `shared/finance.js` + analytics block; integer tiyn; unit 38 ×6 TZ, e2e 42/42; not deployed |
 | 11 | `11-landing-page.md` | see git log (Stage 11) | Landing repositioned as free platform; node test 83/83 + 9 browser suites; **deploy gated on releases 035/036 + extension and on legal text (FND-080, FND-027)** |
-Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **12–15**: no reports yet. **Task 18A** (public tools shell, no numbered report; see FEAT-35, D-045, T-040/041, FND-115…117) and **18A-tools** (the 12 public marketplace tools RU/KZ incl. PDF merger; see FEAT-36, D-047/048, T-042/043, DF-25, FND-118/119). Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
+Stages 07–10 were built on local branch `claude/saudapulse-stage08` (stack 07→10) and merged here on 2026-11-29 (merge commit recorded in git log). Tasks **12–15**: no reports yet. **Task 18A** (public tools shell, no numbered report; see FEAT-37, D-049, T-042/041, FND-119…117) and **18A-tools** (12 public marketplace tools RU/KZ incl. PDF merger; see FEAT-38, D-051/052, T-044/045, DF-26, FND-122/123). Registry **Task 10** (financial formulas/reference cases) = Stage 10 report. Numbering: report numbers equal task numbers from Stage 07 on [verified].
+
+Referral attribution/anti-abuse (migration `040`, FEAT-35/36, D-045…048, FND-115…118, T-040/041, DF-23): built on branch `claude/magical-maxwell-6yq76b` after the Stage 04/05 base; no stage report (registries only); **not deployed**.
 
 ## Task ownership (deduplication)
 | Task | Owns | Must reuse (do not redo) |

@@ -1,7 +1,7 @@
 -- Seller Hub: function, table and Storage privileges, deterministic and idempotent.
 -- Apply AFTER restoring a dump (pg_restore --no-owner ...):
 --   psql "$TARGET_DB_URL" -f kaspi-seller-hub/billing/supabase/grants.sql
--- Mirrors the grants of migrations 001..033, 035, 036 and 037 (036 adds the supporter functions, 037 the advertising functions; verified against a database built from them).
+-- Mirrors the grants of migrations 001..033, 035, 036, 037 and 040 (040 adds the referral ledger, device and code-check functions; 036 adds the supporter functions, 037 the advertising functions; verified against a database built from them).
 -- Keep in sync: when a migration adds a function or changes who may call it, update this file too.
 
 -- 1. everything closed first (also for future functions)
@@ -50,7 +50,7 @@ grant execute on function
   public.admin_update_config(jsonb),
   public.admin_ux_summary(),
   public.alert_create(text,text,int,text),
-  public.apply_referral_code(text),
+  public.apply_referral_code(text,text),
   public.billing_price(int,int),
   public.can_write_feed(text),
   public.cancel_flow(text,text,text),
@@ -65,6 +65,8 @@ grant execute on function
   public.health_report(jsonb),
   public.is_admin(),
   public.my_referral(),
+  public.referral_code_check(text),
+  public.referral_register_device(text),
   public.my_tickets(),
   public.report_client_error(text,text,text),
   public.request_store_addon(int),
@@ -125,6 +127,8 @@ revoke all on all sequences in schema public from public, anon, authenticated;
 alter default privileges in schema public revoke all on tables from public, anon, authenticated;
 alter default privileges in schema public revoke all on sequences from public, anon, authenticated;
 grant select on public.accounts to authenticated;
+-- 040: a sponsor reads own ledger rows (RLS policy), non-identifying columns only; referral_devices / referral_attempts: no client access
+grant select (id, status, attributed_at, rewarded_at, reward_days) on public.referral_events to authenticated;
 grant select (id, user_id, kind, stores, months, amount, phone, status, created_at, paid_at, period_from, period_to, discount_pct)
   on public.invoices to authenticated;
 
