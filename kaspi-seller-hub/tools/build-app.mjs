@@ -106,7 +106,7 @@ fs.writeFileSync(
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
-  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org
 /app/sw.js
   Cache-Control: no-cache
 /app/index.html
