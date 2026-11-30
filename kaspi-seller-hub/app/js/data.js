@@ -11,6 +11,7 @@ import * as S from '../../shared/storage.js';
 import { apiSnapshot } from '../../shared/api-sync.js';
 import { apiTokenHash, apiStoreIdFromHash, findApiStore, storeKey } from '../../shared/store-key.js';
 import { nextStoreColor, orderProfit, dayKey, deadlineOf, urgencyOf } from '../../shared/utils.js';
+import { summarize, comparePeriods, previousPeriod, rankProducts, addDays, DEFAULT_TZ } from '../../shared/finance.js';
 
 const local = () => chrome.storage.local;
 const get = async (k, def = null) => (await local().get(k))[k] ?? def;
@@ -98,7 +99,7 @@ export async function importOwnerBackup(payload) {
   const patch = {};
   const cur = (await S.getSettings()).profit;
   // the file wins per category; an empty commission in the file never erases one set on the phone
-  if (payload.profit) patch.profit = { ...cur, defaultCommission: payload.profit.defaultCommission ?? cur.defaultCommission, byCategory: { ...cur.byCategory, ...payload.profit.byCategory } };
+  if (payload.profit) patch.profit = { ...cur, defaultCommission: payload.profit.defaultCommission ?? cur.defaultCommission, defaultDelivery: payload.profit.defaultDelivery ?? cur.defaultDelivery ?? null, byCategory: { ...cur.byCategory, ...payload.profit.byCategory } };
   if (payload.deadlines) patch.deadlines = payload.deadlines;
   if (Object.keys(patch).length) await S.saveSettings(patch);
   return { stores, costs: Object.keys(payload.costs || {}).length };
@@ -176,6 +177,25 @@ export async function ownerSummary(allowedIds) {
   tot.todayMargin = tot.todayWithProfit ? tot.todayProfit / tot.todayWithProfit : null;
   orders.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return { tot, perStore, orders, settings, costs, lastSync: await get(APP_KEYS.lastSync, 0) };
+}
+
+/**
+ * Finance of the last `days` days against the days before them: the extension's own calculation (shared/finance.js),
+ * over the orders already synced to this phone. Expenses and the tax rate live in the extension and are not on the phone,
+ * so net profit is not shown here (the screen says so); a number that cannot be known stays null, never 0.
+ */
+export async function ownerFinance(allowedIds, days = 30) {
+  const [snaps, costs, settings, stores] = await Promise.all([S.getSnapshots(), S.getCosts(), S.getSettings(), ownerStores()]);
+  const shown = stores.filter((s) => !allowedIds || allowedIds.includes(s.id));
+  const orders = shown.flatMap((st) => ['orders', 'returns', 'refusals'].flatMap((sec) => (snaps[st.id]?.sections?.[sec]?.items || []).map((it) => ({ ...it, shopId: st.id }))));
+  const to = dayKey(Date.now(), DEFAULT_TZ);
+  const from = addDays(to, -(days - 1));
+  const common = { orders, costs, profit: settings.profit || {}, expenses: [], taxPct: null, tz: DEFAULT_TZ, shopIds: shown.map((s) => s.id), includeUnassigned: true };
+  const sum = summarize({ ...common, from, to });
+  const pp = previousPeriod(from, to);
+  const prev = summarize({ ...common, from: pp.from, to: pp.to });
+  const names = Object.fromEntries(shown.map((s) => [s.id, s.alias || s.name]));
+  return { sum, prev, cmp: comparePeriods(sum, prev), rank: rankProducts(sum.products, 5), names, lastSync: await get(APP_KEYS.lastSync, 0) };
 }
 
 /* ======================= packer ======================= */

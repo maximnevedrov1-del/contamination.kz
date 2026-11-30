@@ -10,6 +10,7 @@ import * as S from '../core/shared/storage.js';
 import { h, clear, deadlineOf, urgencyOf, orderProfit } from '../core/shared/utils.js';
 import { encryptBackup, decryptBackup, readHeader, passphraseOk, backupFileName, MIN_PASSPHRASE } from '../core/shared/spbackup.js';
 import * as D from './data.js';
+import { fromMinor } from '../core/shared/finance.js';
 import { getTurnstileToken } from './turnstile.js';
 import { scanQr } from './scan.js';
 import { decodeTransfer, QR_PREFIX } from '../core/shared/qr-transfer.js';
@@ -200,7 +201,7 @@ async function signOut({ wipe = false } = {}) {
 }
 
 /* ======================= OWNER ======================= */
-const OWNER_TABS = [['home', 'Главная', '⌂'], ['orders', 'Заказы', '☰'], ['stores', 'Магазины', '▦'], ['more', 'Ещё', '⋯']];
+const OWNER_TABS = [['home', 'Главная', '⌂'], ['orders', 'Заказы', '☰'], ['finance', 'Финансы', '₸'], ['stores', 'Магазины', '▦'], ['more', 'Ещё', '⋯']];
 
 async function startOwner() {
   state.role = 'owner';
@@ -247,8 +248,8 @@ async function render() {
   if (state.role === 'staff') return renderStaff();
   await loadPhotos();
   if (state.license?.needsConsent) return renderConsent(); // the offer comes before anything else, like in the extension
-  const view = { home: ownerHome, orders: ownerOrders, stores: ownerStoresView, more: ownerMore }[state.tab] || ownerHome;
-  const title = { home: 'Сводка', orders: 'Заказы', stores: 'Магазины', more: 'Ещё' }[state.tab];
+  const view = { home: ownerHome, orders: ownerOrders, finance: ownerFinance, stores: ownerStoresView, more: ownerMore }[state.tab] || ownerHome;
+  const title = { home: 'Сводка', orders: 'Заказы', finance: 'Финансы', stores: 'Магазины', more: 'Ещё' }[state.tab];
   shell(OWNER_TABS, state.tab, await view(), title);
 }
 
@@ -311,6 +312,36 @@ async function ownerHome() {
     card('По магазинам', h('ul', { class: 'list' }, perStore.map((s) => h('li', { class: 'list__row' }, h('span', { class: 'dot', style: { background: s.color } }), h('span', { class: 'list__main' }, s.name, h('small', { class: 'muted' }, `${s.todayOrders} сегодня · ${s.newOrders} новых`)), h('strong', null, money(s.todayRevenue)))))),
     h('div', { class: 'row-between' }, h('span', { class: 'muted small' }, ago(lastSync)), btn('Обновить', (e) => ownerSync(e.currentTarget), 'btn--primary', { dataset: { action: 'sync' } })),
   );
+}
+
+/** «Финансы»: the extension's calculation (shared/finance.js) over the orders on this phone. Unknown = «—», never 0. */
+async function ownerFinance() {
+  const days = state.finDays || 30;
+  const stores = await D.ownerStores();
+  if (!stores.length) return h('div', null, licenseBanner(), card('Финансы', h('p', { class: 'muted' }, 'Сначала перенесите магазины с компьютера (вкладка «Главная»).')));
+  const { sum, prev, cmp, rank, names, lastSync } = await D.ownerFinance(await allowedOwnerIds(), days);
+  const m = (v) => (v == null ? '—' : money(fromMinor(v)));
+  const pct = (r) => (r == null ? '—' : `${(r * 100).toFixed(1).replace('.', ',')} %`);
+  const arrow = (p) => (!cmp || !p || p.delta == null || p.delta === 0 ? null : h('span', { class: ['kpi__sub', p.delta > 0 ? 'pos' : 'neg'] }, `${p.delta > 0 ? '▲' : '▼'} ${money(Math.abs(fromMinor(p.delta)))} к прошлым ${days} дн.`));
+  const kpi = (id, label, value, sub) => h('div', { class: 'kpi', dataset: { fin: id } }, h('span', { class: 'kpi__label' }, label), h('strong', { class: 'kpi__value' }, value), sub || null);
+  const cov = sum.coverage;
+  const periods = [[7, '7 дней'], [30, '30 дней'], [90, '90 дней']];
+  const top = rank.top.length
+    ? h('ul', { class: 'list' }, rank.top.map((p) => h('li', { class: 'list__row' }, h('span', { class: 'grow' }, p.name || p.key), h('strong', null, m(p.contribution)))))
+    : h('p', { class: 'muted small' }, 'Прибыль по товарам считается, когда известны себестоимость и комиссия: добавьте их в расширении.');
+  return h('div', null,
+    licenseBanner(),
+    h('div', { class: 'chips', role: 'tablist' }, periods.map(([d, label]) => h('button', { type: 'button', role: 'tab', class: ['chip', days === d && 'is-on'], 'aria-selected': String(days === d), onclick: () => ((state.finDays = d), go('finance')) }, label))),
+    h('div', { class: 'kpis' },
+      kpi('revenue', 'Выручка (завершённые)', m(sum.revenue.completed), arrow(cmp?.revenue)),
+      kpi('orders', 'Заказов', String(sum.counts.completed), null),
+      kpi('aov', 'Средний чек', m(sum.aov), null),
+      kpi('gross', 'Валовая прибыль', m(sum.totals.grossProfit), h('span', { class: 'kpi__sub' }, cov.total ? `посчитано по ${cov.complete} из ${cov.total} заказов` : 'нет продаж')),
+      kpi('cancelled', 'Отмены / возвраты', `${sum.counts.cancelled} / ${sum.counts.returned}`, null),
+      kpi('margin', 'Маржа', pct(sum.totals.grossMargin), null)),
+    card('Лучшие товары по прибыли', top),
+    card('По магазинам', h('ul', { class: 'list' }, sum.stores.map((s) => h('li', { class: 'list__row' }, h('span', { class: 'grow' }, names[s.shopId] || s.shopId), h('strong', null, m(s.revenue)))))),
+    h('p', { class: 'muted small' }, 'Расходы на рекламу и налог ведутся в расширении, поэтому чистая прибыль здесь не показывается. ', ago(lastSync)));
 }
 
 async function ownerOrders() {

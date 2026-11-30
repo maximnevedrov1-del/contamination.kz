@@ -126,7 +126,8 @@ const ok = (name) => { n++; console.log('ok', name); };
     }
     if (u.pathname === '/auth/v1/token') {
       const id = body.refresh_token.slice(2);
-      return reply(200, { access_token: await jwt(id, ''), refresh_token: body.refresh_token, expires_in: 3600, user: { id } });
+      const email = Object.keys(users).find((k) => users[k] === id); // like Supabase: a refreshed token carries the e-mail (the hardened relay requires it, FND-134)
+      return reply(200, { access_token: await jwt(id, email), refresh_token: body.refresh_token, expires_in: 3600, user: { id, email } });
     }
     if (u.pathname === '/auth/v1/logout') return reply(204, null);
     if (u.pathname === '/auth/v1/user') return reply(200, {});
@@ -262,9 +263,25 @@ const ok = (name) => { n++; console.log('ok', name); };
   await page.screenshot({ path: path.join(SHOTS, 'owner-home-390x844.png') });
   ok('owner: home at 390×844 — today revenue 88 490 ₸ (cancelled order excluded), margin, bottom nav, tap targets ≥ 44 px, no sideways scroll');
 
+  // «Финансы» (Mini App): the extension's own calculation (shared/finance.js) over the synced orders, period chips, honest «—»
+  await page.click('[data-tab=finance]');
+  await page.waitForSelector('[data-fin=revenue]');
+  const finText = await page.textContent('#content');
+  assert.ok(!/NaN|undefined|Infinity/.test(finText), finText.slice(0, 300));
+  assert.equal(await page.locator('.bottomnav__btn').count(), 5);
+  for (const id of ['revenue', 'orders', 'aov', 'gross', 'cancelled', 'margin']) assert.equal(await page.locator(`[data-fin=${id}]`).count(), 1, id);
+  assert.match(finText, /чистая прибыль здесь не показывается/);
+  await checkLayout(page, 'owner finance');
+  await page.screenshot({ path: path.join(SHOTS, 'owner-finance-390x844.png') });
+  await page.click('.chip:has-text("7 дней")');
+  await page.waitForSelector('.chip.is-on:has-text("7 дней")');
+  await page.waitForSelector('[data-fin=revenue]');
+  await page.click('[data-tab=home]');
+  ok('owner: «Финансы» tab — 6 figures, 7/30/90-day chips, no NaN, no sideways scroll, 5 tabs, net profit explained as «в расширении»');
+
   // desktop → phone in one tap: the QR text the extension shows (cost prices + commission inside)
   const { encodeTransfer } = await import(path.join(ROOT, 'shared/qr-transfer.js'));
-  const qr = await encodeTransfer({ stores: { 'api-x': { name: 'Мой магазин' } }, tokens: { 'api-x': KTOKEN }, costs: { 'SKU-1': 30000, 'SKU-2': 1000, 'SKU-3': 10000 }, profit: { defaultCommission: 10, byCategory: {} }, photos: { 'SKU-3': 'https://resources.cdn-kaspi.kz/img/m/p/aa/bb/33.jpg?format=gallery-medium', 'SKU-X': 'https://evil.com/x.jpg' } });
+  const qr = await encodeTransfer({ stores: { 'api-x': { name: 'Мой магазин' } }, tokens: { 'api-x': KTOKEN }, costs: { 'SKU-1': 30000, 'SKU-2': 1000, 'SKU-3': 10000 }, profit: { defaultCommission: 10, byCategory: {}, defaultDelivery: 0 }, photos: { 'SKU-3': 'https://resources.cdn-kaspi.kz/img/m/p/aa/bb/33.jpg?format=gallery-medium', 'SKU-X': 'https://evil.com/x.jpg' } });
   await page.click('[data-tab=stores]');
   await page.click('[data-action=scan-qr]');
   await page.waitForSelector('dialog.scanner[open]');
@@ -277,6 +294,7 @@ const ok = (name) => { n++; console.log('ok', name); };
   assert.equal(await page.locator('.list__row').count(), 1); // same token → same store (double SHA-256 store id), no duplicate
   await page.click('[data-tab=home]');
   // 88 490 − (30 000 + 5×1 000 + 2×10 000) − 10 % commission 8 849 = 24 641 → 28 %
+  if (process.env.DEBUG) console.log('MARGIN', await page.textContent('[data-kpi=margin]'));
   await page.waitForFunction(() => /28%/.test(document.querySelector('[data-kpi=margin]')?.textContent || ''));
   assert.match(await page.textContent('[data-kpi=margin]'), /28%\s*24\s641\s₸/);
   await page.screenshot({ path: path.join(SHOTS, 'owner-home-390x844.png') });
