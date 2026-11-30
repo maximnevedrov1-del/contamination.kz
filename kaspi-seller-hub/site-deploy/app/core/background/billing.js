@@ -6,6 +6,7 @@
  * pricing, payment details, open invoice. Invoices: RPC create_invoice().
  * The session (tokens) never leaves the worker; pages get a plain licence view.
  */
+import { paymentsBlocked } from '../shared/payments-switch.js';
 import { BILLING } from '../shared/billing-config.js';
 import { createLicenseVerifier } from '../shared/license-signature.js';
 import { normalizeEntitlements, normalizeAds } from '../shared/ads.js';
@@ -281,6 +282,7 @@ async function trustedLicence(lic, fresh) {
 }
 
 async function rpc(fn, args = {}) {
+  if (paymentsBlocked(fn)) throw new BillingError('payments_disabled');   // master switch: shared/payments-switch.js
   const token = await accessToken();
   if (!token) throw new BillingError('billingLoggedOut');
   return http(`/rest/v1/rpc/${fn}`, { body: args, token });

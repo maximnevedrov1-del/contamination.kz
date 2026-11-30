@@ -130,7 +130,7 @@ const calls = (p) => p.evaluate(() => window.__calls.map((c) => c.type));
   {
     const { p } = await open(ctx, sw, id, { support: { ok: true, enabled: false, payUrl: null, userId: USER }, loginAgoMs: 600000 });
     await tick(p, 120000);
-    check('payments disabled: the button still opens an honest dialog, no QR, no link', await (async () => { await p.click('#supportBtn'); await p.waitForSelector('#donateDialog[open]'); return (await p.locator('#donateDialog img, #donateDialog a[href]').count()) === 0 && /не подключён/.test(await p.innerText('#donateDialog')); })());
+    check('server switch off: the dialog still shows the owner QR (gift QR is always visible), nothing is marked as paid', await (async () => { await p.click('#supportBtn'); await p.waitForSelector('#donateDialog[open]'); return (await p.locator('#donateDialog img.donate__qr').count()) === 1 && (await p.locator('[data-donate=verified]').count()) === 0; })());
     await p.keyboard.press('Escape');
     check('payments disabled: no automatic prompt, ever', (await prompt(p)) === 0);
     await p.close();

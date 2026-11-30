@@ -24,6 +24,7 @@ writeFileSync(path.join(dir, 'shared/license-signature.js'), readFileSync(path.j
 writeFileSync(path.join(dir, 'shared/ads.js'), readFileSync(path.join(ROOT, 'shared/ads.js')));
 writeFileSync(path.join(dir, 'shared/support.js'), readFileSync(path.join(ROOT, 'shared/support.js')));
 writeFileSync(path.join(dir, 'shared/referral.js'), readFileSync(path.join(ROOT, 'shared/referral.js')));
+writeFileSync(path.join(dir, 'shared/payments-switch.js'), readFileSync(path.join(ROOT, 'shared/payments-switch.js'), 'utf8').replace('export const PAYMENTS_ENABLED = false', 'export const PAYMENTS_ENABLED = true'));   // test copy: exercise the payment code path; production value is asserted in payments-off.test.mjs
 const cfg = readFileSync(path.join(ROOT, 'shared/billing-config.js'), 'utf8')
   .replace(/supabaseUrl: '[^']*'/, `supabaseUrl: '${URL_}'`)
   .replace(/supabaseAnonKey: '[^']*'/, "supabaseAnonKey: 'anon'")

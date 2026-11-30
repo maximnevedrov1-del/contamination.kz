@@ -47,6 +47,8 @@ export function sanitizeState(raw) {
 
 /** The server's answer to get_support_state(), re-validated: a bad answer means "disabled". */
 const PAY_RE = /^https:\/\/qr\.kaspi\.kz\/[0-9A-Za-z]{10,80}$/;
+/** The owner's Kaspi QR (decodes from icons/support-kaspi-qr.png). The voluntary-support dialog always shows it (2026-11-30): a gift, never a charge. */
+export const DONATION_PAY_URL = 'https://qr.kaspi.kz/15150185954171325913889509439516084265809';
 export function normalizeSupport(raw) {
   const off = { enabled: false, payUrl: null, merchant: '', lastContributionAt: 0 };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return off;

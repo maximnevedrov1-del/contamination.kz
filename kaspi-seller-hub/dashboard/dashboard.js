@@ -5,6 +5,7 @@
  * Data comes from the service worker (ui:* messages) and chrome.storage; nothing
  * here talks to Kaspi directly. Every visible string goes through t().
  */
+import { PAYMENTS_ENABLED } from '../shared/payments-switch.js';
 import {
   initI18n,
   t,
@@ -2454,7 +2455,7 @@ function supporterCard(lic) {
           h('button', { type: 'button', class: 'btn btn--ghost btn--danger', disabled: ui.busy, onclick: () => act('ui:supporterCancel') }, t('account.supporter.cancelInvoice'))),
       ),
       safeQrUrl(lic.payment?.qr_url) && h('img', { class: 'pending-invoice__qr', src: safeQrUrl(lic.payment.qr_url), alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' })));
-  } else if (e.paymentsEnabled) {
+  } else if (PAYMENTS_ENABLED && e.paymentsEnabled) {
     const months = [1, 3, 6, 12].filter((m) => m <= e.maxMonths);
     const sel = h('select', { class: 'input', 'aria-label': t('account.supporter.months'), onchange: (ev) => { ui2.months = Number(ev.target.value); renderView(); } },
       ...months.map((m) => h('option', { value: String(m), selected: m === ui2.months }, t('account.supporter.monthsOpt', { count: m, amount: formatMoney(e.priceMonth * m) }))));
@@ -2494,7 +2495,7 @@ let openConnectDialog = () => {};
 function addStore() {
   const lic = state.data?.license;
   const used = enabledStores().length;
-  if (!needsUpsell(lic, used)) return openConnectDialog();
+  if (!PAYMENTS_ENABLED || !needsUpsell(lic, used)) return openConnectDialog();   // payments off: never an upsell / invoice window
   openUpsell({
     lic,
     used,
@@ -2819,7 +2820,7 @@ function viewAccount() {
   );
 
   // With an open invoice the plan form stays below it: choosing another plan replaces the invoice.
-  return h('div', { class: 'settings' }, statusCard, subscriptionCard(lic), supporterCard(lic), exitEl(), pendingCard, referralCard, lic.freeAccess ? null : planCard, historyCard);
+  return h('div', { class: 'settings' }, statusCard, subscriptionCard(lic), supporterCard(lic), exitEl(), PAYMENTS_ENABLED ? pendingCard : null, referralCard, PAYMENTS_ENABLED && !lic.freeAccess ? planCard : null, historyCard);
 }
 
 /* ===================================================================== */

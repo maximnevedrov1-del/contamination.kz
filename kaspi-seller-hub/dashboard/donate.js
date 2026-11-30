@@ -9,7 +9,7 @@
  *    are as prominent as "how to support".
  */
 import { h } from '../shared/utils.js';
-import { createSupportStore, evaluatePrompt, normalizeSupport, noteFirstSeen, noteVerifiedContribution, recordShown, dismiss, remindLater, setOptOut, emptyState } from '../shared/support.js';
+import { DONATION_PAY_URL, createSupportStore, evaluatePrompt, normalizeSupport, noteFirstSeen, noteVerifiedContribution, recordShown, dismiss, remindLater, setOptOut, emptyState } from '../shared/support.js';
 
 export const CHECK_MS = 15000;          // how often the conditions are re-evaluated
 export const REFRESH_MS = 10 * 60000;   // how often the server state is re-read
@@ -83,7 +83,8 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
       h('p', { class: 'dialog__text' }, t('donate.why1')),
       h('p', { class: 'dialog__text', style: { marginTop: '8px' } }, t('donate.why2')),
     ];
-    if (cfg.enabled && cfg.payUrl) {
+    const payUrl = cfg.payUrl || DONATION_PAY_URL;   // the QR is always visible: the owner's gift QR, independent of any server switch
+    {
       body.push(h('div', { class: 'donate__pay', dataset: { donate: desktop ? 'qr' : 'link' } },
         h('h3', { class: 'donate__sub' }, t('donate.scanTitle')),
         desktop
@@ -91,13 +92,11 @@ export function mountDonate({ send, t, getRoute, isBusy, enabled = () => true, n
               h('img', { class: 'donate__qr', src: QR_SRC, alt: t('donate.qrAlt'), width: 220, height: 220 }),
               h('p', { class: 'muted donate__note' }, t('donate.scanNote')))
           : h('div', null,
-              h('a', { class: 'btn btn--primary donate__link', href: cfg.payUrl, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, t('donate.openKaspi')),
+              h('a', { class: 'btn btn--primary donate__link', href: payUrl, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, t('donate.openKaspi')),
               h('p', { class: 'muted donate__note' }, t('donate.mobileNote'))),
         cfg.merchant ? h('p', { class: 'muted donate__note' }, t('donate.merchant', { name: cfg.merchant })) : null,
         h('p', { class: 'muted donate__note' }, t('donate.amountNote')),
         h('p', { class: 'muted donate__note' }, t('donate.verifyNote'))));
-    } else {
-      body.push(h('p', { class: 'muted', dataset: { donate: 'unavailable' }, style: { marginTop: '12px' } }, t('donate.unavailable')));
     }
     if (verifiedAt) body.push(h('p', { class: 'donate__thanks', role: 'status', dataset: { donate: 'verified' } }, t('donate.verified', { date: fmt(verifiedAt) })));
     const box = h('input', { type: 'checkbox', id: 'donateOptOut', checked: state.optOut, disabled: !user(), dataset: { donate: 'optout' } });
