@@ -63,21 +63,21 @@ Lets only the SaudaPulse website send two messages to the extension: PING (retur
 
 ## 3. Privacy practices (Data usage)
 
-Правило: «collected» = передаётся с устройства на наш сервер. Всё, что хранится только в браузере (токен Kaspi API, заказы, каталог, себестоимость), собранным не считается.
+Правило: «collected» = передаётся с устройства на наш сервер (или через наш прокси). **Таблица исправлена 2026-11-30** по аудиту приватности (FND-050): прежняя версия отвечала «Нет» для Authentication и Website content, а это неточно. Ответы должны совпадать с таблицей данных на лендинге и с Центром доверия (`/trust/`); при расхождении правим документы, а не форму.
 
-| Категория в форме | Отметить? | Почему (по privacy.html) |
+| Категория в форме | Отметить? | Почему |
 |---|---|---|
-| Personally identifiable information | **Да** | email (аккаунт, коды входа), телефон (счета Kaspi Pay), имя участников команды |
+| Personally identifiable information | **Да** | email (аккаунт, коды входа), телефон (если указан), имена участников команды |
 | Health information | Нет | не собираем |
-| Financial and payment information | **Нет** (спорно) | данные карт не получаем; платёж идёт в Kaspi Pay. Сумма и номер счёта подписки — не платёжные данные пользователя. Если ревьюер возразит, отметить и пояснить |
-| Authentication information | **Нет** | токен Kaspi API зашифрован и хранится только локально, на сервер не передаётся. Код входа по email — обычная авторизация в наш аккаунт; если сомнительно, отметить |
-| Personal communications | **Да, если считаете обращения** | тексты обращений в поддержку (email, текст, по желанию диагностический отчёт). Чат покупателей Kaspi остаётся в браузере |
-| Location | Нет | IP фиксируется только в журнале согласий (юридическое доказательство), геолокацию не используем |
+| Financial and payment information | **Да** | при включённой сводке Telegram на наш сервер и в Telegram уходят сумма выручки за день и число заказов; данные карт мы не получаем; приём платежей в этой версии выключен |
+| Authentication information | **Да** | email-коды и сессия входа в аккаунт SaudaPulse. Токен Kaspi API расширение отправляет только на kaspi.kz; исключения: перенос на телефон идёт через наш проходной узел (relay), а файл/QR для упаковщика содержат ключ доступа к магазину |
+| Personal communications | **Да** | тексты обращений в поддержку (по умолчанию к обращению прикладывается технический отчёт). Чат покупателей Kaspi остаётся в браузере |
+| Location | Нет | геолокацию не используем; IP фиксируется только в журнале согласий |
 | Web history | Нет | историю не читаем |
-| User activity | **Да** | счётчики использования по дням без идентификаторов магазинов, счётчики состояния API |
-| Website content | **Нет** | содержимое страниц Kaspi читается и обрабатывается локально; на сервер уходят только SHA-256 хэши идентификаторов магазинов и (при включённом Telegram) цифры сводки |
+| User activity | **Да** | счётчики использования и ошибок с идентификатором аккаунта; в них может оказаться текст, который пользователь вводит в приложении |
+| Website content | **Да** | при включённой автозагрузке прайс-листа на нашем сервере создаётся файл с названиями, брендами, ценами и остатками (доступен по секретной публичной ссылке без срока хранения; пользователь может удалить его в «Мои данные»). Заказы и данные покупателей остаются в браузере |
 
-Пояснение к «Personally identifiable information»: email, phone number, team member names. Используются для аккаунта и счетов, не продаются.
+Пояснение к «Personally identifiable information»: email, телефон, имена участников команды. Используются для аккаунта; не продаются.
 
 Три сертификации (поставить все три галочки):
 - I do not sell or transfer user data to third parties, outside of the approved use cases (хостинг Supabase, Telegram по желанию пользователя, сервис отправки писем: это обработчики).
@@ -107,3 +107,31 @@ SaudaPulse is a tool for Kaspi.kz sellers; most features need a Kaspi Merchant C
 - Скриншоты 1280x800 на демо-данных, без реальных клиентов, телефонов и адресов.
 - Описание: что делает, какие данные хранятся локально, что уходит на сервер (кратко, как в политике); ссылка на политику и контакты поддержки.
 - Версия в `manifest.json` выше предыдущей; перед отправкой прогнать `node tools/build-release.mjs` и загружать `dist/kaspi-seller-hub-<версия>.zip`.
+
+## 6. Тексты карточки (черновик для вставки; проверить перед отправкой)
+
+**Название:** SaudaPulse
+
+**Short description (EN, ≤132):** Free dashboard for Kaspi.kz sellers: orders, packing, waybills and profit from several stores in one window.
+
+**Краткое описание (RU):** Бесплатный кабинет для продавцов Kaspi.kz: заказы, сборка, накладные и прибыль по нескольким магазинам в одном окне.
+
+**Detailed description (EN):**
+```
+SaudaPulse is a free tool for sellers on Kaspi.kz. It puts the orders of several stores in one window and helps with daily work:
+- orders, returns, cancellations and chat in one list;
+- packing queue with a lock against double packing, batch printing of waybills, optional parcel photos stored on your computer only;
+- sales analytics: revenue, average order, return rate, estimated profit and margin from the costs you enter, hourly sales heatmap, month-end forecast, payout calendar;
+- quality-index monitor (an estimate: Kaspi does not publish its formula) and reminders about unanswered chats;
+- price-list export and stock tracking.
+
+Free: all released features are free. Optional voluntary support via Kaspi QR; it unlocks nothing.
+
+Your data: orders, buyer data and costs are processed in your browser. The Kaspi API token is sent only to kaspi.kz; exceptions are moving a store to a phone (through our relay) and the packer file/QR, which contain store access. Our server stores your account, usage and error statistics, and, if you turn it on, the price-list file and the Telegram summary. You can export or delete your data in Settings. Full table: https://saudapulse.kz/trust/ and the privacy policy.
+
+Independent service, not affiliated with, endorsed by or sponsored by Kaspi.kz. Kaspi is a trademark of its owner.
+```
+
+**Подробное описание (RU):** то же по смыслу; взять формулировки из таблицы данных на лендинге (`#privacy`) и из `/trust/`, не усиливать (никаких «данные никогда не покидают устройство»).
+
+**Что владельцу сделать до отправки:** (1) создать тестовый аккаунт для ревьюера (вход по коду на email, нужен общий ящик) и записать видео работы на анонимизированном магазине; (2) снять скриншоты 1280x800 на демо-данных (демо-расширение собирается из `tests/e2e/mockapi.js`); (3) убедиться, что `https://saudapulse.kz/privacy` и `/trust/` опубликованы (политика всё ещё требует обновления юристом, FND-027/FND-050); (4) версия в `manifest.json` выше опубликованной (0.1.3 ещё не публиковалась); (5) загрузить `dist/kaspi-seller-hub-0.1.3.zip`.
