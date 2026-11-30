@@ -88,7 +88,7 @@ Origin refs: `NN §x` = stage report. Fix owner = task that should remediate (Ta
 | ID | Sev | Finding | Origin | Status | Owner |
 |---|---|---|---|---|---|
 | FND-060 | LOW | Ad-analytics numbers indicative; not a basis for sponsor settlement (same root cause as FND-026) | 07 §8 | ACCEPTED | — |
-| FND-061 | BLOCKER | Voluntary-support payments: no automatic payment confirmation; QR not verified as owner's merchant (relates to FND-009) | 08 §3, §7 | BLOCKER | owner |
+| FND-061 | BLOCKER | Voluntary-support payments: no automatic payment confirmation; QR not verified as owner's merchant (relates to FND-009) | 08 §3, §7 | BLOCKER | owner | **2026-11-30: owner confirmed in chat that the shipped QR (`https://qr.kaspi.kz/15150185954171325913889509439516084265809`) is theirs** (identity of the payee verified by the owner, not by us). Still open: auto-confirmation of contributions (no provider adapter) |
 | FND-062 | LOW | Donations: no amount choice, no admin tab (RPC only), static QR, policy/offer silent (extends FND-027), "days of use" local | 08 §7 | OPEN | owner/T14 |
 | FND-070 | MED | Commission is an estimate; "net profit" can only be estimated | 10 §6.1 | ACCEPTED (D-031) | — |
 | FND-071 | MED | Partial refunds not in Kaspi API data (field `refundedQty` optional, absent in real data) | 10 §6.2 | ACCEPTED limitation | — |
