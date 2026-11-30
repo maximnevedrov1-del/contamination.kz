@@ -162,7 +162,7 @@ function renderLogin(step = 'email', email = '') {
       h('div', { class: 'login' },
         h('img', { src: './icons/icon-192.png', alt: 'SaudaPulse', class: 'login__logo', width: 72, height: 72 }),
         h('h1', { class: 'login__title' }, 'SaudaPulse'),
-        h('p', { class: 'muted' }, 'Заказы Kaspi на телефоне. Данные хранятся только на этом телефоне, в зашифрованном виде.'),
+        h('p', { class: 'muted' }, 'Заказы Kaspi на телефоне. Данные хранятся на этом телефоне в зашифрованном виде; запросы к Kaspi идут через наш проходной узел.'),
         role, hintEl,
         field('Почта', input), captchaBox, send,
       ),
@@ -414,7 +414,7 @@ async function ownerStoresView() {
         render();
         ownerSync(null, { quiet: true });
       }), 'btn--block', { dataset: { action: 'connect' } }),
-      h('p', { class: 'muted small' }, 'Токен хранится только на этом телефоне, зашифрованным. На наш сервер он не отправляется и не сохраняется.'),
+      h('p', { class: 'muted small' }, 'Токен хранится на этом телефоне зашифрованным. Запросы к Kaspi проходят через наш проходной узел: токен и ответы Kaspi передаются через него. По коду он ничего не записывает; журналы платформы мы не проверяли.'),
       h('h3', null, 'Упаковщику'),
       h('p', { class: 'muted small' }, 'Упаковщик увидит только очередь сборки — без сумм, цен и прибыли. Сначала пригласите его в команду в расширении (Настройки → Команда).'),
       btn('Сделать файл для упаковщика', (e) => exportBackupFlow(e.currentTarget, 'staff'), 'btn--block', { dataset: { action: 'export-staff' } }),
@@ -504,7 +504,7 @@ async function ownerMore() {
   const st = l.freeAccess ? 'Бесплатно' : { active: 'Оплачена', trial: 'Пробный период', grace: 'Льготные дни', expired: 'Закончилась', frozen: 'Заморожена', offline: 'Нет связи', invalid: 'Ошибка лицензии' }[l.status] || l.status || '—';
   return h('div', null,
     card('Аккаунт', h('p', null, l.email || ''), h('div', { class: 'row-between' }, h('span', null, 'Подписка'), h('strong', null, st)), l.daysLeft != null && l.canUse ? h('div', { class: 'row-between' }, h('span', null, 'Осталось дней'), h('strong', null, String(l.daysLeft))) : null, l.storeLimit != null ? h('div', { class: 'row-between' }, h('span', null, 'Магазинов по тарифу'), h('strong', null, String(l.storeLimit))) : null, h('p', { class: 'muted small' }, 'Оплата и счета — в расширении SaudaPulse на компьютере.')),
-    card('Безопасность', h('p', null, 'Токены, заказы и себестоимость хранятся только на этом телефоне, зашифрованы (AES-256). Наш сервер их не получает и не хранит. Запросы к Kaspi идут через проходной узел без журнала.')),
+    card('Безопасность', h('p', null, 'Токены, заказы и себестоимость хранятся на этом телефоне в зашифрованном виде (AES-256). Запросы к Kaspi проходят через наш проходной узел: токен и ответы Kaspi передаются через него. По коду он ничего не записывает; журналы платформы мы не проверяли.')),
     card('Установить на главный экран', h('p', null, 'iPhone: Safari → «Поделиться» → «На экран Домой». Android: Chrome → меню ⋮ → «Установить приложение».')),
     btn('Выйти', () => signOut(), 'btn--block', { dataset: { action: 'logout' } }),
     btn('Выйти и стереть всё с телефона', async () => (await confirmSheet('Стереть всё?', 'Токены, заказы и настройки будут удалены с этого телефона без возможности восстановления.', 'Стереть')) && signOut({ wipe: true }), 'btn--danger btn--block'),

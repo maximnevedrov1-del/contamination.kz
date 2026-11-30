@@ -105,6 +105,29 @@ jobs:
           node catunit.js | tee out.txt
           grep -q '^ALL' out.txt
 
+  site:
+    name: Public site in Chromium (tools, Trust Center, landing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the Trust Center build checks cited tests against git history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright + Chromium
+        working-directory: kaspi-seller-hub/tests/e2e
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Build tools and Trust Center
+        run: node tools/build-tools.mjs
+      - name: Tools in the browser (RU/KZ, 40 calculator routes)
+        run: node tests/e2e/site-tools.mjs
+      - name: Trade tools in the browser (RU/KZ, 20 routes)
+        run: node tests/e2e/site-tools-trade.mjs
+      - name: Landing (RU/KZ, layout, links, structured data)
+        run: NODE_PATH="$PWD/tests/e2e/node_modules" node site-landing/source/tests/landing-free.test.mjs
+
   browser:
     name: Extension in Chromium (API mode, features, photo print)
     runs-on: ubuntu-latest
