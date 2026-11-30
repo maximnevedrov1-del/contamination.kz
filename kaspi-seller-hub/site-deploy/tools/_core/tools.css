@@ -1,0 +1,45 @@
+:root{--bg:#fff;--fg:#14202b;--muted:#5a6b7a;--line:#d8e0e7;--accent:#0b6b4f;--on-accent:#fff;--err:#b3261e;--card:#f5f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--fg:#e8eef3;--muted:#9aaab8;--line:#2a3742;--accent:#3fbf93;--on-accent:#06251b;--err:#ff8a80;--card:#18222a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+.top,main{max-width:40rem;margin:0 auto;padding:1rem}.top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+a{color:var(--accent)}.brand{font-weight:700;text-decoration:none}
+label{display:block;margin-top:.75rem;font-weight:600}input{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.actions{display:flex;gap:.5rem;margin-top:1rem}button,.button{padding:.6rem 1.1rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;display:inline-block}
+button[type=reset]{background:transparent;color:var(--accent)}
+.result,.cta{margin-top:1.5rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+dl{margin:0}.row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--line)}.row dd{margin:0;font-weight:600}.row.primary dd{font-size:1.25rem}
+.muted,.citation{color:var(--muted);font-size:.875rem}.error{color:var(--err)}.tools{list-style:none;padding:0}.tools li{padding:.75rem 0;border-bottom:1px solid var(--line)}.tools span{display:block;color:var(--muted)}
+.citation{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:.5rem}
+.files{list-style:none;padding:0;margin:.75rem 0}.files li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.files .name{overflow-wrap:anywhere}
+.files .ops{display:flex;gap:.25rem}.files button{padding:.25rem .6rem}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:transparent;color:var(--accent)}
+
+/* ---- Task 22: trade operations tools (wide layout, tables, barcode/QR/tag output, print) ---- */
+body.wide main,body.wide .top{max-width:64rem}
+textarea,select{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+input[type=file]{padding:.45rem}
+label.check{display:flex;align-items:center;gap:.5rem;font-weight:400;margin-top:.5rem}label.check input{width:auto}
+.mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.25rem .75rem}
+.table-wrap{overflow-x:auto;margin:.75rem 0}table.data{border-collapse:collapse;width:100%;font-size:.9rem}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere}table.data th{background:var(--card);position:sticky;top:0}
+.bc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem;margin-top:1rem}.bc-item{margin:0;padding:.5rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;text-align:center}
+.bc-item svg{max-width:100%;height:auto}.bc-item figcaption{font-size:.8rem;overflow-wrap:anywhere}
+.qr-out{margin-top:1rem}.qr-out svg{max-width:100%;height:auto;background:#fff;border-radius:8px}
+.checklist{list-style:none;padding:0}.cols{columns:2;padding-left:1.25rem}
+.tags{display:flex;flex-wrap:wrap;gap:3mm;margin-top:1rem}
+.tag{box-sizing:border-box;border:1px dashed #888;background:#fff;color:#000;padding:2mm;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font-family:Arial,Helvetica,sans-serif}
+.tag-name{font-weight:600;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.tag-price{font-weight:700;line-height:1;white-space:nowrap}.tag-bc{overflow:hidden}.tag-bc svg{display:block;max-width:100%;height:auto}   /* physical size comes from the svg's mm width/height: the barcode is never stretched */
+.tags--p58x40 .tag{width:58mm;height:40mm}.tags--p60x40 .tag{width:60mm;height:40mm}.tags--p100x70 .tag{width:100mm;height:70mm}.tags--pa4_3x8 .tag{width:70mm;height:37mm}
+.tags--p58x40 .tag-name,.tags--p60x40 .tag-name,.tags--pa4_3x8 .tag-name{font-size:3.3mm}.tags--p58x40 .tag-price,.tags--p60x40 .tag-price{font-size:7mm}.tags--pa4_3x8 .tag-price{font-size:6.5mm}
+.tags--p100x70 .tag-name{font-size:5mm}.tags--p100x70 .tag-price{font-size:13mm}
+.tags--pa4_3x8{display:grid;grid-template-columns:repeat(3,70mm);gap:0;justify-content:start}
+@media print{
+  .top,main>h1,main>.lead,.privacy,.citation,.cta,.related,.noprint,#trade-app>:not(.print-area){display:none!important}
+  body,body.wide main{margin:0;padding:0;max-width:none;background:#fff;color:#000}
+  .tags{display:block;margin:0;gap:0}.tag{border:0;break-after:page;page-break-after:always}
+  .tags--pa4_3x8{display:grid}.tags--pa4_3x8 .tag{break-after:auto;page-break-after:auto}
+  .bc-grid{grid-template-columns:repeat(3,1fr);margin:0}.bc-item{border:0;break-inside:avoid}
+  .qr-out svg{width:80mm;height:80mm}
+}
+.related ul,.trust{padding-left:1.25rem}.related li{margin:.25rem 0}.trust li{margin:.75rem 0}details summary{cursor:pointer;color:var(--muted);font-size:.875rem}

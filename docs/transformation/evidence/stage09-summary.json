@@ -1,0 +1,19 @@
+{
+ "requests": 319,
+ "preflights": 0,
+ "hosts": [
+  "accounts.google.com",
+  "www.google.com",
+  "update.googleapis.com",
+  "zraktrilvwrfpcbmkqwi.supabase.co",
+  "android.clients.google.com",
+  "saudapulse.kz",
+  "kaspi.kz",
+  "resources.cdn-kaspi.kz",
+  "content-autofill.googleapis.com"
+ ],
+ "extension_requests": 308,
+ "endpoints": 74,
+ "steps_ok": 26,
+ "steps_failed": []
+}

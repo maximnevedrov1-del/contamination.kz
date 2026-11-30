@@ -1,0 +1,46 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), payment=()
+
+/app/*
+  Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+
+/assets/*
+  Cache-Control: public, max-age=86400
+
+/landing-fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/app/sw.js
+  Cache-Control: no-cache
+
+/app/index.html
+  Cache-Control: no-cache
+
+/tools/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/kk/tools/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/trust/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/kk/trust/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/tools/_core/*
+  Cache-Control: public, max-age=600
+/tools/_shared/*
+  Cache-Control: public, max-age=600
+/tools/locales/*
+  Cache-Control: public, max-age=600
+/tools/_vendor/*
+  Cache-Control: public, max-age=86400

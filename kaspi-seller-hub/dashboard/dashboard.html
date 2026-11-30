@@ -81,6 +81,12 @@
         </div>
       </aside>
 
+      <!-- Voluntary support (dashboard/donate.js): permanent, lower left; opens a dialog, never gates anything. -->
+      <button type="button" class="btn support-btn" id="supportBtn" data-ux-key="btn_support" data-i18n-attr="title:donate.buttonHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span data-i18n="donate.button"></span>
+      </button>
+
       <div class="scrim" id="scrim" hidden></div>
       <div class="main">
         <header class="topbar">
@@ -131,6 +137,9 @@
         </header>
         <div class="topbar__meta"><span id="lastSync"></span><div class="progress" id="progress" hidden><div class="progress__bar"></div><span class="progress__label"></span></div></div>
 
+        <!-- The one advertising placement (dashboard/ad-banner.js). Hidden and zero-height unless the server returns ads. -->
+        <section id="adSlot" class="ad-slot" data-ad-state="idle" hidden></section>
+        <section id="qualitySlot" class="qi" hidden aria-live="polite"></section>
         <div id="banners" class="banners" aria-live="polite"></div>
         <main id="view" class="view" tabindex="-1"></main>
       </div>

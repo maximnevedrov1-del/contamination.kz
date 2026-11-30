@@ -11,6 +11,8 @@ import { h, clear, deadlineOf, urgencyOf } from '../shared/utils.js';
 import { t, formatDate, getLang } from '../shared/i18n.js';
 import { getCaptchaToken } from '../shared/captcha.js';
 import { svgIcon } from '../shared/icons.js';
+import { orderKey, unprinted, permissionsOf } from '../shared/packing-core.js';
+import { createPhotoStore, createIdbPhotoBackend, shrinkPhoto } from '../shared/packing-photos.js';
 
 const send = (type, payload) => chrome.runtime.sendMessage({ type, payload });
 const store = chrome.storage.local;
@@ -156,17 +158,43 @@ export function renderLockScreen(root, ctx) {
 export function renderPacker(root, ctx) {
   const me = ctx.state.staffInfo.active;
   const P = (ctx.state.pack ??= { current: null, lines: [], wrong: 0, startedAt: 0, flash: '', bind: null, barcodes: {}, busy: false });
+  P.meta ??= { claims: {}, printed: {}, at: 0, photoKeys: new Set() };
+  P.sel ??= new Set(); // order keys ticked for batch print
+  P.onlyUnprinted ??= false;
+  P.photos ??= createPhotoStore(createIdbPhotoBackend());
+  const perms = permissionsOf(me);
+  // colleagues' claims and printed waybills are read from the worker, at most every 4 s
+  if (Date.now() - P.meta.at > 4000) {
+    P.meta.at = Date.now();
+    Promise.all([send('ui:packMeta'), P.photos.keys().catch(() => new Set())]).then(([m, keys]) => {
+      const claims = JSON.stringify(m?.claims || {}), printed = Object.keys(m?.printed || {}).length;
+      const changed = claims !== JSON.stringify(P.meta.claims) || printed !== Object.keys(P.meta.printed).length || keys.size !== P.meta.photoKeys.size;
+      Object.assign(P.meta, { claims: m?.claims || {}, printed: m?.printed || {}, photoKeys: keys });
+      if (changed && root.isConnected) renderPacker(root, ctx);
+    });
+  }
+  const claimOf = (o) => { const c = P.meta.claims[orderKey(o.shopId, o.id)]; return c && c.until > Date.now() ? c : null; };
   const sn = ctx.settingsNow();
   // the queue: orders to assemble in the stores this packer may see, most urgent first
-  const orders = ctx
+  const allQueue = ctx
     .allOrders()
     .filter((o) => o.kind === 'order' && (o.status === 'accepted' || (o.status === 'new' && me.canAccept)) && (!me.shopIds.length || me.shopIds.includes(o.shopId)))
     .map((o) => ({ ...o, dl: deadlineOf(o, sn), urg: urgencyOf(deadlineOf(o, sn), sn) }))
     .sort((a, b) => (a.dl?.at ?? Infinity) - (b.dl?.at ?? Infinity));
-  const cur = P.current && orders.find((o) => o.shopId === P.current.shopId && o.id === P.current.id);
+  const orders = P.onlyUnprinted ? unprinted(allQueue, P.meta.printed) : allQueue;
+  const cur = P.current && allQueue.find((o) => o.shopId === P.current.shopId && o.id === P.current.id);
   if (P.current && !cur) Object.assign(P, { current: null, lines: [] }); // packed or gone
 
-  const open = (o) => {
+  const release = (o) => o && send('ui:packRelease', { shopId: o.shopId, orderId: o.id });
+  const open = async (o) => {
+    // take the order first: if a colleague already holds it, it does not open
+    const c = await send('ui:packClaim', { shopId: o.shopId, orderId: o.id });
+    if (!c?.ok) {
+      ctx.toast(c?.error === 'packLocked' ? t('pack.lockedBy', { name: c.by || '?' }) : c?.error === 'packAlready' ? t('pack.alreadyPacked') : ctx.errorText(c?.error), 'error', 6000);
+      P.meta.at = 0;
+      return renderPacker(root, ctx);
+    }
+    if (P.current && (P.current.shopId !== o.shopId || P.current.id !== o.id)) release({ shopId: P.current.shopId, id: P.current.id });
     Object.assign(P, { current: { shopId: o.shopId, id: o.id }, lines: linesOf(o), wrong: 0, startedAt: Date.now(), flash: '', bind: null });
     renderPacker(root, ctx);
   };
@@ -185,12 +213,12 @@ export function renderPacker(root, ctx) {
     code = String(code || '').trim();
     if (!code) return;
     if (!P.current) {
-      const o = orders.find((x) => codeMatchesOrder(code, x));
+      const o = allQueue.find((x) => codeMatchesOrder(code, x));
       if (!o) return flash('bad', t('pack.noOrder', { code }));
       beep(true);
       return open(o);
     }
-    const o = orders.find((x) => x.shopId === P.current.shopId && x.id === P.current.id);
+    const o = allQueue.find((x) => x.shopId === P.current.shopId && x.id === P.current.id);
     if (o && codeMatchesOrder(code, o)) return flash('ok', t('pack.sameOrder'));
     P.barcodes = (await store.get('ksh.barcodes'))['ksh.barcodes'] || {};
     const line = P.lines.find((l) => (P.barcodes[l.sku] || []).includes(code) && l.done < l.need);
@@ -234,7 +262,9 @@ export function renderPacker(root, ctx) {
       const manual = P.lines.some((l) => l.how.has('manual'));
       await send('ui:packLogAdd', { entry: { action: 'packed', shopId: o.shopId, orderId: o.id, checked: manual ? 'manual' : 'scan', wrongScans: P.wrong, seconds: (Date.now() - P.startedAt) / 1000 } });
       await send('ui:print', { items: item });
+      await release(o);
       ctx.toast(t('pack.done', { id: o.id }), 'ok');
+      P.meta.at = 0;
       Object.assign(P, { current: null, lines: [] });
       ctx.refresh();
     } finally {
@@ -247,6 +277,7 @@ export function renderPacker(root, ctx) {
     const note = ctx.promptReason ? await ctx.promptReason() : '';
     if (note == null) return;
     await send('ui:packProblem', { shopId: o.shopId, orderId: o.id, note });
+    await release(o);
     ctx.toast(t('pack.problemSent'), 'ok');
     Object.assign(P, { current: null, lines: [] });
     renderPacker(root, ctx);
@@ -271,15 +302,38 @@ export function renderPacker(root, ctx) {
       ctx.onChange();
     } }, t('staff.signOut')));
 
+  const batchPrint = async () => {
+    const items = allQueue.filter((o) => P.sel.has(orderKey(o.shopId, o.id))).map((o) => ({ shopId: o.shopId, orderId: o.id, url: o.url }));
+    if (!items.length) return;
+    const res = await send('ui:print', { items });
+    if (res?.ok === false) return ctx.toast(ctx.errorText(res.error), 'error', 6000);
+    P.sel.clear();
+    P.meta.at = 0;
+    renderPacker(root, ctx);
+  };
   const queue = h('aside', { class: 'pack__queue', 'aria-label': t('pack.queue') },
     h('div', { class: 'pack__qhead' }, t('pack.queueCount', { count: orders.length })),
+    h('div', { class: 'pack__qtools' },
+      h('label', { class: 'check small' }, h('input', { type: 'checkbox', checked: P.onlyUnprinted, dataset: { field: 'onlyUnprinted' }, onchange: (e) => ((P.onlyUnprinted = e.target.checked), renderPacker(root, ctx)) }), t('pack.onlyUnprinted')),
+      perms.batchPrint
+        ? h('button', { type: 'button', class: 'btn btn--sm', dataset: { action: 'batch-print' }, disabled: !P.sel.size, onclick: batchPrint }, t('pack.printSelected', { count: P.sel.size }))
+        : null),
     orders.length
-      ? h('ul', { class: 'pack__list' }, orders.map((o) => h('li', null,
-          h('button', { type: 'button', class: ['pack__qitem', cur && cur.id === o.id && cur.shopId === o.shopId && 'is-current', (o.urg === 'soon' || o.urg === 'overdue') && 'is-hot'], dataset: { order: o.id }, onclick: () => open(o) },
-            h('span', { class: 'pack__qid' }, o.id),
-            h('span', { class: 'pack__qmeta' }, ctx.storeChip(o.shopId), ' ', o.status === 'new' ? h('span', { class: 'badge badge--info' }, t('status.new')) : null),
-            o.dl ? h('span', { class: ['pack__qdl', (o.urg === 'soon' || o.urg === 'overdue') && 'neg'] }, (o.urg === 'soon' || o.urg === 'overdue') ? svgIcon('fire', { size: 12 }) : null, formatDate(new Date(o.dl.at).toISOString(), 'time')) : null,
-          ))))
+      ? h('ul', { class: 'pack__list' }, orders.map((o) => {
+          const k = orderKey(o.shopId, o.id);
+          const claim = claimOf(o);
+          const lockedByOther = claim && claim.by !== (me.email || '').toLowerCase() && claim.by !== me.email;
+          return h('li', null,
+            perms.batchPrint ? h('input', { type: 'checkbox', class: 'pack__sel', checked: P.sel.has(k), 'aria-label': t('pack.select'), dataset: { select: o.id }, onchange: (e) => (e.target.checked ? P.sel.add(k) : P.sel.delete(k), renderPacker(root, ctx)) }) : null,
+            h('button', { type: 'button', class: ['pack__qitem', cur && cur.id === o.id && cur.shopId === o.shopId && 'is-current', (o.urg === 'soon' || o.urg === 'overdue') && 'is-hot', lockedByOther && 'is-locked'], dataset: { order: o.id, locked: lockedByOther ? '1' : '' }, disabled: !!lockedByOther, onclick: () => open(o) },
+              h('span', { class: 'pack__qid' }, o.id),
+              h('span', { class: 'pack__qmeta' }, ctx.storeChip(o.shopId), ' ', o.status === 'new' ? h('span', { class: 'badge badge--info' }, t('status.new')) : null,
+                lockedByOther ? h('span', { class: 'badge badge--warn', dataset: { badge: 'claim' } }, t('pack.lockedBy', { name: claim.name || '?' })) : null,
+                P.meta.printed[k] ? h('span', { class: 'badge badge--ok', dataset: { badge: 'printed' } }, t('pack.printed')) : null,
+                P.meta.photoKeys.has(k) ? h('span', { class: 'badge', dataset: { badge: 'photo' } }, '📷') : null),
+              o.dl ? h('span', { class: ['pack__qdl', (o.urg === 'soon' || o.urg === 'overdue') && 'neg'] }, (o.urg === 'soon' || o.urg === 'overdue') ? svgIcon('fire', { size: 12 }) : null, formatDate(new Date(o.dl.at).toISOString(), 'time')) : null,
+            ));
+        }))
       : h('p', { class: 'muted pack__empty' }, t('pack.queueEmpty')));
 
   let work;
@@ -296,7 +350,7 @@ export function renderPacker(root, ctx) {
         h('h2', null, t('pack.order', { id: cur.id })), ctx.storeChip(cur.shopId),
         cur.dl ? h('span', { class: ['badge', (cur.urg === 'soon' || cur.urg === 'overdue') ? 'badge--danger' : 'badge--info'] }, t('pack.until', { time: formatDate(new Date(cur.dl.at).toISOString(), 'datetime') })) : null,
         h('span', { class: 'grow' }),
-        h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: () => (Object.assign(P, { current: null, lines: [] }), renderPacker(root, ctx)) }, t('common.close'))),
+        h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: () => (release(cur), Object.assign(P, { current: null, lines: [] }), renderPacker(root, ctx)) }, t('common.close'))),
       P.flash ? h('div', { class: `pack__flash pack__flash--${P.flash}`, role: 'status' }, P.flashText) : null,
       P.bind ? h('div', { class: 'pack__bind', role: 'dialog', 'aria-label': t('pack.bindTitle') },
         h('b', null, t('pack.bindTitle')), h('span', { class: 'muted small' }, ` ${P.bind.code}`),
@@ -322,6 +376,23 @@ export function renderPacker(root, ctx) {
               renderPacker(root, ctx);
             } }, t('pack.manual'))
           : h('span', { class: 'pack__ok' }, '✓')))),
+      h('div', { class: 'pack__photo' },
+        h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, id: 'packPhotoInput', dataset: { field: 'packPhoto' }, onchange: async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
+          try {
+            const r = await P.photos.put({ shopId: cur.shopId, orderId: cur.id, blob: await shrinkPhoto(f), by: me.name });
+            if (!r.ok) throw Object.assign(new Error(r.error), { code: r.error });
+            P.meta.photoKeys.add(orderKey(cur.shopId, cur.id));
+            ctx.toast(t('pack.photoSaved'), 'ok');
+          } catch (err) {
+            ctx.toast(t('pack.photoFail'), 'error', 6000);
+          }
+          renderPacker(root, ctx);
+        } }),
+        h('button', { type: 'button', class: 'btn btn--sm', dataset: { action: 'pack-photo' }, onclick: () => document.getElementById('packPhotoInput').click() }, P.meta.photoKeys.has(orderKey(cur.shopId, cur.id)) ? t('pack.photoRetake') : t('pack.photoTake')),
+        h('span', { class: 'muted small' }, t('pack.photoLocal'))),
       h('div', { class: 'pack__actions' },
         h('button', { type: 'button', class: 'btn btn--ghost', dataset: { action: 'pack-problem' }, onclick: () => problem(cur) }, t('pack.problem')),
         h('span', { class: 'grow' }),
@@ -378,7 +449,7 @@ export function teamCard(ctx) {
         } }, t('team.copy')),
         h('a', { class: 'btn btn--sm', href: `https://wa.me/?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'),
         h('a', { class: 'btn btn--sm', href: `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener' }, 'Telegram'),
-        h('a', { class: 'btn btn--sm', href: `mailto:${ui.lastInvite.email}?subject=${encodeURIComponent(t('team.mailSubject'))}&body=${encodeURIComponent(text)}` }, t('team.byMail'))));
+        h('a', { class: 'btn btn--sm', href: `mailto:${encodeURIComponent(ui.lastInvite.email)}?subject=${encodeURIComponent(t('team.mailSubject'))}&body=${encodeURIComponent(text)}` }, t('team.byMail'))));
     }
     // the team
     if (ui.list == null) body.append(h('p', { class: 'muted' }, t('common.loading')));

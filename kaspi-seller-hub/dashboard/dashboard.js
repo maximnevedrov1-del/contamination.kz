@@ -5,6 +5,7 @@
  * Data comes from the service worker (ui:* messages) and chrome.storage; nothing
  * here talks to Kaspi directly. Every visible string goes through t().
  */
+import { PAYMENTS_ENABLED } from '../shared/payments-switch.js';
 import {
   initI18n,
   t,
@@ -27,8 +28,15 @@ import { startUx } from './ux-wire.js';
 import { legalUrl, SUPPORT } from '../shared/billing-config.js';
 import { getCaptchaToken } from '../shared/captcha.js';
 import { createCatalogView, copyText } from './catalog-view.js';
+import { mountAdBanner } from './ad-banner.js';
+import { mountQualityWidget } from './quality-widget.js';
+import { mountDonate } from './donate.js';
+import { financeSection } from './finance-view.js';
+import { summarize, previousPeriod, comparePeriods, abcAnalysis, rankProducts, financeCsv, fromMinor, dayKey as tzDayKey, addDays, isDayKey, DEFAULT_TZ } from '../shared/finance.js';
+import { getFinance, saveFinance } from '../shared/finance-store.js';
 import { FEATURES } from '../shared/features.js';
 import { svgIcon } from '../shared/icons.js';
+import { phoneTransferCard } from './phone-transfer.js';
 import { renderLockScreen, renderPacker, teamCard, warehouseCard, journalCard } from './staff-view.js';
 import { getChat, countInvoices, clearInvoices, onKeyChange, KEYS, getCosts, setPickList, getPhotos, getCatalog, withSnapshots } from '../shared/storage.js';
 import { photoFor, isAllowedPhoto, fileToPhoto } from '../shared/photos.js';
@@ -58,10 +66,11 @@ import {
   productKey,
 } from '../shared/utils.js';
 import { lineChart, barChart } from './charts.js';
+import { analyticsExtra } from './analytics-extra.js';
 import { bannerFrom, expiryNotice } from '../shared/notices.js';
 import { statusBanner, supportCard, unreadAnswers, getCsat } from './support-view.js';
 import { npsCard, exitCard } from './feedback-view.js';
-import { storeMeter, needsUpsell, openUpsell, openCancelFlow, planNotice, telegramCard } from './growth-view.js';
+import { storeMeter, needsUpsell, openUpsell, openCancelFlow, planNotice, telegramCard, myDataCard } from './growth-view.js';
 import { onboardingCard, ownerInstructions, markStep, getOnboarding, ONBOARD_KEY } from './onboarding.js';
 
 /* ===================================================================== */
@@ -94,6 +103,9 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+/** The single advertising placement (dashboard/ad-banner.js); null until the page is wired. Never awaited by business code. */
+let adBanner = null;
+let donate = null;
 const send = (type, payload) => chrome.runtime.sendMessage({ type, payload });
 
 // page crashes go to the local journal for support (shared/errorlog.js)
@@ -595,16 +607,24 @@ function onTableKey(e, route, rows) {
   }
 }
 
-/** Open the order/return in its store tab. Scraped links are used only on the store's own https origin. */
-function openItem(row) {
+/** The payment QR from the server config: an https or inline image only (null otherwise). */
+const safeQrUrl = (u) => (typeof u === 'string' && /^(https:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml);base64,)/i.test(u.trim()) ? u.trim() : null);
+
+/** A scraped order link, only on the store's own https origin (null otherwise). */
+function safeItemUrl(row) {
   const origin = stores()[row.shopId]?.origin;
-  let url = null;
   try {
     const u = new URL(row.url);
-    if (u.protocol === 'file:' ? origin === 'file://' : (u.protocol === 'https:' || u.hostname === 'localhost') && u.origin === origin) url = u.href;
+    if (u.protocol === 'file:' ? origin === 'file://' : (u.protocol === 'https:' || u.hostname === 'localhost') && u.origin === origin) return u.href;
   } catch {
     /* no or invalid link */
   }
+  return null;
+}
+
+/** Open the order/return in its store tab. Scraped links are used only on the store's own https origin. */
+function openItem(row) {
+  const url = safeItemUrl(row);
   if (url) chrome.tabs.create({ url });
   else send('ui:openStore', { shopId: row.shopId });
 }
@@ -656,7 +676,7 @@ function exportRows(route, list) {
       t(`payment.${r.paymentStatus}`),
       (r.entries || []).map((e) => `${e.name || e.category || ''}${e.sku ? ` [${e.sku}]` : ''} × ${e.quantity || 1}`).join(' | '),
       (r.entries || []).reduce((n, e) => n + (e.quantity || 1), 0) || '',
-      p?.complete ? Math.round(p.profit) : '',
+      p?.complete ? p.profit.toFixed(2).replace('.', ',') : '',
       reasonText(r.reason),
     ].map(cell).join(';');
   });
@@ -695,8 +715,21 @@ function openPhoto(sku, name, onSaved) {
     clear(preview).append(isAllowedPhoto(value) ? h('img', { src: value, alt: name || sku }) : h('span', { class: 'muted' }, photoOf(sku) && !value ? t('photo.fromCatalog') : t('photo.none')));
     if (!value && photoOf(sku)) preview.prepend(h('img', { src: photoOf(sku), alt: name || sku }));
   };
-  const url = h('input', { class: 'input', type: 'url', placeholder: 'https://resources.cdn-kaspi.kz/…', value: value.startsWith('data:') ? '' : value, oninput: (e) => {
+  // a link to the product page on kaspi.kz (…/shop/p/…-123456/) → the worker finds its main photo
+  const isProductPage = (v) => /^https:\/\/(www\.)?kaspi\.kz\/shop\/p\//i.test(v);
+  let lookup = 0;
+  const url = h('input', { class: 'input', type: 'url', placeholder: 'https://kaspi.kz/shop/p/…', dataset: { field: 'photo-url' }, value: value.startsWith('data:') ? '' : value, oninput: async (e) => {
     const v = e.target.value.trim();
+    if (isProductPage(v)) {
+      const n = ++lookup;
+      err.hidden = false;
+      err.textContent = t('photo.looking');
+      const res = await send('ui:photoFromLink', { link: v });
+      if (n !== lookup) return; // typed again meanwhile
+      if (res?.ok) (value = res.url), (err.hidden = true), showPreview();
+      else err.textContent = errorText(res?.error);
+      return;
+    }
     err.hidden = !v || isAllowedPhoto(v);
     err.textContent = t('errors.photoNotAllowed');
     if (!v || isAllowedPhoto(v)) (value = v), showPreview();
@@ -784,7 +817,7 @@ function openOrder(r) {
           ))
         : h('p', { class: 'muted' }, t('order.noItems')),
       h('div', { class: 'dialog__actions' },
-        r.url && h('a', { class: 'btn btn--ghost', href: r.url, target: '_blank', rel: 'noopener' }, t('order.openKaspi')),
+        safeItemUrl(r) && h('a', { class: 'btn btn--ghost', href: safeItemUrl(r), target: '_blank', rel: 'noopener' }, t('order.openKaspi')),
         h('span', { class: 'grow' }),
         h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, t('common.close')),
         r.status === 'new' && act('order.accept', () => doAccept(item)),
@@ -920,27 +953,13 @@ async function openPickList(allRows) {
 /* View: products & cost prices                                           */
 /* ===================================================================== */
 
-/** Products sold in the period (from order contents), with cost, commission and profit. */
+/** Products sold in the period (completed sales, from order contents), with cost, commission and profit — the same numbers as the Finance block (shared/finance.js). */
 function productRows() {
-  const map = new Map();
-  for (const r of sectionRows('orders')) {
-    if (!r.entries?.length || r.kind !== 'order' || ['cancelled', 'returned'].includes(r.status)) continue;
-    for (const e of r.entries) {
-      const k = productKey(e);
-      const p = map.get(k) || { key: k, sku: e.sku, name: e.name, category: e.category, units: 0, revenue: 0, shops: new Set() };
-      p.units += e.quantity || 1;
-      p.revenue += e.total ?? (e.price || 0) * (e.quantity || 1);
-      p.shops.add(r.shopId);
-      map.set(k, p);
-    }
-  }
   const prof = settingsNow().profit;
-  return [...map.values()].map((p) => {
+  return financeCompute().sum.products.map((p) => {
     const cost = state.costs[p.sku];
-    const pct = commissionPct(p.category, prof);
-    const known = Number.isFinite(cost) && pct != null;
-    const profit = known ? p.revenue - cost * p.units - (p.revenue * pct) / 100 : null;
-    return { ...p, cost, pct, profit, margin: known && p.revenue ? profit / p.revenue : null };
+    return { key: p.key, sku: p.sku, name: p.name, category: p.category, units: p.units, revenue: fromMinor(p.revenue), shops: new Set(p.shops), cost, pct: commissionPct(p.category, prof),
+      profit: p.contribution == null ? null : fromMinor(p.contribution), margin: p.margin };
   });
 }
 
@@ -1137,25 +1156,48 @@ function computeAnalytics() {
   };
 }
 
-/** Profit over orders that have contents; incomplete ones (missing cost/commission) are counted, not guessed. */
+/* ---- Finance (Stage 10): one calculation for the KPIs, the Finance block, the products table and the export ---- */
+function financePeriod() {
+  const tz = state.fin?.tz || DEFAULT_TZ;
+  const f = state.filters;
+  if (f.preset === 'custom' && isDayKey(f.from) && isDayKey(f.to) && f.from <= f.to) return { from: f.from, to: f.to, tz };
+  const days = Number(f.preset === 'custom' ? 30 : f.preset) || 30;
+  const to = tzDayKey(Date.now(), tz);
+  return { from: addDays(to, -(days - 1)), to, tz };
+}
+/** Every order of the selected stores (orders + returns + refusals sections), each tagged with its store. */
+const financeOrders = () => filteredStores().flatMap((s) => ['orders', 'returns', 'refusals'].flatMap((sec) => (state.data.snapshots[s.id]?.sections?.[sec]?.items || []).map((it) => ({ ...it, shopId: s.id }))));
+function financeCompute() {
+  const per = financePeriod();
+  const shopIds = filteredStores().map((s) => s.id);   // always the stores actually shown: expenses and orders of other (disabled / not allowed) stores never leak in
+  const includeUnassigned = state.filters.shopId === 'all';
+  const common = { orders: financeOrders(), costs: state.costs || {}, profit: settingsNow().profit || {}, expenses: state.fin?.expenses || [], taxPct: state.fin?.taxPct ?? null, tz: per.tz, shopIds, includeUnassigned };
+  const sum = summarize({ ...common, from: per.from, to: per.to });
+  const pp = previousPeriod(per.from, per.to);
+  const prev = summarize({ ...common, from: pp.from, to: pp.to });
+  return { sum, prev, cmp: comparePeriods(sum, prev), abcRev: abcAnalysis(sum.products, 'revenue'), abcProfit: abcAnalysis(sum.products, 'contribution'), rank: rankProducts(sum.products, 10) };   // recomputed on every call: it is cheap and can never be stale
+}
+/** Profit over completed orders whose inputs are ALL known; the rest are counted, never guessed (see shared/finance.js). */
 function computeProfit() {
-  const rows = sectionRows('orders');
-  const per = {};
-  let profit = 0;
-  let revenue = 0;
-  let complete = 0;
-  let total = 0;
-  for (const r of rows) {
-    const p = orderProfit(r, state.costs, settingsNow().profit);
-    if (!p) continue;
-    total++;
-    if (!p.complete) continue;
-    complete++;
-    profit += p.profit;
-    revenue += p.revenue;
-    per[r.shopId] = (per[r.shopId] || 0) + p.profit;
-  }
-  return { profit: complete ? profit : null, margin: complete && revenue ? profit / revenue : null, complete, total, per };
+  const F = financeCompute();
+  const s = F.sum;
+  return {
+    profit: s.coverage.complete ? fromMinor(s.totals.contribution) : null,
+    margin: s.coverage.complete ? s.totals.contributionMargin : null,
+    complete: s.coverage.complete,
+    total: s.coverage.total,
+    per: Object.fromEntries(s.stores.filter((x) => x.coverage.complete).map((x) => [x.shopId, fromMinor(x.contribution)])),
+    fin: F,
+  };
+}
+
+function downloadFinanceCsv() {
+  const F = financeCompute();
+  const csv = financeCsv(F.sum, { sep: ';' });
+  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })), download: `saudapulse-finance-${F.sum.period.from}_${F.sum.period.to}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
 }
 
 /** A chart card with a chart/table toggle (table = accessible alternative). */
@@ -1220,9 +1262,21 @@ function viewAnalytics() {
     kpi(t('analytics.returnRate'), formatPercent(A.kpi.returnRate), t('nav.returns'), openList('returns')),
     kpi(t('analytics.refusalRate'), formatPercent(A.kpi.refusalRate), t('nav.refusals'), openList('refusals')),
     kpi(t('analytics.conversion'), formatPercent(A.kpi.conversion, 2), A.kpi.conversion == null ? t('analytics.conversionNA') : t('analytics.conversionHint')),
-    kpi(t('analytics.profit'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
+    kpi(t('finance.contribution'), formatMoney(A.profit.profit), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
     kpi(t('analytics.margin'), formatPercent(A.profit.margin), A.profit.total ? t('analytics.profitCoverage', { complete: A.profit.complete, total: A.profit.total }) : t('analytics.profitNA')),
   );
+
+  const finBlock = financeSection({
+    t, sum: A.profit.fin.sum, prev: A.profit.fin.prev, cmp: A.profit.fin.cmp, abcRev: A.profit.fin.abcRev, abcProfit: A.profit.fin.abcProfit, rank: A.profit.fin.rank,
+    fin: state.fin || { expenses: [], taxPct: null, tz: DEFAULT_TZ }, profitSettings: settingsNow().profit || {},
+    fmt: { formatMoney, formatPercent, formatNumber, storeName, stores: filteredStores().map((s) => ({ id: s.id, name: storeName(s.id) })) },
+    actions: {
+      today: tzDayKey(Date.now(), state.fin?.tz || DEFAULT_TZ),
+      exportCsv: downloadFinanceCsv,
+      saveFinance: async (v) => { state.fin = await saveFinance(v); renderView(); },
+      saveProfit: (patch) => updateSettings({ profit: { ...settingsNow().profit, ...patch, byCategory: { ...(settingsNow().profit?.byCategory || {}) } } }, { silent: true }),
+    },
+  });
 
   const hasSeries = A.series.some((p) => p.revenue);
   const xFmt = (d) => formatDate(d, 'short');
@@ -1326,7 +1380,12 @@ function viewAnalytics() {
   const byRevenue = [...A.products].sort((a, b) => compareValues(b.revenue, a.revenue)).slice(0, 10);
   const byReturns = A.products.filter((p) => p.returnRate != null).sort((a, b) => b.returnRate - a.returnRate).slice(0, 10);
 
-  return h('div', null, kpis, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)));
+  const stores = filteredStores();
+  const range = dateRange();
+  const allOrders = stores.flatMap((s) => state.data.snapshots[s.id]?.sections?.orders?.items || []);
+  const extra = analyticsExtra({ orders: allOrders, rangeOrders: allOrders.filter((o) => inRange(o.date, range)), profit: settingsNow().profit });
+
+  return h('div', null, kpis, finBlock, lines, bars, profitCard, h('div', { class: 'grid-2' }, productTable(t('analytics.topByRevenue'), byRevenue), productTable(t('analytics.topByReturns'), byReturns)), extra);
 }
 
 /* ===================================================================== */
@@ -1695,6 +1754,7 @@ function viewSettings() {
     warehouseCard(staffCtx()),
     journalCard(staffCtx()),
     state.data.license?.status && !['unconfigured', 'loggedOut'].includes(state.data.license.status) ? telegramCard(tgCtx()) : null,
+    state.data.license?.status && !['unconfigured', 'loggedOut'].includes(state.data.license.status) ? myDataCard({ toast, errorText, rerender: () => location.reload() }) : null,
     card(t('settings.notifications'), null, notif('newOrders', 'settings.notifyNewOrders'), notif('deadlines', 'settings.notifyDeadlines'), notif('newMessages', 'settings.notifyNewMessages'), notif('returns', 'settings.notifyReturns')),
     card(
       t('backup.title'),
@@ -1735,6 +1795,7 @@ function viewSettings() {
       ),
       h('p', { class: 'muted small' }, t('backup.note')),
     ),
+    phoneTransferCard({ t, send, toast, errorText, reload: loadState }),
     card(
       t('settings.data'),
       t('settings.invoicesStored', { count: state.invoiceCount }),
@@ -2119,7 +2180,7 @@ function openTerms() {
               type: 'button',
               class: 'btn btn--ghost',
               onclick: async () => {
-                await send('ui:billingLogout');
+                await send('ui:billingLogout'); donate?.refresh();
                 closeTerms();
                 await loadState();
               },
@@ -2168,8 +2229,7 @@ const memo = {
  * @returns {'blocking'|'show'|null}
  */
 function payMode(lic) {
-  if (!lic || ['unconfigured', 'loggedOut', 'offline', 'invalid', 'clock', 'frozen'].includes(lic.status)) return null;
-  if (lic.status === 'expired') return 'blocking';
+  if (!lic || lic.freeAccess || ['unconfigured', 'loggedOut', 'offline', 'invalid', 'clock', 'frozen'].includes(lic.status)) return null; // free access: no payment prompts, nothing blocks
   const inv = lic.pendingInvoice;
   if (!inv) return null;
   if (inv.kind === 'addon' && memo.get('ksh.payShown.addon') !== `${inv.id}:${inv.amount}`) return 'show';
@@ -2198,8 +2258,7 @@ function rememberShown(lic) {
 function openPay(blocking = false) {
   const dlg = $('payDialog');
   pay.open = true;
-  pay.blocking = blocking || state.data?.license?.status === 'expired';
-  if (state.data?.license?.status === 'expired') send('ui:trackFunnel', { event: 'trial_expired_view' }).catch(() => {});
+  pay.blocking = !!blocking && !state.data?.license?.freeAccess;
   renderPay();
   if (!dlg.open) dlg.showModal();
   rememberShown(state.data.license);
@@ -2268,8 +2327,8 @@ function renderPay() {
           h('div', { class: 'pay__details' }, t('pay.details', { id: inv.id, stores: inv.stores })),
           invoiceNumber(inv.id),
           h('p', { class: 'muted pay__hint', dataset: { block: 'pay-hint' } }, t('notices.payHint')),
-          lic.payment?.qr_url
-            ? h('img', { class: 'pay__qr', src: lic.payment.qr_url, alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' })
+          safeQrUrl(lic.payment?.qr_url)
+            ? h('img', { class: 'pay__qr', src: safeQrUrl(lic.payment.qr_url), alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' })
             : h('div', { class: 'pay__noqr' }, t('pay.noQr')),
           h('p', { class: 'pay__instr' }, lic.payment?.instructions || t('pay.defaultInstr', { amount: formatMoney(inv.amount) })),
           h(
@@ -2305,7 +2364,7 @@ function renderPay() {
             type: 'button',
             class: 'btn btn--ghost',
             onclick: async () => {
-              await send('ui:billingLogout');
+              await send('ui:billingLogout'); donate?.refresh();
               closePay();
               await loadState();
             },
@@ -2341,7 +2400,12 @@ function tgCtx() {
       if (state.route === 'settings') renderView();
     });
   }
-  return { tg: state.tg, ui: tgUi, toast, errorText, rerender: () => renderView(), onTg: (tg) => ((state.tg = tg), renderView()) };
+  if (state.tgPrefs === undefined) {
+    state.tgPrefs = null;
+    send('ui:tgPrefs').then((r) => { state.tgPrefs = r?.ok ? r.prefs : null; if (state.route === 'settings') renderView(); });
+  }
+  const stores = Object.entries(state.data.settings?.stores || {}).filter(([, s]) => s.enabled).map(([id, s]) => [id, s.alias || s.name || id]);
+  return { tg: state.tg, prefs: state.tgPrefs, stores, onPrefs: (p) => ((state.tgPrefs = p), renderView()), ui: tgUi, toast, errorText, rerender: () => renderView(), onTg: (tg) => ((state.tg = tg), renderView()) };
 }
 
 /** «Разморозить» / «Возобновить подписку». */
@@ -2353,8 +2417,64 @@ async function resumeSubscription() {
 }
 
 /** Account page: the plan, a running discount, «перейти на Старт» planned, «Отменить подписку». */
+/** «Поддержать проект» (Stage 04): the server says whether ads are shown; nothing here limits any function. */
+function supporterCard(lic) {
+  if (!lic || ['loggedOut', 'unconfigured'].includes(lic.status)) return null;
+  if (state.supEnt === undefined && !state.supLoading) {
+    state.supLoading = true;
+    send('ui:supporterGet', { force: true }).then((r) => { state.supEnt = r?.ok ? r.entitlements : null; })
+      .catch(() => { state.supEnt = null; }).finally(() => { state.supLoading = false; if (state.route === 'account') renderView(); });
+  }
+  const e = state.supEnt;
+  if (!e) return null;
+  const ui2 = (state.supUi ??= { months: 1, msg: '' });
+  const act = (type, payload) => run(async () => {
+    const r = await send(type, payload);
+    if (r?.ok) { state.supEnt = r.entitlements; ui2.msg = ''; adBanner?.refresh(); donate?.refresh(); } else { const k = `account.supporter.err.${r?.error}`; ui2.msg = hasKey(k) ? t(k) : errorText(r?.error); }
+    renderView();
+    return r;
+  });
+  const inv = e.pendingInvoice;
+  const price = formatMoney(e.priceMonth);
+  const body = [];
+  if (e.adFree) {
+    body.push(h('p', null, h('span', { class: 'badge badge--ok' }, t('account.supporter.active')), ' ', t(e.cancelAt ? 'account.supporter.endsCancelled' : 'account.supporter.until', { date: formatDate(e.endsAt) })));
+    body.push(h('p', { class: 'muted' }, t('account.supporter.same')));
+  } else {
+    body.push(h('p', null, t(e.status === 'expired' ? 'account.supporter.expired' : 'account.supporter.free', { price })));
+    body.push(h('p', { class: 'muted' }, t('account.supporter.same')));
+  }
+  if (inv) {
+    body.push(h('div', { class: 'pending-invoice__body' },
+      h('div', null,
+        h('p', null, t('account.supporter.invoice', { amount: formatMoney(inv.amount), months: inv.months })),
+        h('p', { class: 'muted' }, t('notices.payHint')),
+        lic.payment?.instructions && h('p', { class: 'pending-invoice__instr' }, lic.payment.instructions),
+        h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+          h('button', { type: 'button', class: 'btn', disabled: ui.busy, onclick: () => act('ui:supporterGet', { force: true }) }, t('account.checkStatus')),
+          h('button', { type: 'button', class: 'btn btn--ghost btn--danger', disabled: ui.busy, onclick: () => act('ui:supporterCancel') }, t('account.supporter.cancelInvoice'))),
+      ),
+      safeQrUrl(lic.payment?.qr_url) && h('img', { class: 'pending-invoice__qr', src: safeQrUrl(lic.payment.qr_url), alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' })));
+  } else if (PAYMENTS_ENABLED && e.paymentsEnabled) {
+    const months = [1, 3, 6, 12].filter((m) => m <= e.maxMonths);
+    const sel = h('select', { class: 'input', 'aria-label': t('account.supporter.months'), onchange: (ev) => { ui2.months = Number(ev.target.value); renderView(); } },
+      ...months.map((m) => h('option', { value: String(m), selected: m === ui2.months }, t('account.supporter.monthsOpt', { count: m, amount: formatMoney(e.priceMonth * m) }))));
+    body.push(h('div', { class: 'field', style: { justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' } }, sel,
+      h('button', { type: 'button', class: 'btn btn--primary', disabled: ui.busy, dataset: { action: 'supporter-subscribe' }, onclick: () => act('ui:supporterCreate', { months: ui2.months }) },
+        t(e.adFree ? 'account.supporter.extend' : 'account.supporter.subscribe'))));
+  } else {
+    body.push(h('p', { class: 'muted', dataset: { block: 'supporter-unavailable' } }, t('account.supporter.unavailable')));
+  }
+  if (e.adFree && !e.cancelAt) body.push(h('button', { type: 'button', class: 'btn btn--ghost btn--sm', disabled: ui.busy, onclick: () => act('ui:supporterCancel') }, t('account.supporter.cancel')));
+  if (e.adFree && e.cancelAt) body.push(h('button', { type: 'button', class: 'btn btn--sm', disabled: ui.busy, onclick: () => act('ui:supporterResume') }, t('account.supporter.resume')));
+  if (ui2.msg) body.push(h('p', { class: 'muted', role: 'status' }, ui2.msg));
+  return h('section', { class: 'card', dataset: { card: 'supporter' } },
+    h('div', { class: 'card__header' }, h('div', null, h('h2', { class: 'card__title' }, t('account.supporter.title')), h('div', { class: 'card__sub' }, t('account.supporter.sub', { price })))),
+    h('div', { class: 'card__body' }, ...body));
+}
+
 function subscriptionCard(lic) {
-  if (!['active', 'grace', 'frozen'].includes(lic.status) || !lic.paidUntil) return null;
+  if (lic.freeAccess || !['active', 'grace', 'frozen'].includes(lic.status) || !lic.paidUntil) return null; // free access: no cancel / freeze / discount flows
   const pr = lic.pricing || {};
   const name = lic.plan === 'start' ? t('plan.start', { price: formatMoney(pr.start_price || 12000) }) : t('plan.multi', { price: formatMoney(pr.base_price || 20000), stores: pr.base_stores || 3, extra: formatMoney(pr.extra_store_price || 5000) });
   const disc = lic.discount?.pct > 0 ? h('p', { dataset: { block: 'discount' } }, '🎁 ', t('plan.discount', { pct: lic.discount.pct, count: lic.discount.left })) : null;
@@ -2375,7 +2495,7 @@ let openConnectDialog = () => {};
 function addStore() {
   const lic = state.data?.license;
   const used = enabledStores().length;
-  if (!needsUpsell(lic, used)) return openConnectDialog();
+  if (!PAYMENTS_ENABLED || !needsUpsell(lic, used)) return openConnectDialog();   // payments off: never an upsell / invoice window
   openUpsell({
     lic,
     used,
@@ -2498,6 +2618,7 @@ function viewAccount() {
               onsubmit: async (e) => {
                 e.preventDefault();
                 const res = await run(() => send('ui:billingVerify', { email: ui.email, code: codeInput.value, consent: ui.consent }));
+                donate?.refresh();
                 if (res?.ok) {
                   state.acct = null;
                   await loadState();
@@ -2521,14 +2642,14 @@ function viewAccount() {
   const days = until ? Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / 86400000)) : 0;
   const statusBadge = h(
     'span',
-    { class: ['badge', lic.status === 'active' ? 'badge--ok' : lic.status === 'trial' ? 'badge--info' : 'badge--danger'] },
-    t(`account.status.${lic.status}`, { date: until ? formatDate(until) : '' }),
+    { class: ['badge', lic.freeAccess || lic.status === 'active' ? 'badge--ok' : lic.status === 'trial' ? 'badge--info' : 'badge--danger'] },
+    lic.freeAccess ? t('account.freeAccess') : t(`account.status.${lic.status}`, { date: until ? formatDate(until) : '' }),
   );
   const used = enabledStores().length;
   const statusCard = card(
     t('account.title'),
     lic.email ? t('account.loggedInAs', { email: lic.email }) : null,
-    h('div', { class: 'field' }, h('div', null, statusBadge, ' ', (lic.status === 'trial' || lic.status === 'active') && h('span', { class: 'muted' }, t('account.daysLeft', { count: days }))), h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => run(async () => (await send('ui:billingLogout'), await loadState())) }, t('account.logout'))),
+    h('div', { class: 'field' }, h('div', null, statusBadge, ' ', !lic.freeAccess && (lic.status === 'trial' || lic.status === 'active') && h('span', { class: 'muted' }, t('account.daysLeft', { count: days }))), h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => run(async () => (await send('ui:billingLogout'), await loadState())) }, t('account.logout'))),
     lic.storeLimit != null && h('div', { class: ['muted', used > lic.storeLimit && 'neg'] }, t('account.storeUsage', { used, limit: lic.storeLimit })),
   );
 
@@ -2555,6 +2676,8 @@ function viewAccount() {
       ),
       h('label', { class: 'check' }, t('account.phoneLabel'), h('input', { class: 'input', type: 'tel', autocomplete: 'tel', placeholder: t('account.phonePlaceholder'), value: ui.phone, style: { width: '190px' }, dataset: { fkey: 'acct-phone' }, oninput: (e) => (ui.phone = e.target.value) })),
     ),
+    // a confirmed phone (Telegram «Поделиться номером», 031_phone_verified.sql) lets a payment confirm itself
+    h('div', { class: 'muted', dataset: { fkey: 'acct-phone-verified' } }, lic.phoneVerified ? t('account.phoneVerified') : t('account.phoneVerifyHint')),
     h('div', { class: 'muted' }, extraCount ? t('account.priceLine', { base: formatMoney(pr.base_price), baseStores: pr.base_stores, extraCount, extra: formatMoney(pr.extra_store_price) }) : t('account.priceLineBase', { base: formatMoney(pr.base_price), baseStores: pr.base_stores }), ` = ${t('account.perMonth', { amount: formatMoney(monthly) })}`),
     h(
       'div',
@@ -2578,7 +2701,7 @@ function viewAccount() {
     errBox(),
   );
 
-  const inv = lic.pendingInvoice;
+  const inv = lic.pendingInvoice && lic.pendingInvoice.kind !== 'supporter' ? lic.pendingInvoice : null;
   const pendingCard =
     inv &&
     h(
@@ -2604,7 +2727,7 @@ function viewAccount() {
             h('button', { type: 'button', class: 'btn btn--ghost btn--danger', disabled: ui.busy, onclick: () => run(async () => { const r = await send('ui:billingCancelInvoice', { id: inv.id }); await loadState(); return r; }) }, t('account.cancelInvoice')),
           ),
         ),
-        lic.payment?.qr_url && h('img', { class: 'pending-invoice__qr', src: lic.payment.qr_url, alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' }),
+        safeQrUrl(lic.payment?.qr_url) && h('img', { class: 'pending-invoice__qr', src: safeQrUrl(lic.payment.qr_url), alt: t('account.qrAlt'), referrerpolicy: 'no-referrer' }),
       ),
     );
 
@@ -2679,6 +2802,7 @@ function viewAccount() {
         }, refState.copied ? t('account.referral.copied') : t('account.referral.copy')),
       ),
       h('p', { class: 'muted' }, t('account.referral.stats', { count: ref.count || 0, days: ref.bonus_days || 0 })),
+      (ref.pending || ref.rewarded) ? h('p', { class: 'muted', dataset: { fkey: 'ref-progress' } }, t('account.referral.progress', { pending: ref.pending || 0, rewarded: ref.rewarded || 0 })) : null,
       ref.can_apply &&
         h(
           'form',
@@ -2696,7 +2820,7 @@ function viewAccount() {
   );
 
   // With an open invoice the plan form stays below it: choosing another plan replaces the invoice.
-  return h('div', { class: 'settings' }, statusCard, subscriptionCard(lic), exitEl(), pendingCard, referralCard, planCard, historyCard);
+  return h('div', { class: 'settings' }, statusCard, subscriptionCard(lic), supporterCard(lic), exitEl(), PAYMENTS_ENABLED ? pendingCard : null, referralCard, PAYMENTS_ENABLED && !lic.freeAccess ? planCard : null, historyCard);
 }
 
 /* ===================================================================== */
@@ -2856,8 +2980,8 @@ function viewHome() {
     unread && { tone: 'info', icon: 'chat', text: t('home.todo.chat', { count: unread }), action: t('home.open'), go: () => (location.hash = 'chat') },
     unreadAnswers(state.tickets) && { tone: 'info', icon: 'chat', text: t('home.todo.support', { count: unreadAnswers(state.tickets) }), action: t('home.open'), go: () => (location.hash = 'help') },
     state.packProblems?.length && { tone: 'danger', icon: 'warn', text: t('home.todo.packProblems', { count: state.packProblems.length }), action: t('home.open'), go: () => ((location.hash = 'settings'), setTimeout(() => document.querySelector('[data-card=journal]')?.scrollIntoView({ block: 'start' }), 300)) },
-    lic.pendingInvoice && { tone: 'warn', icon: 'card', text: t('home.todo.invoice', { amount: formatMoney(lic.pendingInvoice.amount) }), action: t('home.pay'), go: () => (location.hash = 'pay') },
-    lic.status === 'trial' && lic.daysLeft != null && lic.daysLeft <= 5 && !lic.pendingInvoice && { tone: 'warn', icon: 'hourglass', text: t('home.todo.trial', { count: lic.daysLeft }), action: t('home.open'), go: () => (location.hash = 'account') },
+    lic.pendingInvoice && !lic.freeAccess && { tone: 'warn', icon: 'card', text: t('home.todo.invoice', { amount: formatMoney(lic.pendingInvoice.amount) }), action: t('home.pay'), go: () => (location.hash = 'pay') },
+    lic.status === 'trial' && !lic.freeAccess && lic.daysLeft != null && lic.daysLeft <= 5 && !lic.pendingInvoice && { tone: 'warn', icon: 'hourglass', text: t('home.todo.trial', { count: lic.daysLeft }), action: t('home.open'), go: () => (location.hash = 'account') },
     unpaid.length && { tone: 'muted', icon: 'wallet', text: t('home.todo.unpaid', { count: unpaid.length }), action: t('home.open'), go: () => ((state.paymentGroup = 'pending'), (location.hash = 'payments')) },
   ].filter(Boolean);
   const todoCard = h(
@@ -2930,6 +3054,22 @@ function viewHome() {
       )
     : null;
 
+  // Orders came by token; assortment and stock come only from the store's price list (Kaspi's API has no product list)
+  const noPriceList = enabledStores().filter((s) => s.api?.connected && state.stockState && !state.stockState.imported?.[s.id]);
+  const priceListEl = noPriceList.length
+    ? h('section', { class: 'card home-pricelist', dataset: { card: 'pricelist' } },
+        h('div', { class: 'card__header' }, h('div', null,
+          h('h2', { class: 'card__title' }, t('home.priceList.title')),
+          h('div', { class: 'card__sub' }, t('home.priceList.text', { stores: noPriceList.map((s) => s.alias || s.name).join(', ') })))),
+        h('div', { class: 'card__body' },
+          h('ol', { class: 'small', style: { margin: '0 0 12px', paddingLeft: '20px', display: 'grid', gap: '4px' } },
+            h('li', null, t('home.priceList.step1')),
+            h('li', null, t('home.priceList.step2')),
+            h('li', null, t('home.priceList.step3'))),
+          h('p', { class: 'muted small', style: { margin: '0 0 12px' } }, t('home.priceList.photos')),
+          h('button', { type: 'button', class: 'btn btn--primary', dataset: { action: 'pricelist-import' }, onclick: () => (location.hash = 'catalog') }, t('home.priceList.action'))))
+    : null;
+
   // NPS (when the server says it is time) — a card, never a blocking window
   const npsEl = state.feedbackDue === 'nps' || feedbackUi.nps.done ? npsCard(npsCtx()) : null;
 
@@ -2937,11 +3077,11 @@ function viewHome() {
   const stepsEl = onboardingCard(onboardCtx());
 
   // new seller: first steps on top; working seller: today's tasks and numbers first
-  return enabledStores().length ? h('div', { class: 'home' }, todoCard, npsEl, stepsEl, tilesEl, storesEl) : h('div', { class: 'home' }, stepsEl);
+  return enabledStores().length ? h('div', { class: 'home' }, priceListEl, todoCard, npsEl, stepsEl, tilesEl, storesEl) : h('div', { class: 'home' }, stepsEl);
 }
 
 // "Выгрузка товаров": catalog, put products on sale in all / chosen stores, price lists.
-const catalogView = createCatalogView({ toast, errorText, emptyState, storeChip, storeName, dataStores, renderView: () => renderView(), confirmDialog });
+const catalogView = createCatalogView({ toast, errorText, emptyState, storeChip, storeName, dataStores, renderView: () => renderView(), confirmDialog, thumb, photoOf, salesOf: () => productRows() });
 
 /* =====================================================================
  * Learning inside the interface
@@ -3185,6 +3325,13 @@ function renderView() {
   }
 }
 
+/** Voluntary-support reminders never interrupt real work: any open dialog, tour, payment/terms window, sync, or a field being typed in. */
+function donateBusy() {
+  const a = document.activeElement;
+  const typing = !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && a.id !== 'donateOptOut';
+  return !!(state.syncing || pay.open || terms.open || typeof tour !== 'undefined' && tour?.el || document.querySelector('dialog[open]') || typing || staffMode());
+}
+
 /* ---------- «Компьютер склада»: who uses this computer now ---------- */
 function staffMode() {
   const s = state.staffInfo;
@@ -3247,6 +3394,7 @@ function renderStaffRoot() {
   const mode = staffMode();
   const root = $('staffRoot');
   document.body.classList.toggle('staff-mode', !!mode);
+  adBanner?.sync();
   root.hidden = !mode;
   if (mode === 'lock') renderLockScreen(root, staffCtx());
   else if (mode === 'packer') renderPacker(root, staffCtx());
@@ -3270,18 +3418,20 @@ function renderAll() {
 
 async function loadState() {
   // everything local in parallel; the first paint never waits for the network
-  const [data, staffInfo, local, chat, costs, photos, catalog, onboard, csat] = await Promise.all([
+  const [data, staffInfo, local, chat, costs, fin, photos, catalog, onboard, csat] = await Promise.all([
     send('ui:getState').then(withSnapshots),
     send('ui:staffState').catch(() => null),
     chrome.storage.local.get(['ksh.tickets', 'ksh.packLog']),
     getChat(),
     getCosts(),
+    getFinance(),
     getPhotos(),
     getCatalog(),
     getOnboarding(),
     getCsat(),
   ]);
-  Object.assign(state, { data, staffInfo, chat, costs, photos, catalog, onboard, csat });
+  state.stockState = await send('ui:stockState').catch(() => null); // which stores have their price list (assortment + stock)
+  Object.assign(state, { data, staffInfo, chat, costs, fin, photos, catalog, onboard, csat });
   state.tickets = local['ksh.tickets'] || null;
   state.packProblems = (local['ksh.packLog'] || []).filter((r) => r.action === 'problem' && r.at > Date.now() - 86400000);
   renderAll();
@@ -3427,6 +3577,7 @@ function bindShell() {
   // answer other pages' messages to the worker (the popup got an empty state).
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === 'bg:staffChanged') refreshStaff(); // signed out / switched off by the owner
+    if (msg?.type === 'bg:photosChanged') getPhotos().then((p) => ((state.photos = p), renderView())); // photos found on Kaspi
     if (msg?.type === 'bg:stateChanged' && msg.payload && !state.syncing) {
       withSnapshots(msg.payload).then((data) => {
         state.data = data;
@@ -3455,7 +3606,7 @@ function bindShell() {
     applyTheme();
     if (pollChanged) manageChatPolling();
   });
-  onLangChange(() => renderAll());
+  onLangChange(() => { renderAll(); adBanner?.rerender(); donate?.rerender(); });
   // photos: set here, or products added in «Выгрузка товаров» (their first image)
   onKeyChange(KEYS.photos, (next) => {
     state.photos = next || {};
@@ -3496,6 +3647,9 @@ async function main() {
   bindShell();
   await refreshInvoiceCount();
   await loadState();
+  try { adBanner = mountAdBanner({ root: $('adSlot'), send, t, enabled: () => !staffMode() }); adBanner.start(); } catch { /* an advertising failure must never stop the dashboard */ }
+  try { mountQualityWidget({ root: $('qualitySlot'), send, t, enabled: () => !staffMode() }).start(); } catch { /* the quality strip must never stop the dashboard */ }
+  try { donate = mountDonate({ send, t, getRoute: () => state.route, isBusy: donateBusy, enabled: () => !staffMode() }); donate.start(); } catch { /* voluntary support must never stop the dashboard */ }
   if (state.route === 'help') refreshTickets();
   noteSection();
   manageChatPolling();

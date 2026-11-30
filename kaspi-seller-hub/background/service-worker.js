@@ -38,13 +38,15 @@ import {
   KEYS,
 } from '../shared/storage.js';
 import * as K from './kaspi-api.js';
+import { apiSnapshot } from '../shared/api-sync.js';
 import * as B from './billing.js';
-import { catalogHandlers, pollImports, ALARM_IMPORTS, onFeedDrop } from './catalog-service.js';
+import { catalogHandlers, pollImports, ALARM_IMPORTS, onFeedDrop, applyStockFromOrders, findProductPhotos } from './catalog-service.js';
 import { staffHandlers, staffGate, checkStaff, scheduleStaffCheck, ALARM_STAFF } from './staff.js';
+import { spbackupHandlers } from './spbackup-service.js';
 import { startHealth, flushHealth, scheduleHealth, ALARM_HEALTH } from './health.js';
 import { supportHandlers, pollTickets } from './support.js';
 import { usageHandlers, flushUsage, noteAction, ACTION_OF } from './usage.js';
-import { growthHandlers, reportDigest, alertDeadlines } from './growth.js';
+import { growthHandlers, reportDigest, alertDeadlines, checkQuality } from './growth.js';
 import { packingHandlers } from './packing.js';
 import { initI18n, t, formatMoney, formatDate } from '../shared/i18n.js';
 import { migrateStorage, DATA_VERSION } from '../shared/migrations.js';
@@ -208,6 +210,7 @@ async function billingMaintenance(force = false, reconcile = force) {
 /** Image notification with the Kaspi QR: once a day per invoice amount. */
 async function notifyPayment(lic) {
   const inv = lic?.pendingInvoice;
+  if (lic?.freeAccess) return; // free access: no payment reminders (a legacy open invoice stays visible in the account page)
   if (!inv || !(lic.renewalDue || !lic.canUse || inv.kind === 'addon')) return;
   const key = `${inv.id}:${inv.amount}:${new Date().toDateString()}`;
   const { 'ksh.payNotified': last } = await chrome.storage.local.get('ksh.payNotified');
@@ -485,7 +488,7 @@ async function syncNow() {
         return;
       }
       try {
-        const snap = await apiSnapshot(shopId, token, prevNow[shopId], store);
+        const snap = await apiSnapshot(K, shopId, token, prevNow[shopId], store);
         B.trackFunnel('first_sync_done');
         (byShop[shopId] ??= []).push(snap); // last → API wins over DOM for the same order
         await lock(async () => {
@@ -528,6 +531,11 @@ async function syncNow() {
   });
   await updateBadge();
   await notifyDeadlines().catch((e) => console.warn(LOG, 'deadline notify', e));
+  await notifyQuality().catch((e) => console.warn(LOG, 'quality guard', e));
+  // shipped orders → stock − quantity in the catalog → fresh price list for Kaspi
+  await applyStockFromOrders().catch((e) => console.warn(LOG, 'stock write-off', e));
+  // photos of ordered products from their Kaspi page, a few per sync (not awaited: it paces itself)
+  findProductPhotos().then((r) => r.found && broadcast('bg:photosChanged')).catch((e) => console.warn(LOG, 'photos', e));
   // A store found during this sync (e.g. a new cabinet tab) may exceed the plan:
   // bill it now so the payment window can show right away.
   if (B.isConfigured() && lic.storeLimit != null && !lic.pendingInvoice && enabledStoreList(await getSettings()).length > lic.storeLimit) {
@@ -536,6 +544,26 @@ async function syncNow() {
   const state = await getState();
   broadcast('bg:stateChanged', state);
   return state;
+}
+
+/**
+ * Quality Index Monitor + Chat Response Guard: runs after a sync and after a chat poll (no polling of its own).
+ * Chrome notifications only; no chat text is used (growth.js checkQuality).
+ */
+async function notifyQuality() {
+  const settings = await getSettings();
+  const { alerts, snapshot } = await checkQuality();
+  broadcast('bg:qualityUpdated', snapshot);
+  if (!alerts.length || settings.notifications.quality === false) return;
+  await initI18n();
+  for (const a of alerts.slice(0, 6)) {
+    if (a.type === 'quality') {
+      const vars = { store: a.store, metric: t(`quality.metric.${a.metric}`), rate: a.ratePct, limit: a.limitPct, left: a.headroom };
+      await notify(`quality-${a.shopId}-${a.metric}-${a.level}`, t(a.level === 'breach' ? 'notifications.qualityBreachTitle' : 'notifications.qualityWarnTitle'), t(a.level === 'breach' ? 'notifications.qualityBreach' : 'notifications.qualityWarn', vars), 'home');
+    } else {
+      await notify(`chatguard-${a.shopId}-${a.level}`, t(a.level === 'overdue' ? 'notifications.chatOverdueTitle' : 'notifications.chatWarnTitle'), t('notifications.chatGuard', { store: a.store, count: a.count, minutes: a.maxMinutes }), 'chat');
+    }
+  }
 }
 
 /** Warn once per order when its deadline is near or missed. */
@@ -553,7 +581,7 @@ async function notifyDeadlines() {
       const key = `${shopId}::${it.id}::${dl?.kind}::${u}`;
       if ((u === 'soon' || u === 'overdue') && !seen[key]) {
         seen[key] = Date.now();
-        fresh.push({ it, dl, u, store: store.alias || store.name });
+        fresh.push({ it, dl, u, shopId, store: store.alias || store.name });
       }
     }
   }
@@ -692,87 +720,6 @@ async function recordApiHealth(shopIds, errors) {
   });
 }
 
-/**
- * Build a store snapshot from the API: orders of the last 28 days (90 on first
- * sync) + older API orders kept from the cache, split into orders / returns /
- * refusals, plus top products from order contents.
- */
-async function apiSnapshot(shopId, token, prevSnap, store) {
-  const prevItems = prevSnap?.sections?.orders?.items || [];
-  const hadApi = prevItems.some((i) => i.api);
-  const days = hadApi ? S.api.syncDays : S.api.firstSyncDays;
-  const raw = await K.listOrders(token, days);
-  const fresh = raw.map(K.toOrderItem);
-  const freshIds = new Set(fresh.map((i) => i.id));
-  const windowStart = Date.now() - days * DAY;
-  const keepFrom = Date.now() - S.api.firstSyncDays * DAY;
-  const kept = prevItems.filter((i) => i.api && !freshIds.has(i.id) && i.date && new Date(i.date).getTime() < windowStart && new Date(i.date).getTime() >= keepFrom);
-  const { topProducts, entriesOf } = await apiTopProducts(shopId, token, [...fresh, ...kept], prevItems);
-  // Order contents travel with the order: needed for profit and the pick list.
-  const all = [...fresh, ...kept].map((i) => ({ ...i, entries: entriesOf(i.id) || i.entries }));
-  const section = (items) => ({ status: 'ok', source: 'api', items });
-  return {
-    ok: true,
-    authenticated: true,
-    shopId,
-    shopName: store.name,
-    sections: {
-      orders: section(all),
-      returns: section(all.filter((i) => i.kind === 'return')),
-      refusals: section(all.filter((i) => i.kind === 'refusal')),
-      analytics: { status: 'ok', source: 'api', data: { kpi: {}, series: [], topProducts } },
-    },
-    missingSelectors: [],
-  };
-}
-
-/**
- * Order contents are one request per order, so they are kept for as long as the order is
- * in the snapshot (they do not change) and fetched at most `entriesPerSync` per sync
- * (3 in parallel), active and newest orders first. 5 000 orders of history fill in within
- * ~17 syncs (≈ 1.5 h). The contents live only inside the store's snapshot (order.entries):
- * the separate cache ksh.apiEntries held a second copy of all of them and is removed.
- */
-async function apiTopProducts(shopId, token, items, prevItems = []) {
-  const cache = {};
-  for (const i of prevItems) if (i.api && Array.isArray(i.entries)) cache[i.id] = i.entries;
-  const todo = items
-    .filter((i) => i.api?.entriesUrl && i.kind !== 'refusal' && !cache[i.id]) // refusals: no profit, no pick list
-    .sort((a, b) => (a.api.state === 'ARCHIVE') - (b.api.state === 'ARCHIVE') || (b.date || '').localeCompare(a.date || ''))
-    .slice(0, S.api.entriesPerSync || 60);
-  let stop = null;
-  const worker = async () => {
-    while (todo.length && !stop) {
-      const it = todo.shift();
-      try {
-        cache[it.id] = await K.getEntries(token, { relationships: { entries: { links: { related: it.api.entriesUrl } } } });
-      } catch (e) {
-        stop = e; // the rest waits for the next sync
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(S.api.concurrency || 3, todo.length) }, worker));
-  if (stop?.code === 'apiUnauthorized') throw stop;
-  const agg = new Map();
-  for (const it of items) {
-    for (const e of cache[it.id] || []) {
-      const k = e.sku || e.name;
-      if (!k) continue;
-      const p = agg.get(k) || { sku: e.sku, name: e.name || e.category, revenue: 0, units: 0, returns: 0 };
-      if (it.kind === 'return') p.returns += e.quantity || 0;
-      if (it.kind !== 'refusal') {
-        p.units += e.quantity || 0;
-        if (it.kind === 'order') p.revenue += e.total ?? (e.price || 0) * (e.quantity || 1);
-      }
-      agg.set(k, p);
-    }
-  }
-  return {
-    topProducts: [...agg.values()].map((p) => ({ ...p, returnRate: p.units ? p.returns / p.units : null })),
-    entriesOf: (code) => cache[code],
-  };
-}
-
 /** Current API state of one order (fresh from Kaspi), written back into the cache. */
 async function refreshApiOrder(shopId, token, code) {
   const raw = await K.getOrderByCode(token, code);
@@ -794,6 +741,8 @@ async function refreshApiOrder(shopId, token, code) {
     put('refusals', item.kind === 'refusal');
     });
   });
+  // packed here (waybill printed): write the stock off right away, not at the next sync
+  applyStockFromOrders().catch((e) => console.warn(LOG, 'stock write-off', e));
   return item;
 }
 
@@ -1048,6 +997,7 @@ async function pollChat() {
   }
   await updateBadge();
   broadcast('bg:chatUpdated', await getChat());
+  await notifyQuality().catch((e) => console.warn(LOG, 'chat guard', e)); // 2-hour rule on the list just read
 }
 
 /**
@@ -1376,10 +1326,19 @@ const uiHandlers = {
   'ui:billingApplyReferral': ({ code }) =>
     billingCall(async () => {
       const r = await B.applyReferral(code);
+      if (!r.ok) return { ok: false, error: r.error };   // logged rejection (wrong code, device, rate limit): keep the pending code
       await chrome.storage.local.remove('pendingRefCode').catch(() => {});
-      return { ok: true, result: r };
+      return { ok: true, result: { ok: true, bonus_days: r.bonusDays } };
     }),
   'ui:billingCreateInvoice': (p) => billingCall(async () => ({ ok: true, license: await B.createInvoice(p) })),
+  'ui:supporterGet': ({ force } = {}) => billingCall(async () => ({ ok: true, entitlements: await B.entitlements({ force: !!force }) })),
+  'ui:supporterCreate': (p) => billingCall(async () => ({ ok: true, invoice: await B.createSupporterInvoice(p), entitlements: await B.entitlements() })),
+  'ui:supporterCancel': () => billingCall(async () => (await B.cancelSupporter(), { ok: true, entitlements: await B.entitlements() })),
+  'ui:supporterResume': () => billingCall(async () => (await B.resumeSupporter(), { ok: true, entitlements: await B.entitlements() })),
+  // Advertising never blocks anything: these answer an empty/false result on any failure and are not part of any business flow.
+  'ui:adsGet': ({ force } = {}) => B.ads({ force: !!force }).then((r) => ({ ok: true, ...r })).catch(() => ({ ok: true, showAds: true, fallback: false, ads: [] })),
+  'ui:adsEvent': (p) => B.adEvent(p || {}).then((ok) => ({ ok })).catch(() => ({ ok: false })),
+  'ui:supportGet': ({ force } = {}) => B.supportState({ force: !!force }).then((r) => ({ ok: true, ...r })).catch(() => ({ ok: true, enabled: false })),
   'ui:billingCancelInvoice': (p) => billingCall(async () => ({ ok: true, license: await B.cancelInvoice(p) })),
   'ui:billingLogout': async () => {
     await B.logout();
@@ -1403,7 +1362,7 @@ const NEEDS_LICENSE = new Set([
   'ui:pack', 'ui:accept', 'ui:fetchInvoices', 'ui:print', 'ui:process', 'ui:refreshPayments',
   'ui:chatList', 'ui:chatThread', 'ui:chatSend', 'ui:openChatTabs', 'ui:connectApi',
   'ui:catalogPublish', 'ui:catalogImport', 'ui:feedSettings', 'ui:feedSync',
-  'ui:contentCategories', 'ui:contentAttributes', 'ui:contentValues',
+  'ui:contentCategories', 'ui:contentAttributes', 'ui:contentValues', 'ui:spbackupImport',
 ]);
 
 // Product upload ("Выгрузка товаров"): catalog, Kaspi cards, price lists per store.
@@ -1416,6 +1375,8 @@ Object.assign(
   usageHandlers(),
   growthHandlers({ license: (force) => billingMaintenance(!!force, false) }),
 );
+// «Перенести на телефон»: encrypted .spbackup (stores + tokens) for the phone app; tokens are encrypted here, in the worker
+Object.assign(uiHandlers, spbackupHandlers({ connectApi: (p) => uiHandlers['ui:connectApi'](p), lock }));
 startHealth();
 
 /**
@@ -1445,6 +1406,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type.startsWith('content:') && !FEATURES.cabinet) return false;
   if (msg.type.startsWith('content:') && sender.tab?.id != null && !fromExtensionPage) {
     const tabId = sender.tab.id;
+    // where the tab really is comes from Chrome, not from the message (a page could tamper with what the script sends)
+    const tabUrl = sender.tab.url || sender.url || '';
+    if (!tabUrl || !TAB_PATTERNS.some((re) => re.test(tabUrl)) || !msg.payload || typeof msg.payload !== 'object') return false;
+    let tabOrigin;
+    try { const u = new URL(tabUrl); tabOrigin = u.protocol === 'file:' ? 'file://' : u.origin; } catch { return false; }   // demo mode: stores keep "file://"
+    msg.payload = { ...msg.payload, url: tabUrl, origin: tabOrigin };
     if (msg.type === 'content:hello') registerTab(tabId, msg.payload).then(() => broadcast('bg:registryChanged'));
     if (msg.type === 'content:update') registerTab(tabId, msg.payload).then(() => onContentUpdate(msg.payload));
     return false;
@@ -1531,7 +1498,7 @@ ensureAlarms().catch(() => {});
 function isSaudaPulseOrigin(raw) {
   try {
     const u = new URL(raw);
-    return u.protocol === 'https:' && (u.hostname === 'saudapulse.kz' || u.hostname.endsWith('.saudapulse.kz'));
+    return u.protocol === 'https:' && (u.hostname === 'saudapulse.kz' || u.hostname === 'www.saudapulse.kz') /* FND-004: no wildcard subdomains */;
   } catch { return false; }
 }
 chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {

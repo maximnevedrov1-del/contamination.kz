@@ -1,8 +1,11 @@
-# Seller Hub: daily encrypted dump of the billing database (Supabase) kept 30 days as a workflow artifact.
+# Seller Hub: daily encrypted dump of the billing database (Supabase) kept 14 days as a workflow artifact.
 # Secrets: SUPABASE_DB_URL (Supabase → Project Settings → Database → connection string, session pooler),
 # BACKUP_PASSPHRASE (any long random string, keep a copy outside GitHub — without it the dump cannot be read).
-# Restore (drill 2026-11-23): gpg -d billing-*.dump.gpg > db.dump && pg_restore --no-owner -d "$TARGET_DB_URL" db.dump  (on a fresh Supabase project the
-#   «schema public/auth already exists», «relation users already exists» and «function uid already exists» errors are expected), THEN
+# FND-054 (Task 14): the artifact no longer contains the `auth` schema (password hashes, sessions, refresh/recovery tokens).
+#   It holds the `public` schema + auth_users.csv (id, email, phone, created_at ONLY). Supabase's own project backups cover `auth` itself.
+# Restore: gpg -d billing-*.tar.gpg | tar x ; into a project whose auth.users already holds the same user ids (Supabase backup/PITR, or
+#   re-create them with the Admin API using auth_users.csv ids), then  pg_restore --no-owner --data-only -d "$TARGET_DB_URL" billing-*.dump
+#   (older drill 2026-11-23 restored `auth` from this file: that path no longer exists), THEN
 #   psql "$TARGET_DB_URL" -f kaspi-seller-hub/billing/supabase/grants.sql  — required: Supabase default privileges open every restored table/function
 #   to anon/authenticated; grants.sql closes them again and recreates the «pricelists» bucket + Storage rules (schema storage is not dumped).
 # Not in this backup: Storage files (price-list XML: re-uploaded only on the next price/stock change or a forced re-publish — until then Kaspi gets 404),
@@ -37,17 +40,21 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-17
       - name: Dump and encrypt
         run: |
-          f="billing-$(date -u +%Y%m%d-%H%M).dump"
-          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" -Fc --no-owner --schema=public --schema=auth -f "$f"
-          test "$(stat -c %s "$f")" -gt 1024
+          b="billing-$(date -u +%Y%m%d-%H%M)"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" -Fc --no-owner --schema=public -f "$b.dump"
+          test "$(stat -c %s "$b.dump")" -gt 1024
+          # only ids/contact columns of auth.users: no password hashes, tokens or sessions
+          /usr/lib/postgresql/17/bin/psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "\\copy (select id, email, phone, created_at from auth.users order by created_at) to '$b-auth_users.csv' csv header"
+          tar cf "$b.tar" "$b.dump" "$b-auth_users.csv"
+          f="$b.tar"
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$f.gpg" "$f"
-          rm -f "$f"
+          rm -f "$b.dump" "$b-auth_users.csv" "$f"
           echo "FILE=$f.gpg" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.FILE }}
           path: ${{ env.FILE }}
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: error
       - name: Tell the owner the backup failed
         if: failure() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''

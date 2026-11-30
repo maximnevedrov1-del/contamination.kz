@@ -218,6 +218,8 @@
     if (tab === 'flags') return renderFlags(panel);
     if (tab === 'errors') return renderErrors(panel);
     if (tab === 'ux') return renderUx(panel);
+    if (tab === 'ads') return renderAds(panel);
+    if (tab === 'faq') return renderFaq(panel);
     const [page, review] = await Promise.all([
       rpc('admin_invoices', { p_status: tab === 'pending' ? 'pending' : tab === 'paid' ? 'paid' : 'all', p_search: view.search || null, p_limit: view.limit, p_offset: 0 }),
       // automatic payments that need a look (migration 028; before it the call fails → no block)
@@ -235,6 +237,7 @@
     amount_mismatch: 'сумма не совпадает со счётом',
     invoice_not_pending: 'счёт уже оплачен или отменён (возможна двойная оплата — проверьте возврат)',
     invoice_not_found: 'счёт с таким номером не найден',
+    phone_only: 'совпали телефон и сумма, но клиент не подтвердил этот номер в Telegram-боте — проверьте, что платил именно он, и подтвердите счёт вручную',
   };
   function paymentReview(events) {
     if (!events.length) return null;
@@ -554,6 +557,61 @@
       el('h3', null, 'Реже всего открывают'), screens(r.least_screens));
   }
 
+  /* ---------- advertising analytics (Stage 07): aggregate numbers only, no per-user data exists ---------- */
+  const AD_STATUS = { draft: 'Черновик', scheduled: 'Запланирована', delivering: 'Идёт показ', system_off: 'Реклама выключена', suspended: 'Приостановлена', completed: 'Завершена' };
+  const adView = { from: '', to: '', campaign: '' };
+  const adPct = (v) => (v == null ? '—' : (Number(v) * 100).toFixed(2) + ' %');
+  const adNum = (v) => (v == null ? '—' : new Intl.NumberFormat('ru-RU').format(Number(v)));
+  const adKzt = (v) => (v == null ? '—' : new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v)) + ' ₸');
+  const dayStr = (d) => d.toISOString().slice(0, 10);
+  function saveCsv(name, text) {
+    const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+    const a = el('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function renderAds(panel) {
+    const today = new Date();
+    adView.to ||= dayStr(today);
+    adView.from ||= dayStr(new Date(today.getTime() - 29 * 864e5));
+    const args = () => ({ p_from: adView.from || null, p_to: adView.to || null, p_campaign: adView.campaign ? Number(adView.campaign) : null });
+    const rep = await rpc('admin_ad_report', args());
+    const list = rep.campaigns || [];
+    const from = el('input', { type: 'date', value: adView.from, 'aria-label': 'С даты' });
+    const to = el('input', { type: 'date', value: adView.to, 'aria-label': 'По дату' });
+    const camp = el('select', { 'aria-label': 'Кампания' }, el('option', { value: '' }, 'Все кампании'),
+      list.map((c) => el('option', { value: String(c.campaign_id), selected: String(c.campaign_id) === adView.campaign }, `#${c.campaign_id} ${c.sponsor_name}`)));
+    const apply = () => { adView.from = from.value; adView.to = to.value; adView.campaign = camp.value; render(); };   // an emptied date falls back to the server default (last 30 days)
+    const exportBtn = (label, kind) => el('button', { type: 'button', class: 'btn', onclick: async () => {
+      try { saveCsv(`ads-${kind}-${from.value}_${to.value}.csv`, await rpc('admin_ad_export', { p_from: from.value || null, p_to: to.value || null, p_campaign: camp.value ? Number(camp.value) : null, p_kind: kind })); } catch (e) { toast(e.message, true); }
+    } }, label);
+    const head = ['Кампания', 'Статус показа', 'Показы', 'Просмотры (видимые)', 'Клики', 'Охват (аккаунтов)', 'CTR', 'Видимость', 'Стоимость периода', 'eCPM', 'eCPC', 'Отклонено'];
+    const t = rep.totals || {};
+    const row = (c) => el('tr', null,
+      el('td', null, `#${c.campaign_id} ${c.sponsor_name}`, el('div', { class: 'muted' }, c.headline)),
+      el('td', null, AD_STATUS[c.delivery_status] || c.delivery_status),
+      el('td', { class: 'num' }, adNum(c.impressions)), el('td', { class: 'num' }, adNum(c.viewable_impressions)), el('td', { class: 'num' }, adNum(c.clicks)),
+      el('td', { class: 'num' }, c.reach_saturated ? 'свыше ≈ 30 000' : adNum(c.reach)),
+      el('td', { class: 'num' }, adPct(c.ctr)), el('td', { class: 'num' }, adPct(c.viewable_rate)),
+      el('td', { class: 'num' }, adKzt(c.allocated_cost)), el('td', { class: 'num' }, adKzt(c.ecpm)), el('td', { class: 'num' }, adKzt(c.ecpc)),
+      el('td', { class: 'num muted' }, adNum(c.rejected_events)));
+    panel.replaceChildren(
+      el('p', { class: 'muted' }, 'Только агрегаты: нет данных о заказах, товарах, ценах, поставщиках и покупателях, и нет записи «кто что видел». Дни считаются по UTC. «—» значит «не определено» (деление на ноль или неизвестна стоимость), а не ноль.'),
+      el('div', { class: 'row' }, from, to, camp, el('button', { type: 'button', class: 'btn btn--primary', onclick: apply }, 'Показать'), exportBtn('CSV: по кампаниям', 'summary'), exportBtn('CSV: по дням', 'daily')),
+      list.length
+        ? el('table', null,
+            el('thead', null, el('tr', null, head.map((h, n) => el('th', { class: n >= 2 ? 'num' : null }, h)))),
+            el('tbody', null, list.map(row),
+              el('tr', null, el('td', null, el('b', null, 'Итого')), el('td'), el('td', { class: 'num' }, adNum(t.impressions)), el('td', { class: 'num' }, adNum(t.viewable_impressions)), el('td', { class: 'num' }, adNum(t.clicks)),
+                el('td', { class: 'num muted', title: 'Сумма по кампаниям; один аккаунт в двух кампаниях посчитан дважды' }, `Σ ${adNum(t.reach_sum_of_campaigns)}`),
+                el('td', { class: 'num' }, adPct(t.ctr)), el('td', { class: 'num' }, adPct(t.viewable_rate)), el('td', { class: 'num' }, adKzt(t.allocated_cost)),
+                el('td', { class: 'num' }, adKzt(t.ecpm)), el('td', { class: 'num' }, adKzt(t.ecpc)), el('td', { class: 'num muted' }, adNum(t.rejected_events)))))
+        : el('p', { class: 'muted' }, 'За выбранный период кампаний с показами нет.'),
+      el('p', { class: 'muted' }, 'Определения: показ — баннер отрисован при видимой вкладке (один раз на кампанию за загрузку страницы); видимый показ — ≥ 50 % площади в окне ≥ 1 непрерывную секунду; охват — оценка числа разных аккаунтов (погрешность ≈ 1–3 %, аккаунт ≠ человек; в базе нет списка аккаунтов, но тот, кто читает базу и знает id аккаунта, может вероятностно проверить его участие); CTR = клики / показы; eCPM = стоимость периода / показы × 1000; eCPC = стоимость периода / клики. Стоимость периода — фиксированная плата за кампанию, равномерно по календарным дням. Цифры ориентировочные и не годятся как единственная основа расчёта со спонсором.'));
+  }
+
   async function renderErrors(panel) {
     const list = (await rpc('admin_client_errors', { p_limit: 200 })) || [];
     if (!list.length) return panel.replaceChildren(el('p', { class: 'muted' }, 'Ошибок пока нет.'));
@@ -641,7 +699,7 @@
             el('td', null, el('span', { class: 'badge ' + (RISK[x.reason]?.[1] || '') }, RISK[x.reason]?.[0] || x.reason)),
             el('td', null, x.last_active_at ? date(x.last_active_at, true) : 'не заходил'),
             el('td', null, date(x.created_at)),
-            el('td', null, x.email && el('a', { class: 'btn', href: `mailto:${x.email}?subject=${encodeURIComponent('SaudaPulse — чем помочь?')}` }, 'Написать'))))))
+            el('td', null, x.email && el('a', { class: 'btn', href: `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('SaudaPulse — чем помочь?')}` }, 'Написать'))))))
       : el('p', { class: 'muted' }, 'Сейчас никого — все в порядке.');
     const riskMore = risk.length > 10 && !riskAll && el('button', { type: 'button', class: 'btn', 'data-action': 'risk-all', onclick: () => ((riskAll = true), render()) }, `Показать всех (${risk.length})`);
     const section = (title, hint, ...body) => el('section', { class: 'block' }, el('h2', null, title), hint && el('p', { class: 'muted' }, hint), ...body);
@@ -655,6 +713,89 @@
       section('Удовлетворённость (NPS)', 'Вопрос «Насколько вероятно, что порекомендуете?» 0–10. NPS = % сторонников (9–10) − % критиков (0–6), от −100 до +100. Выше 0 — хорошо, выше +30 — отлично. Спрашиваем через 14 дней работы, потом раз в 90 дней.', npsBox),
       section('Почему не продлевают', 'Ответы при окончании пробного периода или подписки.', exitBox),
     );
+  }
+
+
+  /* ---------- «База ответов»: what the Telegram bot answers (032_support_bot.sql) ---------- */
+  const FAQ_TOPIC = { connect: 'Подключение', orders: 'Заказы и сводка', print: 'Печать', payment: 'Оплата', goods: 'Товары и склад', bot: 'Telegram-бот' };
+  const QFILTER = { unanswered: 'Без ответа', not_helped: '«Не помогло»', all: 'Все вопросы' };
+  let qFilter = 'unanswered';
+  let faqDraft = null; // the answer being edited ({} = a new one)
+
+  async function renderFaq(panel) {
+    const [base, qs] = await Promise.all([rpc('admin_faq'), rpc('admin_bot_questions', { p_filter: qFilter, p_limit: 100 })]);
+    const st = qs.stats || {};
+    const tiles = el('div', { class: 'tiles' },
+      tile('Вопросов в боте', st.asked || 0, 'за 7 дней'),
+      tile('Ответила база', st.asked ? pct(st.answered, st.asked) + ' %' : '—', `${st.answered || 0} из ${st.asked || 0}`),
+      tile('Без ответа', st.unanswered || 0, 'добавьте ответы ниже'),
+      tile('«Помогло»', st.helped + st.not_helped ? pct(st.helped, st.helped + st.not_helped) + ' %' : '—', `${st.helped || 0} 👍 · ${st.not_helped || 0} 👎`),
+      tile('Ушло в поддержку', st.tickets || 0, 'после ответа бота'));
+    const filter = el('select', { 'aria-label': 'Какие вопросы', onchange: (e) => ((qFilter = e.target.value), render()) },
+      Object.entries(QFILTER).map(([k, v]) => el('option', { value: k, selected: k === qFilter }, v)));
+    const questions = qs.items.length
+      ? el('table', null,
+        el('thead', null, el('tr', null, ['Когда', 'Кто', 'Вопрос', 'Ответ бота', ''].map((h) => el('th', null, h)))),
+        el('tbody', null, qs.items.map((x) => el('tr', null,
+          el('td', { class: 'muted' }, date(x.created_at, true)),
+          el('td', null, x.name || '—', ' ', el('span', { class: 'badge' }, x.lang === 'kk' ? 'KZ' : 'RU')),
+          el('td', null, x.text, x.ticket_id ? el('span', { class: 'badge badge--info', style: 'margin-left:6px' }, `→ вопрос №${x.ticket_id}`) : null),
+          el('td', { class: 'muted' }, x.faq ? `${x.faq}${x.helped === false ? ' 👎' : x.helped ? ' 👍' : ''}` : '—'),
+          el('td', null, el('button', { type: 'button', class: 'btn', onclick: () => {
+            faqDraft = x.faq_id && x.helped === false ? base.find((f) => f.id === x.faq_id) || {} : { [x.lang === 'kk' ? 'question_kk' : 'question_ru']: x.text.slice(0, 100), keywords: '' };
+            render();
+          } }, x.faq_id && x.helped === false ? 'Исправить ответ' : 'Добавить в базу'))))))
+      : el('p', { class: 'muted' }, qFilter === 'unanswered' ? 'Все вопросы нашли ответ.' : 'Пока пусто.');
+    const byTopic = Object.keys(FAQ_TOPIC).map((k) => [k, base.filter((f) => f.topic === k)]).filter(([, l]) => l.length);
+    const list = byTopic.map(([k, l]) => el('div', null, el('h3', null, FAQ_TOPIC[k]),
+      l.map((f) => el('section', { class: 'ticket', 'data-faq': f.id },
+        el('div', { class: 'row', style: 'margin:0' },
+          el('b', null, f.question_ru), f.enabled ? null : el('span', { class: 'badge badge--warn' }, 'выключен'),
+          el('span', { class: 'muted' }, `показан ${f.shown} · 👍 ${f.helped} · 👎 ${f.not_helped}`),
+          el('button', { type: 'button', class: 'btn btn--ghost', onclick: () => ((faqDraft = f), render()) }, 'Изменить')),
+        el('div', { class: 'muted small' }, 'Ключевые слова: ', f.keywords || '—')))));
+    panel.replaceChildren(
+      el('p', { class: 'muted', style: 'margin-top:0' }, 'Бот ищет ответ по ключевым словам: слово срабатывает по началу («токен» найдёт «токена»), фраза — если в вопросе есть все её слова. Правки работают сразу, бота перевыкладывать не нужно.'),
+      tiles,
+      faqDraft ? faqForm(faqDraft) : el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn btn--primary', onclick: () => ((faqDraft = {}), render()) }, '+ Новый ответ')),
+      el('section', { class: 'block' }, el('h2', null, 'Что спрашивают в боте'), el('div', { class: 'row', style: 'margin:0 0 8px' }, filter), questions),
+      el('section', { class: 'block' }, el('h2', null, `Ответы (${base.length})`), ...list));
+  }
+
+  function faqForm(f) {
+    const field = (label, node) => el('label', { style: 'display:grid;gap:4px;margin-top:8px' }, el('span', { class: 'muted' }, label), node);
+    const input = (v, max) => el('input', { class: 'input', value: v || '', maxlength: max, style: 'width:100%' });
+    const topic = el('select', null, Object.entries(FAQ_TOPIC).map(([k, v]) => el('option', { value: k, selected: k === (f.topic || 'connect') }, v)));
+    const qRu = input(f.question_ru, 100), qKk = input(f.question_kk, 100);
+    const aRu = el('textarea', { maxlength: 1500, style: 'height:110px' }, f.answer_ru || ''), aKk = el('textarea', { maxlength: 1500, style: 'height:110px' }, f.answer_kk || '');
+    const kw = input(f.keywords, 1000);
+    const sort = el('input', { class: 'input', type: 'number', value: f.sort ?? 100, style: 'width:90px;min-width:0' });
+    const enabled = el('input', { type: 'checkbox', checked: f.enabled !== false });
+    const save = async () => {
+      try {
+        await rpc('admin_faq_save', { p: { id: f.id || null, topic: topic.value, question_ru: qRu.value, question_kk: qKk.value, answer_ru: aRu.value, answer_kk: aKk.value, keywords: kw.value, sort: Number(sort.value) || 100, enabled: enabled.checked } });
+        faqDraft = null;
+        toast('Сохранено — бот уже отвечает так');
+        render();
+      } catch (e) {
+        toast(/check/.test(e.message) ? 'Заполните вопрос и ответ на обоих языках' : e.message, true);
+      }
+    };
+    const del = async () => {
+      if (!confirm('Удалить этот ответ? Счётчики тоже пропадут. Можно вместо этого выключить.')) return;
+      try { await rpc('admin_faq_delete', { p_id: f.id }); faqDraft = null; toast('Удалено'); render(); } catch (e) { toast(e.message, true); }
+    };
+    return el('section', { class: 'block', style: 'border:1px solid var(--border);border-radius:10px;padding:12px 14px' },
+      el('h2', { style: 'margin-top:0' }, f.id ? 'Изменить ответ' : 'Новый ответ'),
+      el('div', { class: 'row', style: 'margin:0' }, field('Тема', topic), field('Порядок', sort), el('label', { class: 'row' }, enabled, 'Включён')),
+      el('div', { class: 'grid-2' },
+        el('div', null, field('Вопрос (RU) — так он виден в меню бота', qRu), field('Ответ (RU)', aRu)),
+        el('div', null, field('Сұрақ (KZ)', qKk), field('Жауап (KZ)', aKk))),
+      field('Ключевые слова через запятую, RU и KZ: начала слов или фразы («неверн токен, не обновл, жаңармай»)', kw),
+      el('div', { class: 'row' },
+        el('button', { type: 'button', class: 'btn btn--primary', onclick: save }, 'Сохранить'),
+        el('button', { type: 'button', class: 'btn', onclick: () => ((faqDraft = null), render()) }, 'Отмена'),
+        f.id ? el('button', { type: 'button', class: 'btn btn--danger', onclick: del }, 'Удалить') : null));
   }
 
   /* ---------- «Вопросы»: support tickets from the extension ---------- */
@@ -695,7 +836,9 @@
     const save = (close) => async () => {
       try {
         await rpc('admin_ticket_reply', { p_id: x.id, p_reply: reply.value, p_close: close });
-        toast(close ? 'Ответ отправлен, вопрос закрыт' : 'Ответ отправлен');
+        // the answer also goes to the client's Telegram, if the bot is linked (bot route /ticket-reply, migration 032)
+        const tgSent = await token().then((tk) => http('/functions/v1/telegram-bot/ticket-reply', { id: x.id }, tk)).then((r) => !!r?.sent).catch(() => false);
+        toast((close ? 'Ответ отправлен, вопрос закрыт' : 'Ответ отправлен') + (tgSent ? ' (и в Telegram)' : ''));
         render();
       } catch (e) {
         toast(e.message, true);

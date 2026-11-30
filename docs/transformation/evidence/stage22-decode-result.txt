@@ -1,0 +1,4 @@
+symbols 246 decoded exactly 246 missing 0
+[]
+zxing-cpp ? Pillow 12.3.0 openpyxl 3.1.5
+LibreOffice 24.2.7.2 420(Build:2)

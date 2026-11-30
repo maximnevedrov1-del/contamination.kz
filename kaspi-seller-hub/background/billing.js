@@ -6,14 +6,22 @@
  * pricing, payment details, open invoice. Invoices: RPC create_invoice().
  * The session (tokens) never leaves the worker; pages get a plain licence view.
  */
+import { paymentsBlocked } from '../shared/payments-switch.js';
 import { BILLING } from '../shared/billing-config.js';
 import { createLicenseVerifier } from '../shared/license-signature.js';
+import { normalizeEntitlements, normalizeAds } from '../shared/ads.js';
+import { normalizeSupport } from '../shared/support.js';
+import { normalizeRefCode, newDeviceId, validDeviceId, interpretApply, normalizeReferralCard } from '../shared/referral.js';
 
 const SESSION_KEY = 'ksh.session';
 const LAST_USER_KEY = 'ksh.lastUser';
 /** Per-account data on this computer (support questions, «ответ помог?» marks, unsent usage counts). */
-const ACCOUNT_KEYS = ['ksh.tickets', 'ksh.csat', 'ksh.usage', 'ksh.tg'];
+const ACCOUNT_KEYS = ['ksh.tickets', 'ksh.csat', 'ksh.usage', 'ksh.tg', 'ksh.entitlements', 'ksh.ads', 'ksh.supportCfg'];
 const LICENSE_KEY = 'ksh.license';
+const ENT_KEY = 'ksh.entitlements';
+const ADS_KEY = 'ksh.ads';
+const LOGIN_KEY = 'ksh.loginAt';
+const SUPPORT_CFG_KEY = 'ksh.supportCfg';
 const DAY = 86400000;
 
 export const isConfigured = () => !!(BILLING.supabaseUrl && BILLING.supabaseAnonKey);
@@ -113,6 +121,7 @@ export async function verifyCode(email, code) {
   const s = await http('/auth/v1/verify', { body: { type: 'email', email: String(email).trim().toLowerCase(), token } });
   if (!s?.access_token) throw new BillingError('billingBadCode');
   await saveSession(s);
+  await set(LOGIN_KEY, Date.now());   // the support reminder waits 60 s after sign-in
   await set(LICENSE_KEY, null);
   // another account on this computer: its questions, ratings and unsent counts are not ours
   const last = await get(LAST_USER_KEY);
@@ -191,7 +200,7 @@ export async function acceptTerms() {
 export async function logout() {
   const s = await get(SESSION_KEY);
   if (s?.access_token) await http('/auth/v1/logout', { token: s.access_token }).catch(() => {});
-  await chrome.storage.local.remove([SESSION_KEY, LICENSE_KEY]);
+  await chrome.storage.local.remove([SESSION_KEY, LICENSE_KEY, ENT_KEY, ADS_KEY, LOGIN_KEY, SUPPORT_CFG_KEY]);
   return { ok: true };
 }
 
@@ -273,6 +282,7 @@ async function trustedLicence(lic, fresh) {
 }
 
 async function rpc(fn, args = {}) {
+  if (paymentsBlocked(fn)) throw new BillingError('payments_disabled');   // master switch: shared/payments-switch.js
   const token = await accessToken();
   if (!token) throw new BillingError('billingLoggedOut');
   return http(`/rest/v1/rpc/${fn}`, { body: args, token });
@@ -389,12 +399,12 @@ export async function licenseView({ force = false, storeCount, storeKeys } = {})
   // paid period over, renewal not paid yet (not cancelled): grace days with full access
   const grace = !frozen && !paid && !trial && after(graceUntil);
   const status = frozen ? 'frozen' : paid ? 'active' : trial ? 'trial' : grace ? 'grace' : 'expired';
-  let storeLimit = ['expired', 'frozen'].includes(status) ? 0 : (paid || grace ? paidLimit : trialLimit) || lic.pricing?.base_stores || 3;
+  // Free access (Stage 03): paid/trial/grace/expired/frozen are billing HISTORY, not entitlements. No store limit
+  // here (null = every store); the server keeps its own abuse ceiling (store_cap) for price-list feeds.
+  const storeLimit = null;
   const boosted = (paid || grace) && after(boostUntil);
-  if (boosted) storeLimit = Math.max(storeLimit, baseStores);
-  // Stores of this login in use on other computers right now count against the same limit.
+  // Informational only: stores of this login seen on other computers. They no longer reduce anything.
   const sharedStores = Math.max(0, Math.floor(Number(lic.shared_stores) || 0));
-  if (sharedStores && storeLimit != null) storeLimit = Math.max(0, storeLimit - sharedStores);
   const coverageEnd = paid ? paidUntil : trial ? trialEnds : grace ? graceUntil : paidUntil || trialEnds;
   const msLeft = coverageEnd ? new Date(coverageEnd).getTime() - now : 0;
   const remindDays = lic.remind_days ?? 5;
@@ -402,7 +412,8 @@ export async function licenseView({ force = false, storeCount, storeKeys } = {})
   const needsConsent = !termsOk;
   return {
     status,
-    canUse: !['expired', 'frozen'].includes(status) && !needsConsent,
+    canUse: !needsConsent, // identity, signature, clock and offer acceptance still gate; subscription state does not
+    freeAccess: true,
     plan: (paidLimit || 0) <= 1 && lic.pricing?.start_price ? 'start' : 'multi',
     boostUntil: boosted ? boostUntil : null,
     canBoost: !!lic.can_boost && paid,
@@ -423,9 +434,10 @@ export async function licenseView({ force = false, storeCount, storeKeys } = {})
     coverageEnd,
     daysLeft: Math.max(0, Math.ceil(msLeft / DAY)),
     remindDays,
-    renewalDue: status === 'expired' || msLeft <= remindDays * DAY,
+    renewalDue: false, // nothing is renewed or billed automatically any more
     email: lic.email || session.email,
     phone: lic.phone,
+    phoneVerified: lic.phone_verified === true,
     trialEndsAt: trialEnds,
     paidUntil,
     pricing: lic.pricing,
@@ -528,12 +540,115 @@ export async function createInvoice({ stores, months, phone }) {
  * @param {number} storeCount enabled stores in the extension
  * @returns {Promise<boolean>} true when the server was asked (licence then re-read)
  */
+/**
+ * Supporter (Stage 04): the server decides whether advertisements are shown. Cached for ENT_TTL_MIN minutes; on a
+ * network failure the last server answer is used for offlineGraceDays, otherwise the free tier (ads) applies.
+ * Nothing here is consulted for business functionality.
+ */
+const ENT_TTL_MIN = 10;
+export async function entitlements({ force = false } = {}) {
+  if (!isConfigured()) return normalizeEntitlements(null);
+  const session = await get(SESSION_KEY);
+  if (!session) return normalizeEntitlements(null);
+  const cache = await get(ENT_KEY);
+  const mine = cache && cache.user === session.user_id;
+  const age = mine ? Date.now() - cache.fetchedAt : Infinity;
+  if (mine && age >= -60000 && age < ENT_TTL_MIN * 60000 && !force) return normalizeEntitlements(cache.data);
+  try {
+    const data = await rpc('get_entitlements');
+    await set(ENT_KEY, { data, fetchedAt: Date.now(), user: session.user_id });
+    return normalizeEntitlements(data);
+  } catch (e) {
+    if (mine && age >= -60000 && age < BILLING.offlineGraceDays * DAY) return normalizeEntitlements(cache.data);
+    return normalizeEntitlements(null);
+  }
+}
+/**
+ * Advertisements (Stage 05). NEVER throws and is never awaited by a business flow: any failure (offline, server error,
+ * bad data, signed out) is an empty list. Ad-free supporters get nothing: the server decides, and the entitlement is
+ * checked here too. Cached ADS_TTL_MIN minutes per user. The request carries only the sign-in token the server needs
+ * to tell a free user from a supporter; no store, order or product data is sent.
+ */
+const ADS_TTL_MIN = 15;
+const NO_ADS = Object.freeze({ showAds: true, fallback: false, ads: [] });
+export async function ads({ force = false } = {}) {
+  try {
+    if (!isConfigured()) return NO_ADS;
+    const session = await get(SESSION_KEY);
+    if (!session) return NO_ADS;
+    const cache = await get(ADS_KEY);
+    const mine = cache && cache.user === session.user_id;
+    const age = mine ? Date.now() - cache.fetchedAt : Infinity;
+    let view;
+    if (mine && age >= -60000 && age < ADS_TTL_MIN * 60000 && !force) view = normalizeAds(cache.data);
+    else {
+      const data = await rpc('get_ads');
+      await set(ADS_KEY, { data, fetchedAt: Date.now(), user: session.user_id });
+      view = normalizeAds(data);
+    }
+    if (view.ads.length && !normalizeEntitlements(await get(ENT_KEY).then((c) => (c && c.user === session.user_id ? c.data : null))).showAds) return { showAds: false, fallback: false, ads: [] };
+    return view;
+  } catch {
+    return NO_ADS;
+  }
+}
+/**
+ * Advertising measurement (Stage 07). Sends ONLY the campaign id, the event kind and the random per-page-view token made by
+ * shared/ad-tracker.js; the server validates, de-duplicates and keeps aggregate counters (037/038). Fire and forget: never throws.
+ */
+export async function adEvent({ id, event, view }) {
+  try {
+    if (!['impression', 'viewable', 'click'].includes(event) || !Number.isSafeInteger(Number(id)) || typeof view !== 'string' || !/^[0-9a-f]{32}$/.test(view)) return false;
+    return (await rpc('ad_track', { p_campaign: Number(id), p_event: event, p_view: String(view) })) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Voluntary support (Stage 08): what the dashboard needs to decide whether to offer the support dialog and its payment link.
+ * NEVER throws and is never awaited by a business flow: signed out / offline / server error / bad data = payments disabled.
+ * The answer carries only the payment link the owner configured, the time of this account's last VERIFIED contribution, and
+ * the account id + sign-in time the reminder rules need. Nothing about stores, orders or products is sent or received.
+ */
+const SUPPORT_TTL_MIN = 15;
+const NO_SUPPORT = Object.freeze({ enabled: false, payUrl: null, merchant: '', lastContributionAt: 0, userId: null, loginAt: null, adFree: false });
+export async function supportState({ force = false } = {}) {
+  try {
+    if (!isConfigured()) return NO_SUPPORT;
+    const session = await get(SESSION_KEY);
+    if (!session) return NO_SUPPORT;
+    const cache = await get(SUPPORT_CFG_KEY);
+    const mine = cache && cache.user === session.user_id;
+    const age = mine ? Date.now() - cache.fetchedAt : Infinity;
+    let view;
+    if (mine && age >= -60000 && age < SUPPORT_TTL_MIN * 60000 && !force) view = normalizeSupport(cache.data);
+    else {
+      const data = await rpc('get_support_state');
+      await set(SUPPORT_CFG_KEY, { data, fetchedAt: Date.now(), user: session.user_id });
+      view = normalizeSupport(data);
+    }
+    const ent = normalizeEntitlements(await get(ENT_KEY).then((c) => (c && c.user === session.user_id ? c.data : null)));
+    const loginAt = Number(await get(LOGIN_KEY));
+    return { ...view, userId: session.user_id || null, loginAt: Number.isFinite(loginAt) && loginAt > 0 ? loginAt : null, adFree: ent.adFree === true };
+  } catch {
+    return NO_SUPPORT;
+  }
+}
+
+const supporterCall = async (fn, args) => {
+  const data = await rpc(fn, args);
+  await entitlements({ force: true });
+  return data;
+};
+export const createSupporterInvoice = ({ months, phone }) => supporterCall('create_supporter_invoice', { p_months: Number(months), p_phone: phone ? String(phone) : null });
+export const cancelSupporter = () => supporterCall('cancel_supporter', {});
+export const resumeSupporter = () => supporterCall('resume_supporter', {});
+
 export async function reconcileInvoice(storeCount, view) {
-  if (!isConfigured() || !view || ['loggedOut', 'offline', 'unconfigured', 'invalid', 'clock'].includes(view.status)) return false;
-  if (view.renewalDue) await rpc('ensure_renewal_invoice', { p_stores: storeCount });
-  else if (storeCount > view.storeLimit) await rpc('request_store_addon', { p_total_stores: storeCount });
-  else return false;
-  return true;
+  // Free access: invoices are never created or changed automatically (the server RPCs are no-ops as well).
+  void storeCount; void view;
+  return false;
 }
 
 export async function requestAddon({ total }) {
@@ -584,10 +699,27 @@ export const upgradeQuote = (stores) => rpc('upgrade_quote', { p_stores: stores 
 export const trialBoost = () => rpc('start_trial_boost', {});
 export const cancelFlow = ({ reason, outcome, comment }) => rpc('cancel_flow', { p_reason: String(reason), p_outcome: String(outcome), p_comment: comment ? String(comment).slice(0, 1000) : null });
 export const resumeSubscription = () => rpc('resume_subscription', {});
-export const referralInfo = () => rpc('my_referral', {});
-export const applyReferral = (code) => rpc('apply_referral_code', { p_code: String(code || '').slice(0, 32) });
+/** Random per-install id (not hardware-derived). The server stores only its SHA-256, for the referral anti-abuse check (040). */
+async function referralDeviceId() {
+  const cur = await get('ksh.refDeviceId');
+  if (validDeviceId(cur)) return cur;
+  const id = newDeviceId();
+  await set('ksh.refDeviceId', id);
+  return id;
+}
+export const referralInfo = async () => {
+  try { await rpc('referral_register_device', { p_device: await referralDeviceId() }); } catch { /* the card still works without it */ }
+  return normalizeReferralCard(await rpc('my_referral', {}));
+};
+/** Resolves to {ok:true,bonusDays} or {ok:false,error}; hard rejections (already_referred, self_referral, …) still throw. */
+export const applyReferral = async (code) =>
+  interpretApply(await rpc('apply_referral_code', { p_code: normalizeRefCode(code) || String(code || '').slice(0, 32), p_device: await referralDeviceId() }));
 export const tgStatus = () => rpc('tg_status', {});
 export const tgLinkCreate = () => rpc('tg_link_create', {});
 export const tgSettings = ({ digest, alerts }) => rpc('tg_settings', { p_digest: digest, p_alerts: alerts });
 export const tgUnlink = () => rpc('tg_unlink', {});
+// 041 (FND-055 / FND-053): the seller's own data, without an admin
+export const exportMyData = () => rpc('export_my_data', {});
+export const deleteMyPriceFeeds = (shopKey = null) => rpc('delete_my_price_feeds', { p_shop_key: shopKey });
+export const deleteMyAccount = (email) => rpc('delete_my_account', { p_email: String(email || '') });
 export const digestReport = (day, stats) => rpc('digest_report', { p_day: day, p_stats: stats });
