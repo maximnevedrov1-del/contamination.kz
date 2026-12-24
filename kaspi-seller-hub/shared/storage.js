@@ -28,7 +28,7 @@ export const KEYS = Object.freeze({
 });
 
 /**
- * @typedef {'ru'|'kk'} Lang
+ * @typedef {'ru'|'kk'|'en'|'zh'|'hi'|'es'|'fr'} Lang
  * @typedef {{ id:string, name:string, alias?:string, color:string, enabled:boolean, origin?:string, lastSeen?:number }} StoreConfig
  * @typedef {{
  *   lang: Lang,

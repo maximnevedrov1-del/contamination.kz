@@ -1,0 +1,1987 @@
+{
+  "app": {
+    "name": "SaudaPulse",
+    "tagline": "Todas las tiendas en una sola ventana"
+  },
+  "common": {
+    "allStores": "Todas las tiendas",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando…",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "remove": "Eliminar",
+    "open": "Abrir",
+    "openInStore": "Abrir en la tienda",
+    "openStoreTab": "Abrir la pestaña de la tienda",
+    "clearSelection": "Quitar selección",
+    "selectAll": "Seleccionar todo",
+    "selectRow": "Seleccionar pedido {id}",
+    "selected": {
+      "one": "Seleccionado: {count}",
+      "many": "Seleccionados: {count}",
+      "other": "Seleccionados: {count}"
+    },
+    "updated": "Actualizado {time}",
+    "neverUpdated": "Aún no se ha actualizado",
+    "search": "Buscar",
+    "searchPlaceholder": "N.º de pedido, cliente…",
+    "language": "Idioma",
+    "theme": "Tema",
+    "notAvailable": "n/d",
+    "loading": "Cargando…",
+    "showTable": "Tabla",
+    "showChart": "Gráfico",
+    "stale": "de la caché",
+    "derived": "calculado con los pedidos cargados",
+    "menu": "Menú",
+    "back": "Atrás"
+  },
+  "nav": {
+    "orders": "Pedidos",
+    "returns": "Devoluciones",
+    "refusals": "Rechazos",
+    "payments": "Pagos",
+    "analytics": "Analítica",
+    "chat": "Chat",
+    "settings": "Ajustes",
+    "stores": "Tiendas",
+    "products": "Costo",
+    "account": "Suscripción",
+    "catalog": "Exportación de productos",
+    "home": "Inicio",
+    "group": {
+      "work": "Trabajo",
+      "money": "Dinero",
+      "goods": "Productos",
+      "other": "Cuenta"
+    },
+    "help": "Ayuda"
+  },
+  "pay": {
+    "renewTitle": {
+      "one": "La suscripción termina en {count} día",
+      "many": "La suscripción termina en {count} días",
+      "other": "La suscripción termina en {count} días"
+    },
+    "renewText": "Factura del próximo mes de todas las tiendas conectadas ({stores}) en un solo pago.",
+    "expiredTitle": "La suscripción ha terminado",
+    "expiredText": "El panel está bloqueado hasta que se pague. Pague con el QR: todo se activará en cuanto se confirme.",
+    "addonTitle": {
+      "one": "Pague la conexión de {count} tienda",
+      "many": "Pague la conexión de {count} tiendas",
+      "other": "Pague la conexión de {count} tiendas"
+    },
+    "addonText": "Pago adicional solo por los días hasta el {date}; después todas las tiendas se renuevan con una sola factura. La tienda se activará tras el pago.",
+    "details": "Factura n.º {id} · tiendas: {stores}",
+    "noQr": "El código QR aún no está configurado. Pague con una factura remota de Kaspi: indique el número de abajo.",
+    "defaultInstr": "Abra Kaspi → QR → escanee el código y pague {amount}.",
+    "phoneLabel": "Factura en Kaspi al número:",
+    "phoneSaved": "Número guardado",
+    "check": "Ya pagué: verificar",
+    "later": "Más tarde",
+    "logout": "Cerrar sesión",
+    "openQr": "Pagar con QR",
+    "preparing": "Preparando la factura…",
+    "waiting": "La ventana se cerrará sola en cuanto se confirme el pago.",
+    "paidToast": "Pago recibido: todo activado. ¡Gracias!"
+  },
+  "connect": {
+    "button": "+ Conectar tienda",
+    "title": "Conectar tienda",
+    "text": "Indique el nombre y el token de API de la tienda de Kaspi. Los datos empezarán a cargarse justo después de la verificación.",
+    "name": "Nombre de la tienda",
+    "token": "Token de API de Kaspi",
+    "howTo": "Token: panel de Kaspi → Ajustes → Token de API → «Generar» (solo puede hacerlo el responsable).",
+    "price": "Por encima de {base} tiendas — {extra} al mes por cada una. La nueva tienda se activará tras el pago.",
+    "submit": "Conectar",
+    "checking": "Verificando el token…",
+    "done": "Tienda conectada",
+    "whereToken": "▶ Dónde obtener el token: ver paso a paso"
+  },
+  "account": {
+    "title": "Suscripción",
+    "subtitle": "Plan, pago con Kaspi y facturas",
+    "loginTitle": "Acceso a SaudaPulse",
+    "loginText": "Acceda con su email: la cuenta nueva recibe 14 días gratis. No necesita contraseña: le enviaremos un código por correo.",
+    "email": "Email",
+    "sendCode": "Recibir código",
+    "sending": "Enviando…",
+    "codeSent": "Código enviado a {email}. Revise su correo (y la carpeta «Spam»).",
+    "code": "Código del correo",
+    "verify": "Entrar",
+    "verifying": "Verificando…",
+    "changeEmail": "Otro email",
+    "logout": "Salir",
+    "loggedInAs": "Cuenta: {email}",
+    "status": {
+      "trial": "Periodo de prueba hasta el {date}",
+      "active": "Pagado hasta el {date}",
+      "expired": "La suscripción ha terminado",
+      "offline": "Sin conexión con el servidor de suscripciones",
+      "loggedOut": "No ha iniciado sesión",
+      "unconfigured": "Modo desarrollador: el pago no está configurado",
+      "invalid": "Suscripción no confirmada",
+      "clock": "Hora incorrecta en el equipo",
+      "grace": "Periodo de gracia hasta el {date}",
+      "frozen": "Congelada hasta el {date}"
+    },
+    "daysLeft": {
+      "one": "queda {count} día",
+      "many": "quedan {count} días",
+      "other": "quedan {count} días"
+    },
+    "storeUsage": "Tiendas: {used} de {limit}",
+    "unconfiguredText": "Indique la dirección y la clave de Supabase en shared/billing-config.js: así se activarán el acceso, el periodo de prueba y el pago.",
+    "planTitle": "Plan",
+    "planText": "{base} al mes: hasta {baseStores} tiendas, +{extra} por cada tienda adicional",
+    "storesLabel": "Tiendas",
+    "monthsLabel": "Meses",
+    "phoneLabel": "Número de Kaspi para la factura",
+    "phonePlaceholder": "+7 7XX XXX XX XX",
+    "phoneVerified": "✓ Número confirmado en Telegram: el pago desde él se acredita automáticamente.",
+    "phoneVerifyHint": "Para que el pago se acredite al instante, confirme el número en nuestro bot de Telegram: conéctelo en los ajustes y pulse «📱 Compartir número». Sin esto, la factura se confirma manualmente.",
+    "priceLine": "{base} por {baseStores} tiendas + {extraCount} × {extra}",
+    "priceLineBase": "{base} por hasta {baseStores} tiendas",
+    "total": "Total: {amount}",
+    "perMonth": "{amount} al mes",
+    "createInvoice": "Emitir factura",
+    "creating": "Creando la factura…",
+    "pendingTitle": "La factura n.º {id} por {amount} espera el pago",
+    "pendingText": "Pague con Kaspi: con el código QR de abajo o espere la factura en la aplicación de Kaspi al número {phone}. La suscripción se activará tras confirmarse el pago, normalmente dentro de un día hábil.",
+    "pendingDetails": "{stores} tiendas · {months} meses · creada el {date}",
+    "checkStatus": "Verificar el pago",
+    "cancelInvoice": "Anular factura",
+    "qrAlt": "Código QR de Kaspi para el pago",
+    "historyTitle": "Facturas",
+    "invoiceStatus": {
+      "pending": "pendiente de pago",
+      "paid": "pagada",
+      "cancelled": "anulada"
+    },
+    "paidPeriod": "periodo {from} — {to}",
+    "noInvoices": "Aún no hay facturas",
+    "freeAccess": "Gratis",
+    "supporter": {
+      "title": "Apoyar el proyecto",
+      "sub": "{price} al mes: sin publicidad. Todas las funciones son iguales para todos.",
+      "free": "Ahora tiene acceso gratuito: todas las funciones están disponibles y se muestra publicidad. El apoyo de {price}/mes desactiva la publicidad.",
+      "expired": "El periodo de apoyo ha terminado: todas las funciones siguen disponibles y se muestra publicidad. Renovar — {price}/mes.",
+      "same": "La suscripción solo cambia la visualización de publicidad. Las funciones, las tiendas y los datos no dependen de ella.",
+      "active": "Sin publicidad",
+      "until": "Pagado hasta el {date}. La renovación no es automática.",
+      "endsCancelled": "Pagado hasta el {date}. La renovación está cancelada; la publicidad volverá después de esa fecha.",
+      "subscribe": "Desactivar publicidad",
+      "extend": "Renovar",
+      "months": "Plazo",
+      "monthsOpt": "{count} meses — {amount}",
+      "invoice": "Factura por {amount} por {months} meses. Pague con el QR; la publicidad se desactivará en cuanto se confirme el pago.",
+      "cancelInvoice": "Anular factura",
+      "cancel": "No renovar",
+      "resume": "Reactivar la renovación",
+      "unavailable": "La recepción de pagos aún no está activada. La aplicación funciona completamente gratis.",
+      "err": {
+        "payments_disabled": "La recepción de pagos aún no está activada.",
+        "terms_required": "Primero acepte la oferta.",
+        "invalid_months": "Plazo no válido.",
+        "rate_limited": "Demasiadas facturas en un día, inténtelo más tarde."
+      }
+    },
+    "paywallTitle": "Se necesita suscripción",
+    "paywallLoggedOut": "Inicie sesión para empezar a usar la aplicación: los primeros 14 días son gratis.",
+    "paywallExpired": "El periodo de prueba o el plazo pagado ha terminado. Renueve la suscripción: los datos de sus tiendas se conservan.",
+    "paywallOffline": "No se puede verificar la suscripción: no hay conexión con el servidor. Revise internet y pulse «Actualizar».",
+    "paywallButton": "Ir a la suscripción",
+    "overLimitBanner": "La tienda «{store}» supera el límite del plan ({limit}): los datos no se actualizan",
+    "overLimitBadge": "sobre el límite",
+    "addStores": "Añadir tiendas a la suscripción",
+    "paywallInvalid": "No se pudo confirmar la suscripción. Pulse «Actualizar»; si no ayuda, cierre sesión y vuelva a entrar.",
+    "paywallClock": "El reloj del equipo está atrasado. Active el ajuste automático de la hora en la configuración del sistema y pulse «Actualizar».",
+    "trialUsed": "El periodo de prueba de la tienda conectada ya se usó en otra cuenta: para trabajar, pague la suscripción.",
+    "referral": {
+      "title": "Invite a un amigo y reciba +14 días gratis",
+      "sub": "Su amigo recibe +7 días de prueba y usted, +14 días de suscripción tras su primer pago.",
+      "linkLabel": "Su enlace de invitación",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "stats": "Amigos invitados: {count} · días obtenidos: {days}",
+      "haveCode": "¿Le han invitado?",
+      "codeLabel": "Código de invitación",
+      "apply": "Aplicar",
+      "applied": "¡Listo! El periodo de prueba se ha ampliado {days} días.",
+      "err": {
+        "invalid_code": "Código no encontrado. Revíselo e inténtelo de nuevo.",
+        "self_referral": "No puede usar su propio código.",
+        "already_referred": "El código de invitación ya se ha aplicado.",
+        "too_late": "El código solo se puede aplicar en los primeros 7 días tras el registro.",
+        "not_authenticated": "Inicie sesión en su cuenta.",
+        "device_used": "Este código no se puede aplicar desde este equipo o cuenta.",
+        "same_device": "Este código no se puede aplicar desde este equipo o cuenta.",
+        "same_phone": "Este código no se puede aplicar desde esta cuenta.",
+        "referrer_limit": "Este código no está disponible ahora. Pida a su amigo que envíe el código más tarde.",
+        "rate_limited": "Demasiados intentos. Inténtelo dentro de una hora.",
+        "invalid_device": "No se pudo verificar el dispositivo. Actualice la página y repita."
+      },
+      "progress": "Esperan el primer pago: {pending} · recompensa recibida: {rewarded}"
+    }
+  },
+  "topbar": {
+    "storeFilter": "Tienda",
+    "dateRange": "Periodo",
+    "last7": "7 días",
+    "last30": "30 días",
+    "last90": "90 días",
+    "custom": "Periodo propio",
+    "from": "Desde",
+    "to": "Hasta",
+    "themeToggle": "Cambiar tema"
+  },
+  "status": {
+    "new": "Nuevo",
+    "accepted": "Aceptado",
+    "packed": "Embalado",
+    "delivering": "En entrega",
+    "delivered": "Entregado",
+    "cancelled": "Cancelado",
+    "returned": "Devolución",
+    "refused": "Rechazo",
+    "unknown": "Desconocido",
+    "all": "Todos los estados"
+  },
+  "payment": {
+    "paid": "Pagado",
+    "pending": "Pendiente de confirmación",
+    "failed": "Error de pago",
+    "unknown": "Sin datos",
+    "all": "Todos los pagos",
+    "refunded": "Pago anulado"
+  },
+  "table": {
+    "orderId": "Pedido",
+    "store": "Tienda",
+    "date": "Fecha",
+    "status": "Estado",
+    "amount": "Importe",
+    "payment": "Pago",
+    "customer": "Cliente",
+    "reason": "Motivo",
+    "sortBy": "Ordenar por: {column}",
+    "rows": {
+      "one": "{count} fila",
+      "many": "{count} filas",
+      "other": "{count} filas"
+    },
+    "keyboardHint": "↑↓ — moverse, Espacio — seleccionar, Enter — abrir en la tienda, Esc — quitar selección",
+    "emptyTitle": "No se encontró nada",
+    "emptyFiltered": "Pruebe a cambiar los filtros o el periodo.",
+    "emptyNoDataApi": "Aquí aún no hay nada. Los datos llegan de Kaspi mediante el token de API: pulse «Actualizar» o revise la tienda en «Ajustes».",
+    "emptyNoData": "Abra la pestaña del panel de Kaspi de la sección correspondiente y pulse «Actualizar».",
+    "deadline": "Plazo",
+    "profit": "Ganancia",
+    "pages": "Páginas de la tabla",
+    "prev": "Atrás",
+    "next": "Siguiente",
+    "range": "{from}–{to} de {total}",
+    "order": "Pedido"
+  },
+  "store": {
+    "online": "Conectada",
+    "noTab": "Pestaña cerrada",
+    "overLimit": "Sobre el límite del plan",
+    "notAuth": "Sesión no iniciada",
+    "error": "Error",
+    "unavailable": "La tienda «{store}» no está disponible: {reason}",
+    "unauthTabs": {
+      "one": "{count} pestaña de Kaspi sin sesión iniciada en el panel",
+      "many": "{count} pestañas de Kaspi sin sesión iniciada en el panel",
+      "other": "{count} pestañas de Kaspi sin sesión iniciada en el panel"
+    },
+    "lastData": "últimos datos: {time}",
+    "noStoresTitle": "No hay tiendas conectadas",
+    "noStoresTextApi": "Pulse «Conectar tienda» y pegue el token de API del panel de Kaspi (Ajustes → Token de API).",
+    "noStoresText": "Pulse «Conectar tienda» y pegue el token de API del panel de Kaspi, o simplemente abra el panel de vendedor de Kaspi en otra pestaña.",
+    "sectionNotVisible": "La sección «{section}» no está abierta en ninguna pestaña de la tienda «{store}».",
+    "kaspiDown": "{store}: la API de Kaspi no está disponible temporalmente; mostramos los últimos datos actuales de {time}. Volveremos a comprobar en unos minutos."
+  },
+  "orders": {
+    "title": "Pedidos",
+    "subtitle": "Todos los pedidos de todas las tiendas",
+    "pack": "Embalar seleccionados",
+    "generateInvoices": "Generar guías de envío",
+    "printInvoices": "Imprimir guías de envío",
+    "confirmPackTitle": "¿Embalar los pedidos?",
+    "confirmPack": {
+      "one": "En el panel de Kaspi se pulsará el botón «Embalar» para {count} pedido en {stores}.",
+      "many": "En el panel de Kaspi se pulsará el botón «Embalar» para {count} pedidos en {stores}.",
+      "other": "En el panel de Kaspi se pulsará el botón «Embalar» para {count} pedidos en {stores}."
+    },
+    "packing": "Embalando {done} de {total}…",
+    "collecting": "Generando guías {done} de {total}…",
+    "packDone": "Embalados: {ok} de {total}",
+    "invoicesDone": "Guías generadas: {ok} de {total}",
+    "accept": "Aceptar seleccionados",
+    "confirmAcceptTitle": "¿Aceptar los pedidos en Kaspi?",
+    "confirmAccept": {
+      "one": "{count} pedido se aceptará en Kaspi en su nombre. La aceptación no se puede deshacer.",
+      "many": "{count} pedidos se aceptarán en Kaspi en su nombre. La aceptación no se puede deshacer.",
+      "other": "{count} pedidos se aceptarán en Kaspi en su nombre. La aceptación no se puede deshacer."
+    },
+    "accepting": "Aceptando {done} de {total}…",
+    "acceptDone": "Aceptados: {ok} de {total}",
+    "packApiNote": "Para tiendas conectadas por API: el pedido con Kaspi Entrega pasará al estado «Preparado» (1 bulto) y Kaspi generará la guía de envío. Esto no se puede deshacer.",
+    "tabsLabel": "Filtro de pedidos",
+    "tab": {
+      "urgent": "Urgentes",
+      "new": "Nuevos",
+      "work": "En curso",
+      "all": "Todos"
+    }
+  },
+  "returns": {
+    "title": "Devoluciones",
+    "subtitle": "Devoluciones de todas las tiendas",
+    "process": "Procesar seleccionadas",
+    "confirmProcessTitle": "¿Abrir las devoluciones en el panel?",
+    "confirmProcess": {
+      "one": "Se abrirá {count} pestaña del panel de Kaspi.",
+      "many": "Se abrirán {count} pestañas del panel de Kaspi.",
+      "other": "Se abrirán {count} pestañas del panel de Kaspi."
+    }
+  },
+  "refusals": {
+    "title": "Rechazos",
+    "subtitle": "Rechazos y cancelaciones de todas las tiendas",
+    "process": "Procesar seleccionados"
+  },
+  "payments": {
+    "title": "Pagos",
+    "subtitle": "Pedidos por estado de pago",
+    "refresh": "Actualizar estado de pago",
+    "refreshDone": "Estado actualizado: {ok} de {total}",
+    "groupTotal": "por un total de {amount}"
+  },
+  "analytics": {
+    "title": "Analítica",
+    "subtitle": "Ventas y devoluciones de todas las tiendas",
+    "revenue": "Ingresos",
+    "orders": "Pedidos",
+    "aov": "Ticket medio",
+    "returnRate": "Tasa de devoluciones",
+    "refusalRate": "Tasa de rechazos",
+    "conversion": "Conversión",
+    "conversionHint": "pedidos / vistas",
+    "conversionNA": "no hay datos de vistas",
+    "revenueOverTime": "Ingresos por día",
+    "ordersOverTime": "Pedidos por día",
+    "revenueByStore": "Ingresos por tienda",
+    "returnRateByStore": "Tasa de devoluciones por tienda",
+    "topByRevenue": "Top de productos por ingresos",
+    "topByReturns": "Top de productos por tasa de devoluciones",
+    "product": "Producto",
+    "sku": "SKU",
+    "units": "Vendidos",
+    "returnsCount": "Devoluciones",
+    "noProducts": "Kaspi no muestra la lista de productos en la página de analítica abierta.",
+    "noData": "No hay datos del periodo seleccionado",
+    "sourceKaspi": "de la analítica de Kaspi",
+    "sourceOrders": "calculado con la lista de pedidos",
+    "chartLabel": "{title}: gráfico",
+    "profit": "Ganancia",
+    "margin": "Margen",
+    "profitCoverage": "de {complete} de {total} pedidos con costo",
+    "profitNA": "se necesitan API y costo",
+    "profitByStore": "Ganancia por tienda",
+    "clickDay": "Pulse: pedidos de este día",
+    "clickStore": "Pulse: mostrar solo esta tienda",
+    "fc": {
+      "title": "Previsión de ingresos hasta fin de mes",
+      "sub": "Ingreso medio de los días transcurridos × días restantes. Es una estimación, no una promesa.",
+      "notEnough": "Pocos datos: días transcurridos — {days}. La previsión aparecerá a partir del 3.er día del mes.",
+      "mtd": "Desde inicio de mes",
+      "days": "{done} de {total} días",
+      "daily": "Media diaria",
+      "projected": "Previsión a fin de mes",
+      "range": "de {low} a {high}"
+    },
+    "po": {
+      "title": "Calendario de pagos",
+      "sub": "Pagos esperados de Kaspi: ingresos − comisión − entrega, 3 días hábiles después de la entrega (estimación).",
+      "orders": "Pedidos",
+      "amount": "Pago",
+      "total": "En total se esperan {sum} por {n} pedidos.",
+      "estimated": "«≈»: en {n} pedidos no hay comisión o composición; se tomó el importe completo.",
+      "empty": "No hay pedidos pendientes de pago."
+    },
+    "hm": {
+      "title": "Ventas por hora",
+      "sub": "Pedidos por día de la semana y hora (hora de Kazajistán, UTC+5).",
+      "cell": "{n} ped., {sum}",
+      "peak": "Pico: {day}, {hour}:00 — {n} ped."
+    },
+    "wd": {
+      "0": "Lun",
+      "1": "Mar",
+      "2": "Mié",
+      "3": "Jue",
+      "4": "Vie",
+      "5": "Sáb",
+      "6": "Dom"
+    },
+    "city": {
+      "title": "Ventas por ciudad",
+      "sub": "Ingresos y pedidos por ciudad de entrega.",
+      "city": "Ciudad",
+      "share": "Cuota",
+      "empty": "La ciudad de entrega aún no se ha cargado: aparecerá tras la próxima sincronización de pedidos.",
+      "unknown": "Sin ciudad: {n} ped. por {sum}."
+    },
+    "be": {
+      "title": "Punto de equilibrio",
+      "sub": "Cuántas unidades vender para cubrir los gastos fijos.",
+      "fixed": "Gastos fijos, ₸",
+      "price": "Precio, ₸",
+      "cost": "Costo, ₸",
+      "commission": "Comisión, %",
+      "delivery": "Entrega por unidad, ₸",
+      "planned": "Plan de ventas, uds. (opcional)",
+      "cm": "Aporte por unidad",
+      "units": "Unidades hasta el equilibrio",
+      "revenue": "Ingresos hasta el equilibrio",
+      "safety": "Margen de seguridad",
+      "invalid": "Revise los valores: precio > 0, comisión < 100 %, el resto ≥ 0.",
+      "never": "El punto de equilibrio es inalcanzable: aporte por unidad {cm} ≤ 0."
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "Bandeja única de todas las tiendas",
+    "conversations": "Conversaciones",
+    "unreadOnly": "Solo no leídos",
+    "unread": {
+      "one": "{count} sin leer",
+      "many": "{count} sin leer",
+      "other": "{count} sin leer"
+    },
+    "noConversations": "No hay conversaciones",
+    "noConversationsText": "Abra la sección de chat en el panel de cada tienda o abra las pestañas de chat en segundo plano con un solo botón.",
+    "openChatTabs": "Abrir pestañas de chat",
+    "chatTabsOpened": {
+      "one": "Se abrió {count} pestaña de chat",
+      "many": "Se abrieron {count} pestañas de chat",
+      "other": "Se abrieron {count} pestañas de chat"
+    },
+    "selectConversation": "Elija una conversación a la izquierda",
+    "loadingThread": "Cargando la conversación…",
+    "threadError": "No se pudo cargar la conversación: {error}",
+    "placeholder": "Respuesta al cliente…",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sendHint": "Ctrl + Enter — enviar",
+    "sent": "Enviado",
+    "sentUnverified": "Enviado, pero el mensaje aún no aparece en el panel",
+    "sendFailed": "No se envió: {error}",
+    "you": "Usted",
+    "customer": "Cliente",
+    "order": "Pedido {id}",
+    "pollEvery": "Actualización cada {sec} s"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Tiendas, idioma y notificaciones",
+    "stores": "Tiendas",
+    "storesHint": "Las tiendas se añaden automáticamente al abrir su panel de Kaspi.",
+    "storeName": "Nombre en Kaspi",
+    "alias": "Nombre propio",
+    "color": "Color",
+    "enabled": "Activada",
+    "status": "Estado",
+    "lastSeen": "Última vez",
+    "removeStoreConfirm": "¿Eliminar la tienda «{store}» y su caché? Volverá a aparecer si abre su panel.",
+    "appearance": "Apariencia",
+    "themeSystem": "Del sistema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "chat": "Chat",
+    "pollInterval": "Intervalo de consulta del chat, segundos",
+    "pollIntervalHint": "Mínimo 30 segundos (limitación de Chrome).",
+    "notifications": "Notificaciones",
+    "notifyNewOrders": "Pedidos nuevos",
+    "notifyNewMessages": "Mensajes nuevos en el chat",
+    "notifyReturns": "Devoluciones nuevas",
+    "data": "Datos",
+    "clearCache": "Borrar la caché de datos",
+    "clearInvoices": "Eliminar las guías de envío guardadas",
+    "invoicesStored": {
+      "one": "Guardada {count} guía de envío",
+      "many": "Guardadas {count} guías de envío",
+      "other": "Guardadas {count} guías de envío"
+    },
+    "cleared": "Listo",
+    "diagnostics": "Diagnóstico de selectores",
+    "diagnosticsHint": "Elementos que no se pudieron encontrar en las páginas de Kaspi. Corríjalos en shared/selectors.js.",
+    "selectorsVersion": "Versión de selectores: {version}",
+    "noMissing": "Todos los selectores encontrados",
+    "saved": "Ajustes guardados",
+    "api": {
+      "title": "Conexión por API de Kaspi",
+      "hint": "Los pedidos, estados, pagos y guías de envío llegan directamente de Kaspi, sin necesidad de una pestaña del panel abierta.",
+      "store": "Tienda",
+      "newStore": "Nueva tienda",
+      "storeName": "Nombre de la tienda",
+      "tokenLabel": "Token de API",
+      "connect": "Verificar y conectar",
+      "connecting": "Verificando…",
+      "connected": "Conectada por API · token …{last4}",
+      "notConnected": "No conectada por API",
+      "disconnect": "Desconectar API",
+      "reconnect": "Reconectar el token",
+      "connectedToast": "Tienda conectada por API. Cargando los pedidos de 90 días: tardará hasta un minuto.",
+      "lastError": "Error de API: {error}",
+      "howTo": "Dónde obtener el token: panel de Kaspi → Ajustes → Token de API → «Generar» (solo puede hacerlo el responsable).",
+      "securityNote": "El token se guarda solo en este navegador y se envía únicamente a kaspi.kz. No conecte la tienda en un equipo ajeno.",
+      "market": {
+        "kaspi": "Kaspi.kz",
+        "custom": "Otra plataforma (API REST)",
+        "hint": "Cualquier plataforma con API JSON de pedidos: indique la dirección y los campos una sola vez. Solo lectura; el token se envía únicamente a la dirección indicada.",
+        "name": "Nombre de la plataforma",
+        "baseUrl": "Dirección de la API (https://…)",
+        "authHeader": "Encabezado del token",
+        "authPrefix": "Prefijo (por ejemplo Bearer )",
+        "ordersPath": "Ruta de la lista de pedidos (/orders)",
+        "listPath": "Ruta del arreglo en la respuesta (data.orders)",
+        "fromParam": "Parámetro de fecha «desde»",
+        "toParam": "Parámetro de fecha «hasta»",
+        "pageParam": "Parámetro de página",
+        "pageSizeParam": "Parámetro de tamaño de página",
+        "fieldId": "Campo del número de pedido",
+        "fieldDate": "Campo de fecha",
+        "fieldStatus": "Campo de estado",
+        "fieldAmount": "Campo de importe",
+        "statusMap": "Estados: una línea por estado «ESTADO_PLATAFORMA=new|accepted|packed|delivering|delivered|cancelled|returned»",
+        "permission": "Se necesita el permiso del navegador para acceder a la dirección de la plataforma."
+      }
+    },
+    "deadlines": "Plazos",
+    "deadlinesHint": "El plazo de entrega al mensajero lo fija Kaspi. El plazo de aceptación es su norma interna: Kaspi no publica un límite fijo.",
+    "acceptHours": "Aceptar un pedido nuevo en un plazo de, horas",
+    "warnHours": "Avisar con, horas de antelación",
+    "notifyDeadlines": "El plazo del pedido está cerca o vencido",
+    "printTitle": "Impresión de guías de envío",
+    "printHint": "Cada uno tiene su impresora: elija la suya una sola vez. El ajuste se guarda en este equipo. La guía de envío siempre sigue siendo el original de Kaspi (número y código de barras) y se imprime con nitidez de 300 dpi.",
+    "printPaper": "Tamaño del papel",
+    "paper": {
+      "original": "Como en la guía de envío de Kaspi",
+      "label": "Impresora térmica (etiqueta)",
+      "a4": "A4 — 1 por hoja",
+      "a4x4": "A4 — 4 por hoja"
+    },
+    "labelSize": "Tamaño de etiqueta, mm",
+    "labelW": "Ancho",
+    "labelH": "Alto",
+    "printTest": "Impresión de prueba",
+    "printTips": {
+      "original": "Cada guía de envío se imprime en el tamaño de papel que fijó Kaspi. Sirve si la impresora ajusta el tamaño por sí sola.",
+      "label": "Para impresoras térmicas (Xprinter, Godex, TSC, etc.). La guía de envío se ajusta a la etiqueta y, si hace falta, se gira. En el cuadro de impresión elija esta impresora, el tamaño de papel de la etiqueta, márgenes — «Ninguno», escala — 100 %.",
+      "a4": "Impresora de oficina normal: una guía de envío por hoja A4. En el cuadro de impresión: márgenes — «Predeterminados», escala — 100 %.",
+      "a4x4": "Impresora normal, ahorra papel: cuatro guías de envío por hoja A4, corte por la línea punteada. Sirve cuando las guías de Kaspi tienen tamaño de etiqueta."
+    },
+    "storesHintApi": "Las tiendas se conectan con el token de API: «+ Conectar tienda» al final del menú. Aquí: el color, el nombre propio y la activación de cada tienda."
+  },
+  "popup": {
+    "newOrders": "Nuevos",
+    "returns": "Devoluciones",
+    "refusals": "Rechazos",
+    "unpaid": "Sin pago",
+    "openDashboard": "Abrir el panel",
+    "storesTitle": "Tiendas",
+    "noStoresApi": "Conecte una tienda con el token de API: abra el panel y pulse «Conectar tienda».",
+    "noStores": "Abra el panel de Kaspi e inicie sesión: la tienda aparecerá aquí."
+  },
+  "print": {
+    "title": "Impresión de guías de envío",
+    "count": {
+      "one": "{count} guía de envío",
+      "many": "{count} guías de envío",
+      "other": "{count} guías de envío"
+    },
+    "print": "Imprimir",
+    "missing": {
+      "one": "Para {count} pedido la guía de envío aún no está generada: pulse «Generar guías de envío».",
+      "many": "Para {count} pedidos la guía de envío aún no está generada: pulse «Generar guías de envío».",
+      "other": "Para {count} pedidos la guía de envío aún no está generada: pulse «Generar guías de envío»."
+    },
+    "empty": "No hay guías de envío para imprimir",
+    "rendering": "Preparando las páginas…",
+    "pdfFallback": "Las guías de envío en PDF no se pueden unir en una sola impresión sin pdf.js. Ábralas por separado o conecte pdf.js (vea el README).",
+    "openPdf": "Abrir PDF",
+    "orderLabel": "Pedido {id} · {store}",
+    "openOriginal": "Abrir el PDF original del pedido {id}",
+    "originalsTitle": "PDF originales de Kaspi:"
+  },
+  "notifications": {
+    "newOrdersTitle": "Pedidos nuevos",
+    "newOrders": {
+      "one": "{count} pedido nuevo en «{store}»",
+      "many": "{count} pedidos nuevos en «{store}»",
+      "other": "{count} pedidos nuevos en «{store}»"
+    },
+    "returnsTitle": "Devoluciones nuevas",
+    "returns": {
+      "one": "{count} devolución nueva en «{store}»",
+      "many": "{count} devoluciones nuevas en «{store}»",
+      "other": "{count} devoluciones nuevas en «{store}»"
+    },
+    "newMessagesTitle": "Mensajes nuevos",
+    "newMessages": {
+      "one": "{count} mensaje nuevo: {store}",
+      "many": "{count} mensajes nuevos: {store}",
+      "other": "{count} mensajes nuevos: {store}"
+    },
+    "feedDropTitle": "La lista de precios de «{store}» no se actualizó",
+    "feedDropText": "Quedarían a la venta {to} de {from} productos. Abra «Exportación de productos» y revise el catálogo.",
+    "payTitle": "Pago de SaudaPulse: {amount}",
+    "payRenewal": "Suscripción hasta el {date} ({stores} tiendas). Escanee el QR en la aplicación de Kaspi.",
+    "payExpired": "La suscripción ha terminado: el panel está bloqueado. Pague {amount} con el QR y todo se activará.",
+    "payAddon": "La nueva tienda se activará tras pagar {amount}. Escanee el QR en la aplicación de Kaspi.",
+    "deadlinesTitle": "Plazos de pedidos en riesgo",
+    "deadlines": {
+      "one": "{count} pedido ({overdue} vencidos). El primero: {order}, {store}",
+      "many": "{count} pedidos ({overdue} vencidos). El primero: {order}, {store}",
+      "other": "{count} pedidos ({overdue} vencidos). El primero: {order}, {store}"
+    },
+    "qualityWarnTitle": "Calidad: cerca del umbral de «Vendedor excelente»",
+    "qualityBreachTitle": "Calidad: umbral superado",
+    "qualityWarn": "«{store}»: {metric} {rate}% con un umbral de {limit}%. Faltan {left} uds. para el umbral.",
+    "qualityBreach": "«{store}»: {metric} {rate}% — umbral de {limit}% superado, el estado «Vendedor excelente» está en riesgo",
+    "chatWarnTitle": "Chat sin respuesta casi 2 horas",
+    "chatOverdueTitle": "Chat sin respuesta más de 2 horas",
+    "chatGuard": "«{store}»: chats sin respuesta — {count}, el más antiguo — {minutes} min de horario laboral"
+  },
+  "errors": {
+    "payments_disabled": "El pago está desactivado: la aplicación funciona gratis.",
+    "subscriptionRequired": "inicie sesión y acepte la oferta vigente: abra la sección «Suscripción»",
+    "storeOverLimit": "la tienda supera el límite del plan: añada la tienda en la suscripción",
+    "storeShared": "este usuario ya se usa con otras tiendas en otro equipo: el límite del plan es compartido; añada la tienda en la suscripción o espere hasta 2 horas tras la desconexión",
+    "billingNetwork": "sin conexión con el servidor de suscripciones",
+    "billingHttp": "error del servidor de suscripciones",
+    "billingAuth": "la sesión caducó: inicie sesión de nuevo",
+    "billingLoggedOut": "inicie sesión en su cuenta",
+    "billingBadEmail": "revise el email",
+    "billingBadCode": "código incorrecto o caducado",
+    "billingRateLimit": "demasiados intentos: espere un par de minutos",
+    "billingCaptcha": "no se superó la verificación «no soy un robot»: inténtelo de nuevo",
+    "billing_invalid_phone": "indique el número de Kaspi con el formato +7 7XX XXX XX XX",
+    "billing_invalid_months": "número de meses no válido",
+    "billing_invalid_stores": "número de tiendas no válido",
+    "billing_not_authenticated": "inicie sesión en su cuenta",
+    "billing_forbidden": "sin acceso",
+    "storeUnavailable": "tienda no disponible (pestaña cerrada o sesión no iniciada)",
+    "tabTimeout": "la pestaña de la tienda no respondió",
+    "tabClosed": "la pestaña de la tienda está cerrada",
+    "navigationTimeout": "la página de Kaspi no se cargó",
+    "packButtonNotFound": "no se encontró el botón «Embalar»",
+    "packDisabled": "el pedido no se puede embalar ahora",
+    "invoiceNotFound": "guía de envío no encontrada",
+    "invoiceOriginNotAllowed": "guía de envío de una dirección no confiable",
+    "orderNotVisible": "pedido no encontrado en la página",
+    "ordersNotVisible": "la lista de pedidos no está abierta",
+    "conversationNotVisible": "conversación no encontrada",
+    "threadNotFound": "conversación no encontrada",
+    "chatInputNotFound": "campo de entrada no encontrado",
+    "chatSendNotFound": "botón de envío no encontrado",
+    "emptyMessage": "mensaje vacío",
+    "noResponse": "sin respuesta",
+    "generic": "error: {error}",
+    "partial": "No se pudo para {count}: {details}",
+    "packNotConfirmed": "Kaspi no confirmó el embalaje (el botón sigue ahí, el estado no cambió)",
+    "conversationIdUnstable": "no se pudo identificar la conversación de forma fiable: respuesta no enviada (configure chat.conversationFields.id y chat.threadId)",
+    "marketConfig": "ajustes de la plataforma no válidos (dirección https, ruta, campos)",
+    "marketPermission": "no hay permiso del navegador para acceder a la dirección de la plataforma",
+    "apiUnauthorized": "Kaspi rechazó el token (incorrecto o reemitido)",
+    "apiHttp": "error de la API de Kaspi",
+    "apiRateLimit": "Kaspi limitó temporalmente el número de solicitudes: inténtelo en un minuto",
+    "apiNetwork": "sin conexión con la API de Kaspi",
+    "apiTimeout": "la API de Kaspi no respondió a tiempo: inténtelo en un minuto",
+    "notApiStore": "la tienda no está conectada por API: acepte el pedido en el panel de Kaspi",
+    "notAcceptable": "el pedido no espera aceptación (ya está aceptado o cancelado)",
+    "signatureRequired": "el comprador aún no ha firmado los documentos del crédito",
+    "acceptFirst": "primero acepte el pedido",
+    "notKaspiDelivery": "el pedido no es de Kaspi Entrega: embálelo en el panel",
+    "waybillNotReady": "Kaspi aún está preparando la guía de envío: pulse «Generar guías de envío» en un par de minutos",
+    "tokenEmpty": "introduzca el token",
+    "storeNameEmpty": "introduzca el nombre de la tienda",
+    "billing_terms_required": "primero acepte los términos de la oferta",
+    "licenseInvalid": "suscripción no confirmada: vuelva a iniciar sesión",
+    "licenseClock": "hora incorrecta en el equipo",
+    "billing_rate_limited": "demasiadas facturas en un día: inténtelo mañana o escríbanos",
+    "catalogInvalid": "revise los campos",
+    "cardIncomplete": "para la ficha se necesitan categoría y foto",
+    "cardNeedsApi": "para la ficha se necesita el token de API de esta tienda",
+    "skuExists": "ya existe un producto con ese SKU",
+    "noStoresChosen": "no se eligió ninguna tienda",
+    "feedNotReady": "complete el ID de la tienda, el nombre de la empresa y los códigos de almacén",
+    "badWarehouse": "código de almacén: letras latinas, dígitos, «-» y «_»",
+    "feedForbidden": "el servidor no aceptó la lista de precios: revise la suscripción",
+    "feedTooLarge": "la lista de precios supera los 5 MB",
+    "feedDrop": "la lista de precios no se exportó: tiene muchos menos productos de repente; revise el catálogo",
+    "feedUpload": "no se pudo cargar la lista de precios",
+    "badFile": "no se pudo leer el archivo: se necesita una lista de precios de Kaspi en XML o Excel (.xlsx)",
+    "noSkuColumn": "no se encontró en el archivo la columna del SKU",
+    "noPriceColumn": "no se encontró en el archivo la columna del precio",
+    "billing_subscription_required": "es necesario aceptar la oferta vigente",
+    "billing_store_limit": "hay más tiendas que las incluidas en la suscripción",
+    "billing_invalid_shop": "tienda no válida",
+    "xlsxUnsupported": "este navegador no puede leer Excel: cargue la lista de precios en formato XML o actualice el navegador",
+    "backupInvalid": "este no es un archivo de copia de seguridad de SaudaPulse",
+    "backupTooBig": "el archivo de copia de seguridad es demasiado grande (más de 100 MB)",
+    "quota": "no hay espacio suficiente en el navegador: la copia se restauró de forma incompleta. Borre la caché y las fotos en los ajustes y repita",
+    "photoNotAllowed": "se necesita un enlace a una foto de Kaspi (kaspi.kz o cdn-kaspi.kz) o elija un archivo",
+    "photoLimit": "se agotó el límite total de archivos de fotos (40 MB): elimine fotos antiguas o indique un enlace a una foto de Kaspi",
+    "photoNotImage": "elija un archivo de imagen (JPG, PNG, WebP)",
+    "photoTooBig": "la imagen es demasiado grande: elija otra",
+    "readOnly": "está activado el modo «Solo lectura»: no se envió nada a Kaspi",
+    "warehouseLocked": "el equipo del almacén está bloqueado: inicie sesión",
+    "staffNotAllowed": "esto no está disponible para el empleado",
+    "staffBadPin": "PIN incorrecto",
+    "staffPinMismatch": "los PIN no coinciden",
+    "staffLocked": "demasiados intentos: el acceso está bloqueado durante 15 minutos",
+    "staffUnknown": "empleado no encontrado: haga el primer inicio de sesión",
+    "staffNoOwner": "en este equipo no se ha iniciado sesión como propietario",
+    "staffSignedOut": "la sesión del empleado ha terminado",
+    "billingNotConfigured": "el servidor de suscripciones no está configurado",
+    "billing_not_invited": "no hay invitación del propietario para este correo",
+    "billing_access_disabled": "el propietario desactivó su acceso",
+    "billing_owner_subscription_required": "el propietario no aceptó la oferta vigente",
+    "billing_invite_self": "no puede invitarse a sí mismo",
+    "billing_team_limit": "no más de 20 empleados",
+    "billing_not_found": "registro no encontrado",
+    "badBarcode": "código de barras no válido",
+    "ticketTooShort": "Describa el problema con más detalle: al menos un par de palabras.",
+    "billing_ticket_limit": "Demasiadas consultas seguidas. Espere una hora o complete la que ya envió.",
+    "apiFormat": "Kaspi envió una respuesta inesperada. Ya recibimos la alerta: inténtelo más tarde.",
+    "billing_boost_used": "La prueba gratuita de 3 tiendas ya se usó.",
+    "billing_boost_not_needed": "Su plan ya incluye 3 tiendas.",
+    "billing_offer_used": "Esta oferta ya se usó en los últimos seis meses.",
+    "billing_invalid_choice": "Elija una opción.",
+    "billing_bot_not_configured": "El propietario del servicio aún no ha configurado el bot de Telegram.",
+    "backupWrongPassphrase": "la contraseña del archivo no es correcta",
+    "backupWeakPassphrase": "la contraseña del archivo debe tener al menos 12 caracteres",
+    "backupNoStores": "no hay tiendas conectadas por token de API",
+    "backupNoOwner": "inicie sesión en su cuenta de SaudaPulse para crear el archivo para el empacador",
+    "backupIsStaff": "este es un archivo para el empacador: ábralo en la aplicación del teléfono del empacador",
+    "backupIsOwner": "este es un archivo del propietario",
+    "qrTooBig": "hay demasiadas tiendas para un solo código QR: transfiéralas con un archivo",
+    "photoBadLink": "este no es un enlace a un producto kaspi.kz/shop/p/…",
+    "photoNotFound": "no se encontró ninguna foto en la página del producto: pegue un enlace a la imagen o elija un archivo",
+    "packLocked": "otro empleado ya está preparando el pedido",
+    "packAlready": "el pedido ya está embalado"
+  },
+  "format": {
+    "monthsShort": [
+      "ene.",
+      "feb.",
+      "mar.",
+      "abr.",
+      "may.",
+      "jun.",
+      "jul.",
+      "ago.",
+      "sep.",
+      "oct.",
+      "nov.",
+      "dic."
+    ],
+    "weekdaysShort": [
+      "dom",
+      "lun",
+      "mar",
+      "mié",
+      "jue",
+      "vie",
+      "sáb"
+    ],
+    "now": "ahora",
+    "relative": {
+      "second": {
+        "one": "hace {count} segundo",
+        "many": "hace {count} segundos",
+        "other": "hace {count} segundos"
+      },
+      "minute": {
+        "one": "hace {count} minuto",
+        "many": "hace {count} minutos",
+        "other": "hace {count} minutos"
+      },
+      "hour": {
+        "one": "hace {count} hora",
+        "many": "hace {count} horas",
+        "other": "hace {count} horas"
+      },
+      "day": {
+        "one": "hace {count} día",
+        "many": "hace {count} días",
+        "other": "hace {count} días"
+      }
+    },
+    "thousand": "mil",
+    "million": "M",
+    "billion": "mil M",
+    "d": "d",
+    "h": "h",
+    "min": "min"
+  },
+  "cancelReason": {
+    "BUYER_CANCELLATION_BY_MERCHANT": "Rechazo del comprador",
+    "BUYER_NOT_REACHABLE": "No se pudo contactar al comprador",
+    "MERCHANT_OUT_OF_STOCK": "Producto sin existencias",
+    "BUYER_CANCELLATION": "El comprador canceló el pedido"
+  },
+  "products": {
+    "title": "Costo y ganancia",
+    "subtitle": "Costo, comisión de Kaspi y ganancia por producto",
+    "commissionTitle": "Comisión de Kaspi, %",
+    "commissionHint": "Indique el porcentaje de comisión por categoría (o uno general). Depende de la categoría y de su contrato con Kaspi.",
+    "defaultCommission": "Para todas las categorías",
+    "category": "Categoría",
+    "cost": "Costo, ₸",
+    "commission": "Comisión",
+    "profit": "Ganancia",
+    "margin": "Margen",
+    "search": "Producto o SKU…",
+    "hint": "El costo es por unidad, común para todas las tiendas con ese SKU",
+    "emptyTitle": "No hay datos de productos",
+    "emptyText": "La composición de los pedidos llega por la API de Kaspi. Conecte una tienda con el token en Ajustes y elija un periodo con pedidos."
+  },
+  "deadline": {
+    "accept": "aceptar en {time}",
+    "ship": "entregar en {time}",
+    "overdue": "vencido hace {time}",
+    "acceptTitle": "Aceptar antes de",
+    "shipTitle": "Entregar al mensajero antes de",
+    "source": {
+      "target": "su norma de Ajustes",
+      "kaspi": "fecha de Kaspi"
+    },
+    "onlyUrgent": "Solo urgentes",
+    "sidebar": {
+      "one": "{count} pedido: plazo cercano o vencido",
+      "many": "{count} pedidos: plazo cercano o vencido",
+      "other": "{count} pedidos: plazo cercano o vencido"
+    },
+    "popup": {
+      "one": "{count} pedido urgente: abrir",
+      "many": "{count} pedidos urgentes: abrir",
+      "other": "{count} pedidos urgentes: abrir"
+    }
+  },
+  "profit": {
+    "incomplete": "No se ha indicado el costo o la comisión: indíquelos en la sección «Costo»",
+    "breakdown": "Ingresos {revenue} − costo {cogs} − comisión {commission} − entrega {delivery}"
+  },
+  "pick": {
+    "button": "Lista de picking",
+    "title": "Lista de picking",
+    "empty": "No hay pedidos para preparar (elija pedidos o espere los nuevos)",
+    "summary": "Pedidos: {orders} · unidades: {units} · posiciones: {products}",
+    "product": "Producto",
+    "sku": "SKU",
+    "qty": "Cant.",
+    "orders": "Pedidos",
+    "unknownTitle": "Composición desconocida:",
+    "unknownText": "estos pedidos son de tiendas sin API: vea los productos en el panel de Kaspi."
+  },
+  "terms": {
+    "title": "Acepte los términos del servicio",
+    "text": "Para usar SaudaPulse, lea la oferta y la política de privacidad y confirme su consentimiento.",
+    "updatedTitle": "Los términos del servicio se han actualizado",
+    "updatedText": "Hemos publicado una nueva versión de la oferta y de la política de privacidad. Para continuar, confirme su consentimiento.",
+    "before": "Acepto los términos de la ",
+    "offer": "Oferta pública",
+    "middle": " y doy mi consentimiento para el tratamiento de mis datos personales de acuerdo con la ",
+    "privacy": "Política de privacidad",
+    "after": ".",
+    "accept": "Acepto",
+    "saving": "Guardando…",
+    "accepted": "Consentimiento guardado",
+    "open": "Abrir los términos",
+    "popup": "Acepte los términos del servicio",
+    "payBefore": "Al pagar la factura, confirma su aceptación de los términos de la ",
+    "offerShort": "Oferta pública",
+    "payAfter": "."
+  },
+  "catalog": {
+    "add": "+ Añadir producto",
+    "allStores": "Todas las tiendas",
+    "search": "Buscar: SKU, nombre, marca",
+    "selectAll": "Seleccionar todo",
+    "selected": {
+      "one": "Seleccionado {count} producto",
+      "many": "Seleccionados {count} productos",
+      "other": "Seleccionados {count} productos"
+    },
+    "putOnSale": "Publicar en las tiendas",
+    "takeOff": "Retirar de la venta",
+    "checkCards": "Revisar fichas ({count})",
+    "onSale": "a la venta",
+    "noApi": "sin token de API: solo lista de precios",
+    "emptyTitle": "Aún no hay productos",
+    "emptyText": "Añada un producto o cargue la lista de precios actual de la tienda desde el panel de Kaspi (abajo, en el bloque «Listas de precios de las tiendas»).",
+    "newTitle": "Nuevo producto",
+    "editTitle": "Producto",
+    "skuHint": "Letras latinas y dígitos, hasta 20 caracteres. Igual que en su contabilidad.",
+    "priceHint": "En tenge, con IVA, sin céntimos.",
+    "preOrderHint": "Días hasta la llegada si no hay existencias (0–30). Se puede dejar vacío.",
+    "preOrderDays": {
+      "one": "preventa {count} día",
+      "many": "preventa {count} días",
+      "other": "preventa {count} días"
+    },
+    "whereTitle": "Dónde vender",
+    "overridesHint": "Puede fijar su propio precio y existencias para una tienda concreta (vacío: como arriba).",
+    "pickStores": "Elija al menos una tienda",
+    "cardTitle": "Ficha del producto en Kaspi",
+    "createCard": "Crear la ficha del producto en Kaspi (si ese producto aún no está en el catálogo de Kaspi)",
+    "cardHint": "La ficha se enviará a Kaspi por separado a cada tienda elegida con su token de API. Kaspi la revisará: el estado aparecerá en la tabla.",
+    "cardNeedsApi": "Para crear fichas, conecte al menos una tienda con el token de API (Ajustes → API de Kaspi).",
+    "categoryPh": "Empiece a escribir la categoría…",
+    "categoryNoApi": "Se necesita una tienda con token de API",
+    "loadingAttrs": "Cargando las características de la categoría…",
+    "multiHint": "se pueden poner varios separados por comas",
+    "yes": "sí",
+    "no": "no",
+    "imagesHint": "Enlaces a las fotos (https), cada uno en una línea nueva. Kaspi descargará las fotos por sí mismo.",
+    "saveOnly": "Guardar",
+    "savePublish": "Publicar en las tiendas elegidas",
+    "saved": "Guardado",
+    "inPriceLists": {
+      "one": "Producto añadido a la lista de precios de {count} tienda",
+      "many": "Producto añadido a las listas de precios de {count} tiendas",
+      "other": "Producto añadido a las listas de precios de {count} tiendas"
+    },
+    "cardsSent": {
+      "one": "Ficha enviada a Kaspi ({count} tienda): en revisión",
+      "many": "Ficha enviada a Kaspi ({count} tiendas): en revisión",
+      "other": "Ficha enviada a Kaspi ({count} tiendas): en revisión"
+    },
+    "delete": "Eliminar producto",
+    "deleteTitle": "¿Eliminar el producto?",
+    "deleteText": "El producto {sku} se eliminará del catálogo y de las listas de precios de todas las tiendas: Kaspi lo retirará de la venta en la próxima carga.",
+    "bulkOnTitle": {
+      "one": "Publicar {count} producto",
+      "many": "Publicar {count} productos",
+      "other": "Publicar {count} productos"
+    },
+    "bulkOffTitle": {
+      "one": "Retirar de la venta {count} producto",
+      "many": "Retirar de la venta {count} productos",
+      "other": "Retirar de la venta {count} productos"
+    },
+    "bulkOnText": "Los productos seleccionados pasarán a las listas de precios de las tiendas marcadas.",
+    "bulkOffText": "Los productos seleccionados se quitarán de las listas de precios de las tiendas marcadas: Kaspi los retirará de la venta.",
+    "takenOff": {
+      "one": "Retirado de la venta {count} producto",
+      "many": "Retirados de la venta {count} productos",
+      "other": "Retirados de la venta {count} productos"
+    },
+    "card": {
+      "checking": "ficha en revisión",
+      "done": "ficha lista",
+      "error": "error en la ficha"
+    },
+    "importTitle": "Cargar surtido",
+    "importConfirm": "El archivo contiene {count} productos. ¿Añadirlos al catálogo y a la lista de precios de la tienda «{store}»? Los precios y existencias de esta tienda se actualizarán con el archivo.",
+    "importEmpty": "No se encontraron productos en el archivo",
+    "imported": "Listo: productos nuevos {added}, actualizados {updated}",
+    "field": {
+      "sku": "SKU",
+      "title": "Nombre",
+      "brand": "Marca",
+      "price": "Precio, ₸",
+      "stock": "Existencias",
+      "preOrder": "Preventa, días",
+      "category": "Categoría de Kaspi",
+      "description": "Descripción",
+      "images": "Fotos"
+    },
+    "feed": {
+      "dropText": "La lista de precios no se actualizó. Ahora en Kaspi hay {from} productos a la venta y tras la actualización quedarán {to}. Kaspi retirará el resto de la venta. Si eliminó productos por error, devuélvalos (o restaure una copia de seguridad) y la lista se actualizará sola.",
+      "dropTitle": "¿Retirar productos de la venta?",
+      "dropConfirm": "Tienda «{store}»: quedarán a la venta {to} de {from} productos. Kaspi retirará el resto de la venta en el plazo de una hora. ¿Continuar?",
+      "dropAllow": "Sí, exportar tal cual",
+      "title": "Listas de precios de las tiendas",
+      "sub": "Los precios y la disponibilidad llegan a Kaspi mediante la lista de precios. La extensión la actualiza sola por enlace: Kaspi recoge los cambios una vez por hora.",
+      "subNoServer": "El servidor de suscripciones no está configurado: la lista de precios se puede descargar como archivo y cargar manualmente en el panel de Kaspi.",
+      "warning": "Importante: Kaspi retira de la venta los productos que no están en la lista de precios. Primero pulse «Cargar surtido» y elija la lista de precios del panel de Kaspi (Gestión de productos → Lista de precios → Descargar en Excel o XML), para que el catálogo contenga todo el surtido de la tienda.",
+      "merchantId": "ID de la tienda en Kaspi (merchantid)",
+      "company": "Nombre de la empresa",
+      "warehouses": "Códigos de almacén (PP1, PP2…)",
+      "confirm": "El catálogo contiene todo el surtido de esta tienda: activar la lista de precios",
+      "save": "Guardar",
+      "import": "Cargar surtido (XML/Excel)",
+      "download": "Descargar XML",
+      "copy": "Copiar",
+      "copied": "Enlace copiado",
+      "saved": "Guardado",
+      "howTo": "Pegue este enlace una sola vez en el panel de Kaspi: Productos → Cargar lista de precios → Carga automática.",
+      "offers": {
+        "one": "{count} producto en la lista de precios",
+        "many": "{count} productos en la lista de precios",
+        "other": "{count} productos en la lista de precios"
+      },
+      "needsSetup": "hay que completar los ajustes",
+      "notConfirmed": "la lista de precios no está activada",
+      "waiting": "preparando…",
+      "live": {
+        "one": "funcionando: {count} producto, actualizada {when}",
+        "many": "funcionando: {count} productos, actualizada {when}",
+        "other": "funcionando: {count} productos, actualizada {when}"
+      }
+    },
+    "title": "Exportación de productos",
+    "subtitle": "Publique productos en todas las tiendas o en las elegidas",
+    "moves": {
+      "title": "Movimiento de existencias",
+      "sub": "Pedido enviado (preparado, con el mensajero o entregado): las existencias bajan solas y Kaspi las recibe con la lista de precios en el plazo de una hora. Pedido cancelado tras prepararlo: el producto se devuelve. Añada manualmente las devoluciones de compradores tras revisar el producto.",
+      "when": "Cuándo",
+      "store": "Tienda",
+      "order": "Pedido",
+      "sku": "SKU",
+      "qty": "Cambio",
+      "left": "Quedan",
+      "empty": "era 0",
+      "none": "Aún no hay descuentos. Aparecerán tras el primer envío de un pedido creado después de cargar la lista de precios."
+    },
+    "photos": {
+      "title": "Productos sin foto: {count}",
+      "sub": "Las fotos se obtienen solas de Kaspi tras la primera venta del producto (varios productos por minuto). Para el resto pulse 📦 y pegue el enlace a la página del producto en kaspi.kz: la foto se encontrará sola. Primero van los más vendidos.",
+      "sold": "vendidos: {count}",
+      "none": "Todos los productos tienen foto."
+    }
+  },
+  "home": {
+    "title": "Inicio",
+    "subtitle": "Qué hacer ahora y cómo van las ventas",
+    "todoTitle": "Qué hacer ahora",
+    "allDone": "Todo hecho: no hay tareas nuevas.",
+    "open": "Abrir",
+    "pay": "Pagar",
+    "todo": {
+      "urgent": {
+        "one": "{count} pedido urgente: acéptelo a tiempo",
+        "many": "{count} pedidos urgentes: acéptelos a tiempo",
+        "other": "{count} pedidos urgentes: acéptelos a tiempo"
+      },
+      "new": {
+        "one": "{count} pedido nuevo",
+        "many": "{count} pedidos nuevos",
+        "other": "{count} pedidos nuevos"
+      },
+      "chat": {
+        "one": "{count} mensaje de comprador sin leer",
+        "many": "{count} mensajes de compradores sin leer",
+        "other": "{count} mensajes de compradores sin leer"
+      },
+      "invoice": "Factura de la suscripción: {amount}",
+      "trial": {
+        "one": "El periodo de prueba termina en {count} día",
+        "many": "El periodo de prueba termina en {count} días",
+        "other": "El periodo de prueba termina en {count} días"
+      },
+      "unpaid": {
+        "one": "{count} pedido espera la confirmación del pago",
+        "many": "{count} pedidos esperan la confirmación del pago",
+        "other": "{count} pedidos esperan la confirmación del pago"
+      },
+      "packProblems": {
+        "one": "{count} problema de los preparadores en un día",
+        "many": "{count} problemas de los preparadores en un día",
+        "other": "{count} problemas de los preparadores en un día"
+      },
+      "support": {
+        "one": "Soporte respondió a {count} consulta",
+        "many": "Soporte respondió a {count} consultas",
+        "other": "Soporte respondió a {count} consultas"
+      }
+    },
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "week": "7 días",
+    "month": "30 días",
+    "orders": {
+      "one": "{count} pedido",
+      "many": "{count} pedidos",
+      "other": "{count} pedidos"
+    },
+    "storesTitle": "Tiendas",
+    "newShort": "nuevos",
+    "showOrders": "Mostrar pedidos",
+    "priceList": {
+      "title": "Pedidos cargados. Ahora, el surtido y las existencias",
+      "text": "Para ver todo el surtido y las existencias ({stores}), cargue la lista de precios del panel de Kaspi: lleva 1 minuto. Después, las existencias bajarán solas con cada envío: −1, −2… tanto en SaudaPulse como en Kaspi.",
+      "step1": "En la versión web del panel de Kaspi: Gestión de productos → Lista de precios → Descargar (Excel; y si hay más de 5 almacenes o precios distintos por ciudad, XML).",
+      "step2": "Aquí: «Exportación de productos» → «Cargar surtido (XML/Excel)» → elija el archivo descargado.",
+      "step3": "Listo: productos, precios y existencias por almacén, en SaudaPulse.",
+      "action": "Cargar lista de precios",
+      "photos": "Las fotos de los productos se obtendrán solas de Kaspi tras la primera venta de cada producto. Para los productos que no se han vendido en los últimos 90 días, pegue manualmente el enlace al producto de Kaspi: «Exportación de productos» → «Productos sin foto»."
+    }
+  },
+  "access": {
+    "text": "La extensión no tiene permiso de acceso a kaspi.kz: sin él los pedidos no se cargarán.",
+    "button": "Permitir acceso"
+  },
+  "order": {
+    "title": "Pedido {id}",
+    "open": "Abrir pedido",
+    "items": "Productos del pedido",
+    "product": "Producto",
+    "qty": "Cant.",
+    "price": "Importe",
+    "noItems": "La composición del pedido está disponible para las tiendas conectadas por token de API.",
+    "openKaspi": "Abrir en Kaspi",
+    "accept": "Aceptar",
+    "pack": "Embalar",
+    "print": "Imprimir guía de envío",
+    "noCost": "indicar el costo"
+  },
+  "backup": {
+    "title": "Copia de seguridad",
+    "text": "Los pedidos, el costo, el catálogo de productos y los ajustes se guardan solo en este navegador. Guarde una copia para no perderlos al reinstalar o cambiar de equipo.",
+    "save": "Exportar datos (JSON)",
+    "restore": "Importar desde archivo",
+    "saved": "Copia guardada en la carpeta de descargas",
+    "restoreTitle": "¿Restaurar los datos?",
+    "restoreConfirm": "Copia del {date}: productos — {products}, costos — {costs}. Los datos del archivo se añadirán a los actuales; si coincide el SKU, se toma el valor del archivo.",
+    "restored": "Restaurado: productos {products}, costos {costs}",
+    "storesSkipped": {
+      "one": "{count} tienda de la copia no se encontró: primero conéctela con el mismo nombre y repita la restauración",
+      "many": "{count} tiendas de la copia no se encontraron: primero conéctelas con los mismos nombres y repita la restauración",
+      "other": "{count} tiendas de la copia no se encontraron: primero conéctelas con los mismos nombres y repita la restauración"
+    },
+    "note": "Los tokens de API no se incluyen en la copia: así el archivo se puede guardar y enviar con seguridad. Tras reinstalar, hay que volver a conectar las tiendas y luego restaurar la copia."
+  },
+  "export": {
+    "button": "Descargar Excel",
+    "hint": "La tabla en pantalla (o las filas marcadas) como archivo para Excel",
+    "done": {
+      "one": "Exportada {count} fila",
+      "many": "Exportadas {count} filas",
+      "other": "Exportadas {count} filas"
+    }
+  },
+  "help": {
+    "report": {
+      "title": "Informar de un problema",
+      "text": "Si algo no funciona bien, pulse «Copiar informe» y péguelo en el chat de soporte. El informe incluye la versión, el navegador y los últimos errores; no contiene tokens, nombres ni teléfonos de compradores.",
+      "copy": "Copiar informe",
+      "copied": "Informe copiado (errores: {count}). Péguelo en el chat de soporte.",
+      "clear": "Borrar el registro",
+      "cleared": "Registro de errores borrado"
+    },
+    "title": "Ayuda",
+    "subtitle": "Respuestas a preguntas frecuentes y contacto con soporte",
+    "contactTitle": "Contactar con soporte",
+    "contactText": "Escríbanos: le ayudaremos a configurarlo.",
+    "noContacts": "Aún no se han indicado contactos de soporte.",
+    "faqTitle": "Preguntas frecuentes",
+    "q": {
+      "connect": "¿Cómo conectar una tienda?",
+      "token": "¿Dónde obtener el token de API?",
+      "accept": "¿Cómo aceptar y preparar un pedido?",
+      "profit": "¿Por qué no se ve la ganancia?",
+      "upload": "¿Cómo publicar un producto en varias tiendas?",
+      "backup": "¿Qué pasa con los datos si reinstalo el navegador?",
+      "pay": "¿Cómo pagar la suscripción?",
+      "phone": "¿Se puede trabajar desde el teléfono?",
+      "telegram": "¿Cómo conectar el bot de Telegram?",
+      "printer": "¿Cómo configurar la impresión de guías de envío para mi impresora?"
+    },
+    "a": {
+      "connect": "Pulse «+ Conectar tienda» al final del menú, introduzca el nombre y el token de API de la tienda. Los pedidos aparecerán en unos segundos.",
+      "token": "Panel de vendedor de Kaspi → Ajustes → Token de API → «Generar». Solo puede hacerlo el responsable de la tienda. El token se guarda únicamente en su navegador.",
+      "accept": "Abra «Pedidos» → pestaña «Nuevos». Pulse el número del pedido: se abrirá la ficha con los productos y los botones «Aceptar» y «Embalar». Puede marcar varios pedidos con las casillas y procesarlos a la vez.",
+      "profit": "La ganancia se calcula cuando se indican el costo del producto y la comisión de Kaspi. Complételos en la sección «Costo».",
+      "upload": "Sección «Exportación de productos»: primero cargue la lista de precios actual de la tienda desde el panel de Kaspi, luego añada el producto y marque las tiendas. Kaspi toma los precios y existencias de la lista de precios una vez por hora.",
+      "backup": "El costo, el catálogo y los ajustes se guardan en el navegador. Guarde una copia: Ajustes → «Copia de seguridad». Tras reinstalar, conecte las tiendas y restaure la copia desde el archivo.",
+      "pay": "Sección «Suscripción»: elija el número de tiendas, pulse «Pagar con QR» y pague en la aplicación de Kaspi. La suscripción se activará tras confirmarse el pago.",
+      "phone": "La extensión funciona en el navegador del ordenador: Chrome, Yandex Browser, Edge, Opera. La versión para teléfono está en preparación.",
+      "telegram": "Abra «Ajustes» → tarjeta «Notificaciones de Telegram» → «Conectar Telegram». Se abrirá nuestro bot @SaudaPulseBot: pulse «Start» (START BOT). Si no pasa nada (en el ordenador no hay aplicación de Telegram), pulse «OPEN IN WEB» y luego «Start» en la versión web, o abra el enlace en el teléfono. En unos segundos aparecerá «Conectado» en la extensión. El bot envía el resumen matutino a las 09:00 y avisos urgentes sobre pedidos; se pueden desactivar en el mismo lugar. El enlace es válido 15 minutos: si no le dio tiempo, pulse el botón otra vez.",
+      "printer": "«Ajustes» → «Impresión de guías de envío»: elija su impresora: térmica (y tamaño de etiqueta), A4 de una en una o A4 de cuatro por hoja. Pulse «Impresión de prueba»: si se imprimieron las 4 esquinas, el segmento mide exactamente 5 cm y las rayas son nítidas, todo está configurado. Si no, en el cuadro de impresión ponga escala 100 % y márgenes «Ninguno». El ajuste se recuerda por separado en cada equipo."
+    },
+    "guidesTitle": "Instrucciones por sección",
+    "guidesText": "Pasos breves: qué pulsar y dónde.",
+    "startTour": "Hacer el recorrido guiado",
+    "openSection": "Abrir la sección"
+  },
+  "guide": {
+    "button": "Cómo funciona",
+    "badge": "Consejo",
+    "gotIt": "Entendido",
+    "all": "Todas las instrucciones",
+    "home": {
+      "title": "Inicio: por dónde empezar el día",
+      "s1": "El bloque «Qué hacer ahora» muestra lo urgente: pedidos urgentes y nuevos, mensajes, factura.",
+      "s2": "Pulse «Abrir» en una tarea para ir directamente a la lista correspondiente.",
+      "s3": "Los recuadros de abajo muestran los ingresos de hoy, ayer, 7 y 30 días de todas las tiendas.",
+      "s4": "Los datos se actualizan solos; el botón «Actualizar» de arriba sirve si los necesita ya mismo."
+    },
+    "orders": {
+      "title": "Pedidos: aceptar y preparar",
+      "s1": "La pestaña «Urgentes» muestra los pedidos cuyo plazo está por vencer. Empiece por ella.",
+      "s2": "Pulse el número del pedido: se abrirá la ficha con los productos y los botones «Aceptar» y «Embalar».",
+      "s3": "Varios pedidos a la vez: márquelos con las casillas y elija la acción sobre la tabla.",
+      "s4": "«Lista de picking» es la lista de productos que hay que tomar del almacén. «Descargar Excel» es una tabla para el contador."
+    },
+    "returns": {
+      "title": "Devoluciones",
+      "s1": "Aquí están las devoluciones de todas las tiendas con el motivo y el importe.",
+      "s2": "Marque las devoluciones y pulse «Procesar seleccionadas»: se abrirán las páginas correspondientes del panel de Kaspi.",
+      "s3": "El filtro por estado y la búsqueda por número están sobre la tabla."
+    },
+    "refusals": {
+      "title": "Rechazos",
+      "s1": "Aquí están los pedidos cancelados de todas las tiendas y el motivo del rechazo.",
+      "s2": "El motivo «sin existencias» empeora la calificación de la tienda: vigile las existencias.",
+      "s3": "Marque los rechazos y pulse «Procesar seleccionados» para abrirlos en el panel de Kaspi."
+    },
+    "payments": {
+      "title": "Pagos",
+      "s1": "Las tarjetas de arriba dividen los pedidos por pago: pendientes, pagados, error, devolución.",
+      "s2": "Pulse una tarjeta: en la tabla quedarán solo esos pedidos.",
+      "s3": "«Pendiente de confirmación»: el comprador aún no firmó el crédito o las cuotas; es pronto para aceptar el pedido."
+    },
+    "analytics": {
+      "title": "Analítica",
+      "s1": "Elija la tienda y el periodo en la parte superior de la página.",
+      "s2": "Los recuadros muestran ingresos, número de pedidos, ticket medio, tasa de devoluciones y de rechazos.",
+      "s3": "Para ver la ganancia y el margen, indique el costo en la sección «Costo».",
+      "s4": "El botón «Tabla» junto al gráfico muestra los mismos datos en cifras."
+    },
+    "products": {
+      "title": "Costo y ganancia",
+      "s1": "Indique la comisión de Kaspi: general o por categorías.",
+      "s2": "Escriba el costo de una unidad de cada producto: es común para todas las tiendas.",
+      "s3": "Después la ganancia aparecerá en los pedidos, en la ficha del pedido y en la analítica."
+    },
+    "catalog": {
+      "title": "Exportación de productos a las tiendas",
+      "s1": "Primero pulse «Cargar surtido» en la tienda y elija la lista de precios descargada del panel de Kaspi; de lo contrario, Kaspi retirará de la venta el resto de los productos.",
+      "s2": "Complete el ID de la tienda y los códigos de almacén, marque la casilla y pulse «Guardar»: aparecerá el enlace a la lista de precios.",
+      "s3": "Pegue el enlace una sola vez en el panel de Kaspi: Productos → Cargar lista de precios → Carga automática.",
+      "s4": "«+ Añadir producto»: complete el precio y las existencias, marque las tiendas y pulse «Publicar».",
+      "s5": "Kaspi recoge los cambios de precios y existencias una vez por hora."
+    },
+    "chat": {
+      "title": "Chat con compradores",
+      "s1": "El chat funciona mientras el panel de Kaspi de esa tienda esté abierto en otra pestaña.",
+      "s2": "A la izquierda están las conversaciones de todas las tiendas, con las no leídas arriba.",
+      "s3": "La respuesta se envía solo con el botón «Enviar»: nada se envía por sí solo."
+    },
+    "settings": {
+      "title": "Ajustes",
+      "s1": "«Tiendas»: nombre propio y color para cada tienda, desactivación temporal.",
+      "s2": "«Conexión por API»: pegue el token del panel de Kaspi y los pedidos llegarán sin necesidad de una pestaña abierta.",
+      "s3": "«Plazos»: con cuántas horas de margen promete aceptar un pedido; de eso depende la lista «Urgentes».",
+      "s4": "«Copia de seguridad»: guarde el costo y el catálogo en un archivo."
+    },
+    "account": {
+      "title": "Suscripción y pago",
+      "s1": "Los primeros 14 días son gratis. Después, el pago es mensual por todas las tiendas con una sola factura.",
+      "s2": "Elija el número de tiendas y pulse «Pagar con QR».",
+      "s3": "Escanee el QR en la aplicación de Kaspi e introduzca el importe de la factura.",
+      "s4": "La suscripción se activará tras confirmarse el pago: la ventana se cerrará sola."
+    },
+    "watch": "Ver con un ejemplo",
+    "gif": {
+      "connect": "Cómo conectar una tienda",
+      "orders": "Cómo aceptar un pedido",
+      "products": "Cómo indicar el costo y ver la ganancia",
+      "catalog": "Cómo publicar un producto en varias tiendas",
+      "settings": "Cómo guardar una copia de seguridad",
+      "token": "Dónde obtener el token de API de Kaspi"
+    },
+    "token": {
+      "title": "Dónde obtener el token de API de Kaspi",
+      "s1": "Abra el panel de vendedor de Kaspi: kaspi.kz/mc. Inicie sesión como responsable de la tienda.",
+      "s2": "En el menú de la izquierda, desplácese hacia abajo y abra «Ajustes».",
+      "s3": "Arriba, abra la pestaña «Token de API».",
+      "s4": "Pulse «Copiar». Si aún no hay token, pulse «Generar» (solo puede hacerlo el responsable).",
+      "s5": "En SaudaPulse pulse «+ Conectar tienda», escriba el nombre, pegue el token en el campo «Token de API de Kaspi» (Ctrl+V) y pulse «Conectar»."
+    }
+  },
+  "tour": {
+    "title": "Conozca SaudaPulse",
+    "step": "Paso {n} de {total}",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "skip": "Omitir",
+    "done": "Listo",
+    "connect": {
+      "title": "Empiece aquí",
+      "text": "Conecte una tienda: nombre y token de API del panel de Kaspi. Puede conectar varias tiendas."
+    },
+    "home": {
+      "title": "Inicio",
+      "text": "Empiece cada día aquí: qué hacer ahora y cuánto se ha vendido."
+    },
+    "orders": {
+      "title": "Pedidos",
+      "text": "Todos los pedidos de todas las tiendas en una sola tabla. El contador rojo indica los pedidos cuyo plazo está por vencer."
+    },
+    "catalog": {
+      "title": "Exportación de productos",
+      "text": "Añada productos y publíquelos de una vez en todas las tiendas o en las elegidas."
+    },
+    "guide": {
+      "title": "Una ayuda en cada página",
+      "text": "El botón «?» muestra una breve instrucción de la sección en la que se encuentra."
+    },
+    "help": {
+      "title": "Ayuda",
+      "text": "Todas las instrucciones, respuestas a preguntas frecuentes y contacto con soporte. Aquí también puede repetir este recorrido."
+    }
+  },
+  "photo": {
+    "title": "Foto",
+    "add": "Añadir foto",
+    "change": "Cambiar foto",
+    "save": "Guardar",
+    "remove": "Eliminar foto",
+    "file": "Elegir archivo…",
+    "urlLabel": "Enlace al producto o a la foto en Kaspi",
+    "urlHint": "Lo más fácil: abra el producto en kaspi.kz, copie la dirección de la página desde la barra del navegador y péguela aquí: la foto se encontrará sola. También sirve el enlace a la propia imagen, o elija un archivo del ordenador.",
+    "none": "Sin foto: al preparador le costará más encontrar el producto",
+    "fromCatalog": "Foto de «Exportación de productos»",
+    "saved": "Foto guardada: aparecerá en todos los pedidos con este SKU",
+    "removed": "Foto eliminada",
+    "looking": "Buscando la foto en la página del producto…"
+  },
+  "printTest": {
+    "title": "Impresión de prueba",
+    "mm": "mm",
+    "ruler": "El segmento debe medir exactamente 5 cm. Si es más corto o más largo, en el cuadro de impresión ponga escala 100 %.",
+    "stripes": "Las rayas deben verse nítidas y separadas: así el escáner podrá leer los códigos de barras de Kaspi.",
+    "frame": "Las cuatro esquinas deben imprimirse. Si alguna sale cortada, revise el tamaño del papel y los márgenes en el cuadro de impresión."
+  },
+  "readOnly": {
+    "title": "Solo lectura",
+    "banner": "la extensión solo lee los datos de Kaspi: ahora no se puede aceptar, embalar ni exportar productos y la lista de precios",
+    "change": "Cambiar",
+    "hint": "Para comprobar en tiendas reales. Los pedidos, estados, pagos y guías de envío se cargan como siempre, pero la extensión no cambia nada en Kaspi: no acepta ni embala pedidos, no exporta productos ni listas de precios.",
+    "toggle": "Activar el modo «Solo lectura»"
+  },
+  "staff": {
+    "warehouseTitle": "Equipo del almacén",
+    "warehouseSub": "Inicie sesión para empezar a trabajar",
+    "tabStaff": "Empleado",
+    "tabOwner": "Propietario",
+    "who": "Quién es usted",
+    "pin": "PIN",
+    "signIn": "Entrar",
+    "signOut": "Salir",
+    "firstTime": "Primer acceso en este equipo",
+    "firstHint": "Introduzca el correo al que el propietario envió la invitación. Le enviaremos un código de verificación.",
+    "email": "Correo",
+    "getCode": "Recibir código",
+    "code": "Código del correo",
+    "codeSent": "Código enviado a {email}.",
+    "newPin": "Cree un PIN (4–8 dígitos)",
+    "newPin2": "Repita el PIN",
+    "ownerPin": "PIN del propietario",
+    "ownerPinNew": "PIN del propietario para este equipo",
+    "unlock": "Abrir",
+    "warehouseHint": "Los preparadores entran con su usuario y solo ven la preparación. Su panel está protegido con PIN.",
+    "warehouseHow": "Actívelo en el equipo con el que trabajan los preparadores. Para abrir su panel, introduzca el PIN; a las 8 horas se cerrará solo.",
+    "warehouseEnable": "Activar «Equipo del almacén»",
+    "warehouseOn": "Activado",
+    "warehouseOnText": "Los preparadores entran con su usuario. El panel del propietario permanece abierto hasta cerrar el navegador o 8 horas.",
+    "lockNow": "Cerrar el panel del propietario",
+    "warehouseOff": "Desactivar",
+    "warehouseSaved": "Equipo del almacén activado. El panel está protegido con PIN."
+  },
+  "pack": {
+    "title": "Preparación",
+    "scanOrder": "Escanee el código de barras de la guía de envío o introduzca el número de pedido",
+    "scanItem": "Escanee el producto",
+    "scanLabel": "Escáner o número",
+    "queue": "Cola de preparación",
+    "queueCount": {
+      "one": "{count} pedido por preparar",
+      "many": "{count} pedidos por preparar",
+      "other": "{count} pedidos por preparar"
+    },
+    "queueEmpty": "No hay pedidos por preparar",
+    "idleTitle": "Escanee la guía de envío",
+    "idleText": "o elija un pedido a la izquierda. Los pedidos urgentes van arriba.",
+    "order": "Pedido {id}",
+    "until": "hasta {time}",
+    "noOrder": "El pedido «{code}» no se encontró en la cola",
+    "sameOrder": "Este pedido ya está abierto",
+    "tooMany": "Producto de más: «{name}» ya está preparado",
+    "wrongItem": "Producto ajeno: no está en este pedido",
+    "bindTitle": "Código de barras nuevo. ¿Qué producto es?",
+    "bindNone": "Ninguno: quitar",
+    "manual": "Sin escáner",
+    "manualHint": "Confirmar manualmente: quedará anotado en el registro",
+    "allChecked": "Todo verificado",
+    "checkAll": "Escanee todos los productos",
+    "packAndPrint": "Embalar e imprimir",
+    "acceptAndPack": "Aceptar, embalar e imprimir",
+    "done": "Pedido {id} embalado, guía de envío enviada a imprimir",
+    "problem": "Problema con el pedido",
+    "problemSent": "El propietario verá el problema en Inicio",
+    "reasonNote": "Comentario (opcional)",
+    "send": "Enviar",
+    "reason": {
+      "noStock": "No hay producto en el almacén",
+      "damaged": "Defecto o daño",
+      "wrongItem": "En el estante hay otro producto",
+      "other": "Otro"
+    },
+    "lockedBy": "Ocupado: {name}",
+    "alreadyPacked": "El pedido ya está embalado: volver a embalar solo lo puede hacer el propietario",
+    "onlyUnprinted": "Solo no impresos",
+    "printSelected": "Imprimir seleccionados ({count})",
+    "select": "Seleccionar para imprimir",
+    "printed": "Impreso",
+    "photoTake": "Foto del embalaje",
+    "photoRetake": "Repetir la foto",
+    "photoSaved": "Foto guardada en este equipo",
+    "photoFail": "No se pudo guardar la foto (hasta 400 KB, JPEG/PNG/WebP)",
+    "photoLocal": "La foto se guarda solo en este equipo y no se envía a la nube"
+  },
+  "team": {
+    "title": "Empleados",
+    "hint": "Los preparadores entran con su usuario en el equipo del almacén. Solo ven la preparación: sin dinero, ganancias ni ajustes. Se pueden desactivar en cualquier momento.",
+    "name": "Nombre",
+    "email": "Correo",
+    "shops": "Tiendas",
+    "allShops": "todas las tiendas",
+    "canAccept": "Puede aceptar pedidos nuevos",
+    "canAcceptShort": "puede aceptar pedidos",
+    "invite": "Invitar",
+    "inviteReady": "La invitación está lista: envíela al empleado:",
+    "inviteText": "{name}, le han invitado a preparar pedidos en SaudaPulse.\nEn el equipo del almacén abra SaudaPulse → «Empleado» → «Primer acceso», introduzca el correo {email} y el código del mensaje, y luego cree un PIN.",
+    "copy": "Copiar",
+    "copied": "Texto de la invitación copiado",
+    "byMail": "Por correo",
+    "mailSubject": "Invitación a SaudaPulse",
+    "empty": "Aún no hay empleados",
+    "status": "Estado",
+    "lastSeen": "Última vez",
+    "st": {
+      "invited": "invitado",
+      "active": "activo",
+      "disabled": "desactivado"
+    },
+    "enable": "Activar",
+    "disable": "Desactivar",
+    "disableTitle": "¿Desactivar al empleado?",
+    "disableText": "{name} se desconectará en un par de minutos y ya no podrá entrar. El historial de trabajo se conserva.",
+    "removeTitle": "¿Eliminar al empleado?",
+    "removeText": "Se eliminará la invitación de {name}. El registro de preparación se conserva. Sigue conservando el archivo que se le entregó: si le envió el archivo del empacador, genere un nuevo token de API en el panel de Kaspi (Ajustes → Token de API) y actualícelo en SaudaPulse."
+  },
+  "journal": {
+    "title": "Registro de preparación",
+    "hint": "Quién, cuándo y cómo preparó los pedidos en este equipo. Los problemas de los preparadores aparecen resaltados.",
+    "empty": "Aún no hay registros",
+    "when": "Cuándo",
+    "who": "Quién",
+    "what": "Acción",
+    "check": "Verificación",
+    "note": "Comentario",
+    "owner": "propietario",
+    "wrong": {
+      "one": "{count} error de escaneo",
+      "many": "{count} errores de escaneo",
+      "other": "{count} errores de escaneo"
+    },
+    "min": "min",
+    "a": {
+      "packed": "embaló",
+      "accepted": "aceptó",
+      "problem": "problema",
+      "barcode": "código de barras del producto"
+    },
+    "c": {
+      "scan": "con escáner",
+      "manual": "manualmente"
+    }
+  },
+  "support": {
+    "title": "Escribir a soporte",
+    "text": "Describa lo que ocurrió. El informe técnico (versión, navegador, últimos errores) se adjuntará solo, sin tokens ni datos de compradores. La respuesta llegará aquí y como notificación.",
+    "needLogin": "Para escribir a soporte y recibir la respuesta aquí, inicie sesión en su cuenta.",
+    "login": "Entrar",
+    "topic": "Tema",
+    "topics": {
+      "connect": "Conexión de la tienda",
+      "orders": "Pedidos",
+      "print": "Impresión de guías de envío",
+      "payment": "Pago de la suscripción",
+      "warehouse": "Almacén y preparadores",
+      "idea": "Sugerencia",
+      "other": "Otro"
+    },
+    "placeholder": "¿Qué estaba haciendo y qué salió mal? Por ejemplo: «Pulso «Embalar»: error, pedido 123456789»",
+    "withReport": "Adjuntar el informe técnico (recomendado)",
+    "send": "Enviar",
+    "sent": "Consulta enviada. La respuesta aparecerá aquí: le enviaremos una notificación.",
+    "mine": "Mis consultas",
+    "answer": "Respuesta:",
+    "waiting": "Esperando respuesta. Normalmente respondemos en un día hábil.",
+    "solved": "Consulta resuelta",
+    "st": {
+      "new": "Respuesta nueva",
+      "open": "Esperando respuesta",
+      "answered": "Hay respuesta",
+      "closed": "Resuelta"
+    },
+    "status": {
+      "info": "Mensaje",
+      "warn": "Posibles fallos",
+      "down": "Fallo"
+    }
+  },
+  "onboard": {
+    "title": "Primeros pasos",
+    "progress": "Hecho {done} de {total}: después la extensión le ahorra tiempo cada día",
+    "doneTitle": "Todo configurado",
+    "doneText": "Tienda conectada, impresión comprobada, ganancia calculada, copia guardada.",
+    "hide": "Ocultar",
+    "close": "Cerrar",
+    "doneMark": "hecho",
+    "steps": {
+      "store": {
+        "title": "Conecte una tienda",
+        "why": "Se necesita el token de API del panel de Kaspi: 2 minutos.",
+        "action": "Conectar"
+      },
+      "orders": {
+        "title": "Cargue los pedidos",
+        "why": "Los pedidos de todas las tiendas aparecerán en una sola lista.",
+        "action": "Actualizar"
+      },
+      "print": {
+        "title": "Compruebe la impresión de guías de envío",
+        "why": "Elija su impresora e imprima una página de prueba, para que la primera guía de envío real salga perfecta.",
+        "action": "Configurar"
+      },
+      "costs": {
+        "title": "Indique el costo",
+        "why": "Sin él no se ve la ganancia por pedidos y productos.",
+        "action": "Indicar"
+      },
+      "backup": {
+        "title": "Guarde una copia de seguridad",
+        "why": "El costo y los ajustes se guardan en el navegador: la copia los salvará al cambiar de equipo.",
+        "action": "Guardar"
+      }
+    },
+    "safeTitle": "Por qué es seguro dar el token",
+    "safeText": "El token se guarda solo en este navegador y se envía únicamente al servidor de Kaspi: a nosotros no llega. Con el token no se puede retirar dinero, cambiar datos bancarios ni entrar al panel: solo trabajar con los pedidos y productos de la tienda mediante la API de Kaspi. El token se puede revocar en cualquier momento en el panel de Kaspi y deja de funcionar de inmediato.",
+    "notOwner": "El token solo lo crea el responsable de la tienda. ¿No es el responsable? Envíele la instrucción:",
+    "ownerMessage": "¡Hola! Para el programa de gestión de pedidos se necesita el token de API de nuestra tienda de Kaspi. Cómo obtenerlo (1 minuto): panel de vendedor de Kaspi (kaspi.kz/mc) → Ajustes → Token de API → «Generar»; luego copie el token y envíemelo. El token da acceso solo a los pedidos y productos: con él no se puede retirar dinero ni entrar al panel, y se puede revocar en cualquier momento.",
+    "copy": "Copiar",
+    "copied": "Instrucción copiada: envíela al responsable"
+  },
+  "feedback": {
+    "nps": {
+      "question": "¿Qué probabilidad hay de que recomiende SaudaPulse a otro vendedor?",
+      "sub": "Un solo clic: nos ayuda a entender qué mejorar primero.",
+      "low": "0 — seguro que no",
+      "high": "10 — seguro que sí",
+      "improve": "¿Qué debemos mejorar primero?",
+      "like": "¿Qué es lo que más le gusta?",
+      "improvePlaceholder": "Por ejemplo: falta un bot de dumping de precios, es incómodo en el teléfono…",
+      "likePlaceholder": "Por ejemplo: todas las tiendas en un solo lugar, impresión de guías de envío por lotes…"
+    },
+    "exit": {
+      "title": "¿Por qué no renueva?",
+      "sub": "Una respuesta y entenderemos qué corregir. Los datos de sus tiendas se conservan; puede volver en cualquier momento.",
+      "reasons": {
+        "price": "Es caro",
+        "notUsing": "No lo uso: no tuve tiempo de entenderlo o no lo necesito",
+        "missing": "Falta una función necesaria",
+        "bugs": "Errores, funcionaba mal",
+        "closed": "Cerré la tienda / pausa",
+        "competitor": "Cambié a otro servicio",
+        "other": "Otro"
+      },
+      "placeholder": "Si quiere, unas palabras: qué función faltó, qué funcionó mal…",
+      "pick": "Elija un motivo",
+      "thanks": "¡Gracias! Leeremos cada respuesta.",
+      "notRenewing": "¿No piensa renovar? Cuéntenos por qué"
+    },
+    "csat": {
+      "question": "¿Le ayudó la respuesta?",
+      "yes": "Sí",
+      "no": "No",
+      "thanksGood": "¡Gracias por su valoración!",
+      "thanksBad": "Lo sentimos. Escriba qué quedó poco claro y le responderemos de nuevo."
+    },
+    "later": "Ahora no",
+    "send": "Enviar",
+    "thanks": "¡Gracias por su respuesta! Leemos todas."
+  },
+  "plan": {
+    "meter": "Tienda: {store} ({used}/{limit})",
+    "addStore": "+ Añadir tienda",
+    "boostBadge": "3 tiendas · 24 h",
+    "boostUntil": "Gratis hasta el {date}",
+    "upsell": {
+      "title": "En el plan «Start»: 1 tienda",
+      "offer": "Añada {count} tiendas más por solo +{diff}/mes (plan «Multi», hasta {stores} tiendas).",
+      "now": "Ahora toca pagar {amount}, solo por los {days} d. restantes del periodo actual. Después todas las tiendas se renuevan con una sola factura.",
+      "boost": "Pruebe {stores} tiendas gratis durante {hours} horas",
+      "upgrade": "Ampliar el plan ahora",
+      "later": "Ahora no",
+      "boosted": "Listo: durante {hours} horas puede trabajar con 3 tiendas. Conecte la segunda tienda.",
+      "note": "La prueba gratuita es única. Después, las tiendas sobrantes simplemente dejarán de actualizarse; los datos se conservan."
+    },
+    "title": "Plan",
+    "start": "«Start»: 1 tienda, {price}/mes",
+    "multi": "«Multi»: hasta {stores} tiendas por {price}/mes, cada una adicional +{extra}",
+    "discount": "Su descuento del {pct} % se aplica a las próximas {count} facturas.",
+    "downgradeNext": "Desde el próximo periodo: plan «Start» (1 tienda).",
+    "cancelBtn": "Cancelar la suscripción",
+    "cancelled": "Suscripción cancelada: acceso hasta el {date}, no habrá renovación.",
+    "resume": "Reanudar la suscripción",
+    "resumed": "Listo: la suscripción vuelve a estar activa",
+    "grace": "El periodo pagado ha terminado, pero el panel funciona hasta el {date}. Pague la renovación para no perder el acceso a los pedidos y al historial.",
+    "payNow": "Pagar",
+    "frozen": "La cuenta está congelada hasta el {date}. Las tiendas, los ajustes y los días pagados se conservan.",
+    "unfreeze": "Descongelar ahora",
+    "paywallFrozen": "La cuenta está congelada: los datos y los días pagados se conservan. Puede descongelarla en cualquier momento.",
+    "cancel": {
+      "title": "Cancelación de la suscripción",
+      "why": "Díganos por qué quiere cancelar: así podremos ayudarle o corregirlo.",
+      "reasons": {
+        "price": "Es caro",
+        "closed": "Cerré la tienda",
+        "missing": "Faltan funciones",
+        "other": "Otro"
+      },
+      "next": "Siguiente",
+      "stay": "Quedarme",
+      "anyway": "Cancelar de todos modos",
+      "anywayNote": "Tras la cancelación, el acceso se mantiene hasta el {date}; no habrá renovación ni recordatorios. Los datos de las tiendas permanecerán en su equipo.",
+      "offerIntro": {
+        "price": "Lo entendemos. Esto es lo que podemos ofrecerle:",
+        "closed": "En lugar de cancelar: congelación. No perderá nada.",
+        "missing": "Cuéntenos qué falta: leemos cada mensaje y hacemos primero las peticiones más frecuentes.",
+        "other": "Si quiere, unas palabras sobre el motivo."
+      },
+      "discountTitle": "Descuento del 30 % en los próximos 2 meses",
+      "discountText": "Oferta personal: las dos próximas facturas, un 30 % más baratas.",
+      "discountBtn": "Obtener el descuento",
+      "downgradeTitle": "Pasar a «Start»: {price}/mes",
+      "downgradeText": "Desde el nuevo periodo: 1 tienda. Las demás dejarán de actualizarse; los datos se conservan.",
+      "downgradeBtn": "Pasar a «Start»",
+      "freezeTitle": "Congelación gratuita por {days} días",
+      "freezeText": "El panel queda en pausa, los días pagados se trasladan a después de la congelación y las tiendas y los ajustes se conservan. Puede descongelar antes.",
+      "freezeBtn": "Congelar por {days} días",
+      "missingTitle": "¿Qué falta?",
+      "missingText": "Le responderemos personalmente y le avisaremos cuando esté disponible.",
+      "missingBtn": "Enviar y quedarme",
+      "missingEmpty": "Escriba al menos un par de palabras",
+      "placeholder": {
+        "price": "",
+        "closed": "",
+        "missing": "Por ejemplo: bot de dumping de precios, versión para teléfono…",
+        "other": "¿Qué pasó?"
+      },
+      "done": {
+        "discount": "¡Listo! El descuento del 30 % se aplicará a las dos próximas facturas. Gracias por quedarse.",
+        "downgrade": "¡Listo! Desde el próximo periodo: plan «Start».",
+        "freeze": "Cuenta congelada por {days} días. Los días pagados se conservan: puede descongelarla en cualquier momento.",
+        "feedback": "¡Gracias! Le responderemos personalmente y le avisaremos cuando esté disponible.",
+        "cancelled": "Suscripción cancelada. El acceso se mantiene hasta el {date}. Puede volver en cualquier momento: los datos se conservan."
+      }
+    }
+  },
+  "tg": {
+    "title": "Notificaciones de Telegram",
+    "text": "El resumen de las tiendas cada mañana y avisos urgentes sobre pedidos, en Telegram.",
+    "points": {
+      "digest": "☀️ A las 09:00: pedidos e ingresos de ayer, qué requiere atención",
+      "alerts": "🚨 De inmediato: si un pedido está en riesgo de vencer su plazo (mientras Chrome con la extensión esté abierto)",
+      "care": "💬 Botones «Ver pedidos» y «Soporte» en cada mensaje"
+    },
+    "link": "Conectar Telegram",
+    "waiting": "Pulse «Start» en Telegram…",
+    "done": "Telegram conectado",
+    "linked": "Conectado: {name}",
+    "digest": "Resumen matutino a las 09:00",
+    "alerts": "Avisos urgentes sobre pedidos",
+    "daily": "Resumen diario de ayer",
+    "weekly": "Resumen semanal (pronto: requiere actualizar el servidor)",
+    "stores": "Tiendas en el resumen y en los avisos urgentes",
+    "storeSummary": "En el resumen",
+    "storeAlerts": "Urgentes",
+    "unlink": "Desconectar Telegram",
+    "blocked": "El bot fue bloqueado en Telegram: conéctelo de nuevo."
+  },
+  "notices": {
+    "expiryTrial": "El periodo de prueba termina en {days} d. Renueve con antelación para no perder el acceso",
+    "expiryPaid": "La suscripción termina en {days} d. Renueve con antelación para no perder el acceso",
+    "renew": "Renovar",
+    "invoiceNo": "Número de factura: n.º {id}",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "payHint": "Pague la factura con Kaspi Pay mediante QR o por factura al teléfono. Se puede pagar desde cualquier Kaspi Gold. Si Kaspi tiene un campo de comentario, indique el número de factura; si no, envíe el número de factura y el comprobante a soporte (Telegram @SaudaPulse) para que confirmemos el pago más rápido."
+  },
+  "captcha": {
+    "title": "Verificación de que no es un robot",
+    "text": "Normalmente se supera sola en un par de segundos. Si aparece una casilla, márquela.",
+    "error": "La verificación no se cargó. Revise internet o cierre la ventana e inténtelo de nuevo.",
+    "expired": "La verificación caducó: marque la casilla otra vez."
+  },
+  "phone": {
+    "title": "Pasar al teléfono",
+    "text": "Aplicación de SaudaPulse para teléfono: saudapulse.kz/app. Las tiendas pasan al teléfono mediante un código QR: nada pasa por nuestro servidor.",
+    "exportOwner": "Archivo para su teléfono",
+    "exportStaff": "Archivo para el empacador",
+    "import": "Abrir archivo del teléfono",
+    "note": "El archivo contiene tokens de API, por eso siempre está cifrado con contraseña. Entregue la contraseña por separado del archivo. El archivo del empacador no incluye costos ni ajustes de ganancia; primero invite al empacador en «Equipo».",
+    "passTitle": "Contraseña del archivo",
+    "passText": "Al menos {min} caracteres. La contraseña no se guarda en ningún sitio: sin ella el archivo no se puede abrir.",
+    "pass": "Contraseña",
+    "passAgain": "Otra vez",
+    "passOk": "Listo",
+    "passMismatch": "Las contraseñas no coinciden",
+    "saved": "El archivo cifrado .spbackup se guardó en la carpeta de descargas. Ábralo en el teléfono en saudapulse.kz/app",
+    "restored": "Transferido: tiendas {stores}, costos {costs}",
+    "qrButton": "Mostrar el código QR para el teléfono",
+    "qrTitle": "Pasar las tiendas al teléfono",
+    "qrStep1": "En el teléfono abra",
+    "qrStep1hint": "o apunte la cámara a este código pequeño",
+    "qrStep2": "Inicie sesión con el correo y pulse «Escanear QR del ordenador».",
+    "qrStep3": "Apunte la cámara al código grande de la derecha: las tiendas aparecerán solas.",
+    "qrLeft": "El código es válido {sec} s más",
+    "qrGone": "El código está oculto. Pulse «Mostrar código QR» otra vez.",
+    "qrNoCosts": "El costo no cabía en el código: se puede pasar con un archivo (Otras formas).",
+    "qrSafety": "El código contiene los tokens de API de las tiendas. No lo muestre a extraños ni lo fotografíe.",
+    "qrDone": "Listo",
+    "other": "Otras formas: archivo, archivo para el empacador",
+    "staffWarn": "El archivo del empacador contiene el token de API de Kaspi de sus tiendas. Con él se pueden leer directamente los datos de Kaspi, incluidos los importes y los datos de compradores: la restricción «sin finanzas» solo actúa dentro de la aplicación. Entregue el archivo y la contraseña solo a una persona de confianza. Cuando el empleado se vaya, genere un nuevo token en el panel de Kaspi (Ajustes → Token de API): el anterior dejará de funcionar. ¿Crear el archivo?"
+  },
+  "ads": {
+    "region": "Publicidad",
+    "label": "Publicidad",
+    "internal": "SaudaPulse",
+    "slide": "Anuncio {n} de {total}",
+    "position": "{n} / {total}",
+    "prev": "Anuncio anterior",
+    "next": "Anuncio siguiente",
+    "pause": "Pausar el cambio de anuncios",
+    "play": "Reanudar el cambio de anuncios",
+    "opensNew": "Se abrirá en una pestaña nueva"
+  },
+  "donate": {
+    "button": "Apoyar el proyecto",
+    "buttonHint": "Aporte voluntario, opcional: no abre ni cierra nada",
+    "title": "Apoyar SaudaPulse",
+    "why1": "SaudaPulse es gratuito: todas las funciones están disponibles sin pago.",
+    "why2": "El servidor, el soporte y el desarrollo cuestan dinero. Si el servicio le resulta útil, puede apoyarlo con la cantidad que quiera: es totalmente voluntario. El aporte no abre nada y su ausencia no desactiva nada.",
+    "scanTitle": "Apoyar con Kaspi QR",
+    "scanNote": "Escanee el código en la aplicación de Kaspi.kz. El importe lo introduce usted al pagar.",
+    "qrAlt": "Código QR de Kaspi para el aporte voluntario",
+    "merchant": "Destinatario: {name}",
+    "openKaspi": "Abrir Kaspi para pagar",
+    "mobileNote": "El enlace abrirá la aplicación de Kaspi.kz. El importe lo introduce usted al pagar.",
+    "amountNote": "Cualquier importe. Este método de pago no permite fijar el importe de antemano, por eso aquí no se ofrece elegirlo.",
+    "verifyNote": "No rastreamos el pago en esta página ni marcamos nosotros mismos un pago como recibido. El aporte aparece aquí solo después de que hayamos confirmado la recepción del dinero.",
+    "verified": "¡Gracias! Último aporte confirmado: {date}.",
+    "unavailable": "La recepción de aportes no está conectada ahora. No hay que hacer nada: SaudaPulse funciona como siempre.",
+    "optOut": "No mostrar recordatorios automáticos",
+    "optOutHint": "Este botón se queda en su sitio. El ajuste se puede cambiar en cualquier momento.",
+    "close": "Cerrar",
+    "promptTitle": "¿Apoyar SaudaPulse?",
+    "promptBody": "SaudaPulse es gratuito. Si le resulta útil, puede apoyar el proyecto si lo desea. No cambiará nada si no lo hace.",
+    "promptOpen": "Cómo apoyar",
+    "promptLater": "Recordar dentro de 7 días",
+    "promptClose": "Cerrar",
+    "promptNever": "No volver a recordar",
+    "promptRegion": "Propuesta de apoyo al proyecto"
+  },
+  "finance": {
+    "title": "Finanzas y ganancia",
+    "sub": "Periodo {from} — {to} ({tz}). El cálculo se hace en su dispositivo; los datos no se envían a ninguna parte.",
+    "export": "Exportar a CSV",
+    "byStore": "Por tiendas",
+    "allStores": "Todas las tiendas",
+    "topTitle": "Productos más rentables",
+    "topNone": "No hay productos con ganancia conocida",
+    "lossTitle": "Productos con pérdidas",
+    "lossNone": "No hay productos con pérdidas y costo conocido",
+    "unknownProducts": "En {count} productos no se calculó la ganancia: faltan datos (costo, comisión o entrega).",
+    "completed": "Ventas completadas",
+    "units": "{count} uds.",
+    "revenue": "Ingresos de ventas completadas",
+    "openRevenue": "Aún en curso: {amount} ({count} ped.)",
+    "aov": "Ticket medio (completados)",
+    "cancelled": "Pedidos cancelados",
+    "returned": "Devoluciones",
+    "cogs": "Costo de lo vendido",
+    "commission": "Comisión del marketplace",
+    "commissionNote": "según sus porcentajes de comisión",
+    "delivery": "Entrega a cargo del vendedor",
+    "ads": "Publicidad",
+    "adsNone": "gastos no registrados",
+    "other": "Otros gastos",
+    "otherNone": "no registrados",
+    "tax": "Impuesto",
+    "taxNone": "tasa no indicada: el impuesto no se calcula",
+    "taxRate": "tasa {pct} % de los ingresos",
+    "gross": "Ganancia bruta",
+    "grossMargin": "margen {pct}",
+    "net": "Ganancia neta (estimada)",
+    "netMargin": "margen {pct}",
+    "margin": "Margen",
+    "contribution": "Ganancia por pedidos",
+    "costed": "Pedidos calculados",
+    "coverage": "de {complete} de {total} pedidos",
+    "noSales": "No hay ventas completadas en el periodo",
+    "vsPrev": "Frente al periodo anterior {from} — {to}",
+    "netSubset": "solo de {complete} de {total} pedidos totalmente calculados: {amount}",
+    "cmpNote": "La comparación de ganancias no está disponible: en uno de los periodos no todos los pedidos completados tienen costo, comisión y entrega conocidos.",
+    "unassignedHidden": "Los gastos sin tienda asignada ({amount}) no se tienen en cuenta en el modo de una sola tienda; elija «Todas las tiendas».",
+    "basis": {
+      "actual": "real",
+      "estimated": "estimado",
+      "recorded": "registrado por usted"
+    },
+    "status": {
+      "partial": "de una parte de los pedidos",
+      "complete": "de todos los pedidos",
+      "noAds": "sin contar la publicidad"
+    },
+    "missing": {
+      "title": "Faltan datos.",
+      "lead": "Estos pedidos no están incluidos en la ganancia; los datos que faltan no se cuentan como cero.",
+      "cost": "Sin costo ({count} ped.):",
+      "enter": "Introducir costo",
+      "rate": "No se indicó comisión para las categorías ({count} ped.).",
+      "setRate": "Indicar comisión",
+      "delivery": "Se desconoce el costo de entrega en {count} ped.: indíquelo por defecto abajo o actualice los datos por API.",
+      "entries": "{count} ped. no tienen composición del pedido.",
+      "ads": "No se registraron gastos de publicidad: la ganancia neta puede estar sobrestimada."
+    },
+    "abc": {
+      "title": "Análisis ABC",
+      "sub": "Clase por cuota acumulada: A — hasta 80 %, B — hasta 95 %, C — el resto",
+      "share": "Cuota",
+      "cum": "Acumulada",
+      "byRevenue": "Por ingresos",
+      "byProfit": "Por ganancia",
+      "noProfit": "Ganancia desconocida o no positiva",
+      "more": "Se muestran los primeros 50, hay {count} más."
+    },
+    "in": {
+      "title": "Gastos, impuesto y ajustes",
+      "sub": "Datos que no están en Kaspi: introdúzcalos usted. Se guardan solo en este navegador.",
+      "date": "Fecha del gasto",
+      "kind": "Tipo de gasto",
+      "amount": "Importe, ₸",
+      "shop": "Tienda",
+      "allShops": "Todas las tiendas",
+      "note": "Nota (hasta 60 caracteres)",
+      "add": "Añadir",
+      "none": "No hay gastos en el periodo.",
+      "remove": "Eliminar gasto",
+      "tax": "Impuesto, % de los ingresos",
+      "taxPlaceholder": "no calcular",
+      "delivery": "Entrega por defecto",
+      "deliveryPlaceholder": "desconocida",
+      "tz": "Zona horaria",
+      "save": "Guardar",
+      "privacy": "No introduzca datos personales de compradores ni proveedores en las notas."
+    },
+    "kind": {
+      "ads": "Publicidad",
+      "other": "Otros"
+    },
+    "formulas": {
+      "title": "Cómo se calcula",
+      "revenue": {
+        "name": "Ingresos",
+        "text": "suma de las líneas de los pedidos completados (entregados) del periodo en su zona horaria; los pedidos cancelados, devueltos y en curso no cuentan como ingresos; las unidades devueltas se restan si se conocen."
+      },
+      "cogs": {
+        "name": "Costo",
+        "text": "costo × cantidad de cada línea (el que usted introdujo; 0 es un costo conocido, un campo vacío es desconocido)."
+      },
+      "commission": {
+        "name": "Comisión",
+        "text": "ingresos de la línea × porcentaje de la categoría (o porcentaje general), redondeado al tiyn por línea. Es una estimación: la comisión real de Kaspi no llega en los datos."
+      },
+      "delivery": {
+        "name": "Entrega",
+        "text": "de los datos de la API (0 es un cero conocido) o valor por defecto (estimación); una entrega desconocida hace que el pedido quede incompleto."
+      },
+      "gross": {
+        "name": "Ganancia bruta",
+        "text": "ingresos − costo, de los pedidos en que todo es conocido."
+      },
+      "net": {
+        "name": "Ganancia neta (estimada)",
+        "text": "ingresos − costo − comisión − entrega − publicidad − otros gastos − impuesto. Se marca como estimada mientras la comisión y el impuesto sean aproximados; con datos incompletos se muestra «de una parte de los pedidos»."
+      },
+      "margin": {
+        "name": "Margen",
+        "text": "ganancia / ingresos de los mismos pedidos; sin ingresos, el margen no está definido («—»)."
+      },
+      "aov": {
+        "name": "Ticket medio",
+        "text": "ingresos de los pedidos completados / número de pedidos completados."
+      },
+      "abc": {
+        "name": "ABC",
+        "text": "productos en orden decreciente de ingresos (o ganancia), clase según la cuota acumulada hasta el producto: <80 % — A, <95 % — B, el resto — C."
+      },
+      "days": {
+        "name": "Fechas y dinero",
+        "text": "el día del pedido se toma según la zona horaria; los límites son inclusivos; todos los importes están en tenge y se calculan en tiyn enteros, sin errores de redondeo."
+      }
+    }
+  },
+  "quality": {
+    "title": "Índice de calidad (estimación de 30 días)",
+    "metric": {
+      "delay": "Retrasos de entrega",
+      "returns": "Devoluciones por calidad",
+      "cancel": "Cancelaciones"
+    },
+    "total": "Todas las tiendas",
+    "noData": "pocos datos (se necesitan desde {n} pedidos)",
+    "limit": "umbral {limit}%",
+    "info": "sin umbral",
+    "left": "faltan {left} para el umbral",
+    "chats": "Chats sin respuesta durante más de {limit} min",
+    "chatsOk": "No hay chats sin respuesta",
+    "chatRow": "{store}: {minutes} min",
+    "hint": "Estimación según los datos de la extensión; Kaspi no publica su fórmula. Retraso = el pedido venció en el plazo de entrega al mensajero.",
+    "level": {
+      "ok": "normal",
+      "warn": "cerca del umbral",
+      "breach": "umbral superado",
+      "nodata": "pocos datos",
+      "info": ""
+    }
+  },
+  "myData": {
+    "title": "Mis datos",
+    "text": "Lo que guardamos sobre usted en el servidor se puede descargar o eliminar por su cuenta. Los datos que permanecen solo en su navegador no se ven afectados.",
+    "export": "Descargar mis datos (JSON)",
+    "feeds": "Eliminar copias de las listas de precios",
+    "feedsConfirm": "¿Eliminar los enlaces a las listas de precios y poner los archivos en cola de eliminación? Kaspi dejará de recibir actualizaciones hasta que vuelva a publicar la lista de precios (el enlace será nuevo).",
+    "feedsDone": "Enlaces a listas de precios eliminados: {n}. Los archivos los eliminará el administrador.",
+    "delete": "Eliminar cuenta",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteText": "Se eliminarán la cuenta, los enlaces a las listas de precios, las consultas, los ajustes y la vinculación de Telegram. Las facturas y los consentimientos de la oferta se conservan de forma anonimizada (hash del e-mail) con fines contables. La acción es irreversible. Introduzca el e-mail de la cuenta.",
+    "deleteEmail": "E-mail de la cuenta",
+    "deleteGo": "Eliminar para siempre",
+    "deleted": "Cuenta eliminada."
+  }
+}

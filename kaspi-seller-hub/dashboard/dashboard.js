@@ -20,6 +20,7 @@ import {
   formatPercent,
   formatDate,
   formatRelative,
+  intlLocale,
   formatChatTime,
   formatDuration,
 } from '../shared/i18n.js';
@@ -670,7 +671,7 @@ function exportRows(route, list) {
     return [
       r.id,
       storeName(r.shopId),
-      r.date ? new Date(r.date).toLocaleString(getLang() === 'kk' ? 'kk-KZ' : 'ru-RU') : '',
+      r.date ? new Date(r.date).toLocaleString(intlLocale()) : '',
       t(`status.${r.status}`),
       r.amount ?? '',
       t(`payment.${r.paymentStatus}`),
@@ -1715,7 +1716,7 @@ function viewSettings() {
     card(
       t('settings.appearance'),
       null,
-      h('div', { class: 'field' }, h('span', { class: 'field__label' }, t('common.language')), seg(getLang(), [['ru', 'Русский'], ['kk', 'Қазақша']], changeLang)),
+      h('div', { class: 'field' }, h('span', { class: 'field__label' }, t('common.language')), seg(getLang(), [['ru', 'Русский'], ['kk', 'Қазақша'], ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['fr', 'Français']], changeLang)),
       h(
         'div',
         { class: 'field' },

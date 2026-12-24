@@ -20,6 +20,11 @@ import { kzParts, dayKey, KZ_TIME_ZONE } from './utils.js';
 export const LANGS = Object.freeze({
   ru: { intl: 'ru-RU', numberFallback: 'ru-RU', label: 'RU' },
   kk: { intl: 'kk-KZ', numberFallback: 'ru-RU', label: 'KZ' },
+  en: { intl: 'en-US', numberFallback: 'en-US', label: 'EN' },
+  zh: { intl: 'zh-CN', numberFallback: 'en-US', label: '中文' },
+  hi: { intl: 'hi-IN', numberFallback: 'en-US', label: 'हिं' },
+  es: { intl: 'es-ES', numberFallback: 'es-ES', label: 'ES' },
+  fr: { intl: 'fr-FR', numberFallback: 'fr-FR', label: 'FR' },
 });
 
 /**
@@ -55,7 +60,7 @@ async function loadDict(l) {
 
 /**
  * Load the language saved in settings (or the one given).
- * @param {'ru'|'kk'} [forced]
+ * @param {'ru'|'kk'|'en'|'zh'|'hi'|'es'|'fr'} [forced]
  */
 export async function initI18n(forced) {
   const l = forced ?? (await getSettings()).lang;

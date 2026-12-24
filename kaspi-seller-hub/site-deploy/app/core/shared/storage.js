@@ -15,6 +15,7 @@ export const KEYS = Object.freeze({
   registry: 'ksh.registry', // session
   printQueue: 'ksh.printQueue', // session
   apiTokens: 'ksh.apiTokens', // { [shopId]: token } — never sent to extension pages
+  marketTokens: 'ksh.marketTokens', // { [shopId]: token } of non-Kaspi platforms; kept apart so Kaspi code never sees them
   apiEntries: 'ksh.apiEntries', // legacy: order contents now live in the snapshots; removed on update
   costs: 'ksh.costs', // { [sku]: cost price in ₸ } — written by the worker only
   deadlineNotified: 'ksh.deadlineNotified', // session: order keys already warned about
@@ -27,7 +28,7 @@ export const KEYS = Object.freeze({
 });
 
 /**
- * @typedef {'ru'|'kk'} Lang
+ * @typedef {'ru'|'kk'|'en'|'zh'|'hi'|'es'|'fr'} Lang
  * @typedef {{ id:string, name:string, alias?:string, color:string, enabled:boolean, origin?:string, lastSeen?:number }} StoreConfig
  * @typedef {{
  *   lang: Lang,
@@ -482,6 +483,23 @@ export const setApiTokens = (v) =>
     const enc = {};
     for (const [shopId, tok] of Object.entries(v || {})) if (tok) enc[shopId] = isEncrypted(tok) ? tok : await encryptToken(shopId, tok);
     await write(local, KEYS.apiTokens, enc);
+  });
+
+/** Tokens of custom (non-Kaspi) marketplaces: encrypted like apiTokens, separate key. */
+export async function getMarketTokens() {
+  const raw = await read(local, KEYS.marketTokens, {});
+  const out = {};
+  for (const [shopId, v] of Object.entries(raw || {})) {
+    const tok = v && (await decryptToken(shopId, v));
+    if (tok) out[shopId] = tok;
+  }
+  return out;
+}
+export const setMarketTokens = (v) =>
+  tokenSerial(async () => {
+    const enc = {};
+    for (const [shopId, tok] of Object.entries(v || {})) if (tok) enc[shopId] = isEncrypted(tok) ? tok : await encryptToken(shopId, tok);
+    await write(local, KEYS.marketTokens, enc);
   });
 
 export const getCosts = () => read(local, KEYS.costs, {});

@@ -609,7 +609,7 @@ export function catalogHandlers({ allowedShopIds }) {
         await put(setFeeds, rollbackSnapshot.feeds, feeds);
         const st = b.settings || {};
         const patch = {};
-        if (['ru', 'kk'].includes(st.lang)) patch.lang = st.lang;
+        if (['ru', 'kk', 'en', 'zh', 'hi', 'es', 'fr'].includes(st.lang)) patch.lang = st.lang;
         if (['system', 'light', 'dark'].includes(st.theme)) patch.theme = st.theme;
         if (st.print && typeof st.print === 'object') patch.print = normalizePrint(st.print);
         if (st.notifications && typeof st.notifications === 'object') patch.notifications = { ...settings.notifications, ...Object.fromEntries(Object.entries(st.notifications).filter(([k, v]) => k in settings.notifications && typeof v === 'boolean')) };
