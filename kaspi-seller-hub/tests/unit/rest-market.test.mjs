@@ -1,7 +1,7 @@
 // Generic REST marketplace connector (shared/rest-market.js) + provider registry.
 //   node tests/unit/rest-market.test.mjs
 import assert from 'node:assert/strict';
-import { createRestProvider, normalizeConfig, bundleToken, tokenLabel } from '../../shared/rest-market.js';
+import { createRestProvider, normalizeConfig, bundleToken, tokenLabel, diagnoseItems } from '../../shared/rest-market.js';
 import { providerFor } from '../../shared/marketplaces.js';
 import { presetConfig, PRESETS } from '../../shared/market-presets.js';
 
@@ -221,6 +221,17 @@ await t('preset Amazon: region host, NextToken only on the next page, order line
   assert.ok(!JSON.stringify(it).includes('SECRET'));
   const lines = await p.getEntries(bundleToken({ clientId: 'c', clientSecret: 's', refreshToken: 'r' }), { relationships: { entries: { links: { related: it.api.entriesUrl } } } });
   assert.deepEqual(lines.map((l) => [l.sku, l.quantity, l.total]), [['AZ1', 2, 39.98]]);
+});
+await t('self-check: unknown statuses and missing fields are counted, no buyer data', () => {
+  const p = createRestProvider({ ...cfg, itemsPath: 'items' }, {});
+  const items = [
+    p.toOrderItem({ ...order(1, 'DONE'), items: [{ sku: 'a', name: 'x', quantity: 1, price: 5 }] }),
+    p.toOrderItem(order(2, 'WEIRD_STATE')),
+    p.toOrderItem({ number: 3, state: 'CANC' }),
+  ];
+  const d = diagnoseItems(items);
+  assert.deepEqual([d.orders, d.unknown, d.noDate, d.noAmount, d.noLines], [3, ['WEIRD_STATE'], 1, 1, 1]);
+  assert.ok(!JSON.stringify(d).includes('SECRET'));
 });
 await t('extra headers cannot override the host or cookies; POST needs a body template', () => {
   assert.throws(() => normalizeConfig({ ...cfg, extraHeaders: { Cookie: 'a=b' } }), /marketConfig/);

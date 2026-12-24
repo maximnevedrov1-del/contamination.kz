@@ -543,6 +543,7 @@
         "oauthClientId": "ऐप का Client ID",
         "oauthClientSecret": "ऐप का Client Secret",
         "oauthRefresh": "विक्रेता का Refresh टोकन",
+        "diag": "पढ़े गए ऑर्डर: {orders}। अपरिचित स्थितियाँ: {unknown}। बिना राशि: {noAmount}, बिना तारीख़: {noDate}, बिना पंक्तियों: {noLines}। «अन्य प्लेटफ़ॉर्म» में फ़ील्ड मैपिंग ठीक करें।",
         "sellerId": "विक्रेता ID (Seller ID)",
         "region": "क्षेत्र: na, eu या fe",
         "marketplaceIds": "मार्केटप्लेस ID, अल्पविराम से अलग (जैसे A1PA6795UKMFR9)",

@@ -567,6 +567,7 @@
         "oauthClientId": "Client ID приложения",
         "oauthClientSecret": "Client Secret приложения",
         "oauthRefresh": "Refresh-токен продавца",
+        "diag": "Прочитано заказов: {orders}. Нераспознанные статусы: {unknown}. Без суммы: {noAmount}, без даты: {noDate}, без позиций: {noLines}. Поправьте соответствие полей в «Другая площадка».",
         "sellerId": "ID продавца (Seller ID)",
         "region": "Регион: na, eu или fe",
         "marketplaceIds": "ID маркетплейсов, через запятую (напр. A1PA6795UKMFR9)",

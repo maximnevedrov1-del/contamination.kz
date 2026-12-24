@@ -372,3 +372,22 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000, onTok
     },
   };
 }
+
+/**
+ * Self-check of what a platform returned (normalized items): so a seller without any tooling sees at once when a mapping is wrong.
+ * Only counts and the raw status words — no buyer data.
+ * @returns {{orders:number, unknown:string[], noDate:number, noAmount:number, noLines:number}}
+ */
+export function diagnoseItems(items = []) {
+  const unknown = new Set();
+  let noDate = 0;
+  let noAmount = 0;
+  let noLines = 0;
+  for (const i of items) {
+    if (i.status === 'unknown' && i.statusRaw) unknown.add(String(i.statusRaw).slice(0, 40));
+    if (!i.date) noDate++;
+    if (i.amount == null) noAmount++;
+    if (i.kind !== 'refusal' && !(Array.isArray(i.entries) && i.entries.length) && !i.api?.entriesUrl) noLines++;
+  }
+  return { orders: items.length, unknown: [...unknown].slice(0, 8), noDate, noAmount, noLines };
+}

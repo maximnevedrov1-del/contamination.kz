@@ -555,6 +555,7 @@
         "oauthClientId": "Client ID de la app",
         "oauthClientSecret": "Client Secret de la app",
         "oauthRefresh": "Token Refresh del vendedor",
+        "diag": "Pedidos leídos: {orders}. Estados no reconocidos: {unknown}. Sin importe: {noAmount}, sin fecha: {noDate}, sin líneas: {noLines}. Corrija la asignación de campos en «Otra plataforma».",
         "sellerId": "ID de vendedor (Seller ID)",
         "region": "Región: na, eu o fe",
         "marketplaceIds": "ID de marketplaces, separados por comas (p. ej. A1PA6795UKMFR9)",

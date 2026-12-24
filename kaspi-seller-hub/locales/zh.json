@@ -531,6 +531,7 @@
         "oauthClientId": "应用 Client ID",
         "oauthClientSecret": "应用 Client Secret",
         "oauthRefresh": "卖家 Refresh 令牌",
+        "diag": "已读取订单：{orders}。未识别的状态：{unknown}。无金额：{noAmount}，无日期：{noDate}，无明细：{noLines}。请在“其他平台”中修正字段映射。",
         "sellerId": "卖家 ID（Seller ID）",
         "region": "区域：na、eu 或 fe",
         "marketplaceIds": "市场 ID，逗号分隔（如 A1PA6795UKMFR9）",

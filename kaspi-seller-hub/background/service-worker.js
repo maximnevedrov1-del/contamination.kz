@@ -42,7 +42,7 @@ import {
 import * as K from './kaspi-api.js';
 import { apiSnapshot } from '../shared/api-sync.js';
 import { providerFor } from '../shared/marketplaces.js';
-import { tokenLabel } from '../shared/rest-market.js';
+import { tokenLabel, diagnoseItems } from '../shared/rest-market.js';
 import { createRestProvider } from '../shared/rest-market.js';
 import * as B from './billing.js';
 import { catalogHandlers, pollImports, ALARM_IMPORTS, onFeedDrop, applyStockFromOrders, findProductPhotos } from './catalog-service.js';
@@ -506,6 +506,18 @@ async function syncNow() {
         };
         const snap = await apiSnapshot(providerFor(K, store, marketTokens[shopId] != null, hooks), shopId, token, prevNow[shopId], store);
         B.trackFunnel('first_sync_done');
+        if (marketTokens[shopId] != null) {
+          // a quick self-check of the platform's answer (counts only) shown in Settings, so a wrong field mapping is visible without tools
+          const sec = snap.sections || {};
+          const diag = diagnoseItems([...(sec.orders?.items || []), ...(sec.returns?.items || []), ...(sec.refusals?.items || [])]);
+          await lock(async () => {
+            const st = await getSettings();
+            if (st.stores[shopId]?.api) {
+              st.stores[shopId].api.diag = diag;
+              await saveSettings({ stores: st.stores });
+            }
+          });
+        }
         (byShop[shopId] ??= []).push(snap); // last → API wins over DOM for the same order
         await lock(async () => {
           const cur = await getSnapshots();

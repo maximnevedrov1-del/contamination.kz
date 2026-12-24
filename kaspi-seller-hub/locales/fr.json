@@ -555,6 +555,7 @@
         "oauthClientId": "Client ID de l’application",
         "oauthClientSecret": "Client Secret de l’application",
         "oauthRefresh": "Jeton Refresh du vendeur",
+        "diag": "Commandes lues : {orders}. Statuts non reconnus : {unknown}. Sans montant : {noAmount}, sans date : {noDate}, sans lignes : {noLines}. Corrigez la correspondance des champs sous « Autre plateforme ».",
         "sellerId": "ID vendeur (Seller ID)",
         "region": "Région : na, eu ou fe",
         "marketplaceIds": "ID des marketplaces, séparés par des virgules (ex. A1PA6795UKMFR9)",

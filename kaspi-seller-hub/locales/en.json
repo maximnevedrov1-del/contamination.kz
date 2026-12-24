@@ -543,6 +543,7 @@
         "oauthClientId": "App Client ID",
         "oauthClientSecret": "App Client Secret",
         "oauthRefresh": "Seller Refresh token",
+        "diag": "Orders read: {orders}. Unrecognised statuses: {unknown}. No amount: {noAmount}, no date: {noDate}, no lines: {noLines}. Fix the field mapping under “Other marketplace”.",
         "sellerId": "Seller ID",
         "region": "Region: na, eu or fe",
         "marketplaceIds": "Marketplace IDs, comma-separated (e.g. A1PA6795UKMFR9)",

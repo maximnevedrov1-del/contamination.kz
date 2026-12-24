@@ -1858,7 +1858,14 @@ function apiCard() {
     return h(
       'div',
       { class: 'field' },
-      h('div', null, storeChip(s.id), ' ', statusEl, api?.lastOkAt ? h('div', { class: 'field__hint' }, t('common.updated', { time: formatRelative(api.lastOkAt) })) : null),
+      h(
+        'div',
+        null,
+        storeChip(s.id), ' ', statusEl,
+        api?.diag && (api.diag.unknown.length || api.diag.noDate || api.diag.noAmount || api.diag.noLines)
+          ? h('div', { class: 'field__hint' }, t('settings.api.market.diag', { orders: api.diag.orders, unknown: api.diag.unknown.join(', ') || '—', noAmount: api.diag.noAmount, noDate: api.diag.noDate, noLines: api.diag.noLines }))
+          : null,
+        api?.lastOkAt ? h('div', { class: 'field__hint' }, t('common.updated', { time: formatRelative(api.lastOkAt) })) : null),
       api?.connected &&
         h(
           'button',

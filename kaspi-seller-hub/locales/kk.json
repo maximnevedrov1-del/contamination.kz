@@ -543,6 +543,7 @@
         "oauthClientId": "Қолданбаның Client ID",
         "oauthClientSecret": "Қолданбаның Client Secret",
         "oauthRefresh": "Сатушының Refresh-токені",
+        "diag": "Оқылған тапсырыстар: {orders}. Танылмаған мәртебелер: {unknown}. Сомасыз: {noAmount}, күнсіз: {noDate}, позициясыз: {noLines}. «Басқа алаңда» өрістер сәйкестігін түзетіңіз.",
         "sellerId": "Сатушы ID (Seller ID)",
         "region": "Аймақ: na, eu немесе fe",
         "marketplaceIds": "Маркетплейс ID-лары, үтір арқылы (мыс. A1PA6795UKMFR9)",
