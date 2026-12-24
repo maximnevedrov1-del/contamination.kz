@@ -531,6 +531,10 @@
       "market": {
         "kaspi": "Kaspi.kz",
         "custom": "Other marketplace (REST API)",
+        "preset": "Ready-made platform",
+        "presetNone": "Other (fill in manually)",
+        "presetHint": "Presets follow the public API documentation and were not tested with a real account: if no data arrives, choose “Other” and adjust the fields.",
+        "clientId": "Client-Id (seller identifier)",
         "hint": "Any marketplace with a JSON orders API: set the address and fields once. Read-only; the token is sent only to the specified address.",
         "name": "Marketplace name",
         "baseUrl": "API address (https://…)",

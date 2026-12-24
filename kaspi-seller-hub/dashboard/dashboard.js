@@ -67,6 +67,7 @@ import {
   productKey,
 } from '../shared/utils.js';
 import { lineChart, barChart } from './charts.js';
+import { PRESETS, presetConfig } from '../shared/market-presets.js';
 import { analyticsExtra } from './analytics-extra.js';
 import { bannerFrom, expiryNotice } from '../shared/notices.js';
 import { statusBanner, supportCard, unreadAnswers, getCsat } from './support-view.js';
@@ -1895,7 +1896,7 @@ function apiCard() {
         let res;
         if (ui.market === 'custom') {
           // any other platform: descriptor + token; the browser must first allow the platform's origin
-          const config = marketConfig(cfg);
+          const config = ui.preset ? presetConfig(ui.preset, cfg) : marketConfig(cfg);
           let granted = false;
           try {
             granted = await chrome.permissions.request({ origins: [new URL(config.baseUrl).origin + '/*'] });
@@ -1931,6 +1932,15 @@ function apiCard() {
     h(
       'div',
       { class: 'field', style: { flexDirection: 'column', alignItems: 'stretch', gap: '6px' } },
+      h(
+        'select',
+        { class: 'select', 'aria-label': t('settings.api.market.preset'), onchange: (e) => ((ui.preset = e.target.value), renderView()) },
+        h('option', { value: '', selected: !ui.preset }, t('settings.api.market.presetNone')),
+        ...Object.entries(PRESETS).map(([id, p]) => h('option', { value: id, selected: ui.preset === id }, p.label)),
+      ),
+      ui.preset && h('div', { class: 'field__hint' }, t('settings.api.market.presetHint')),
+      ...(ui.preset ? PRESETS[ui.preset].needs.map((n) => cf(n.key, 'settings.api.market.' + n.key)) : []),
+      ...(ui.preset ? [] : [
       h('div', { class: 'field__hint' }, t('settings.api.market.hint')),
       cf('name', 'settings.api.market.name'), cf('baseUrl', 'settings.api.market.baseUrl'), cf('authHeader', 'settings.api.market.authHeader', 'Authorization'), cf('authPrefix', 'settings.api.market.authPrefix', 'Bearer '),
       cf('ordersPath', 'settings.api.market.ordersPath'), cf('listPath', 'settings.api.market.listPath'), cf('fromParam', 'settings.api.market.fromParam'), cf('toParam', 'settings.api.market.toParam'),
@@ -1939,6 +1949,7 @@ function apiCard() {
       cf('itemsPath', 'settings.api.market.items'), cf('entriesPath', 'settings.api.market.entries'),
       cf('itemSku', 'settings.api.market.itemSku', 'sku'), cf('itemName', 'settings.api.market.itemName', 'name'), cf('itemQty', 'settings.api.market.itemQty', 'quantity'), cf('itemPrice', 'settings.api.market.itemPrice', 'price'), cf('itemTotal', 'settings.api.market.itemTotal'),
       h('textarea', { class: 'input', rows: 4, placeholder: t('settings.api.market.statusMap'), 'aria-label': t('settings.api.market.statusMap'), oninput: (e) => (cfg.statusMap = e.target.value) }, cfg.statusMap || ''),
+      ]),
       h('div', { class: 'field__hint' }, t('settings.api.market.permission')),
     );
 

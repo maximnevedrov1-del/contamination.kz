@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createRestProvider, normalizeConfig } from '../../shared/rest-market.js';
 import { providerFor } from '../../shared/marketplaces.js';
+import { presetConfig, PRESETS } from '../../shared/market-presets.js';
 
 let failed = 0;
 const t = async (name, fn) => { try { await fn(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '-', e.message); } };
@@ -70,6 +71,38 @@ await t('order lines by a per-order endpoint: entriesUrl + getEntries (same orig
   assert.equal(seen[0].init.method, 'GET');
   assert.equal(seen[0].url.origin, 'https://api.shopx.test');
   assert.throws(() => normalizeConfig({ ...cfg, entriesPath: '/orders/lines' }), /marketConfig/); // {id} required
+});
+await t('preset Ozon (POST read query): body filled, offset paging, Client-Id header, lines, amount = sum of lines', async () => {
+  const seen = [];
+  const posting = (n) => ({ posting_number: 'P' + n, status: 'delivered', in_process_at: '2026-12-01T10:00:00Z', analytics_data: { city: 'Moscow', phone: 'SECRET' }, products: [{ offer_id: 'S' + n, name: 'Item', quantity: 2, price: '150.5000' }] });
+  const f = async (url, init) => {
+    const body = JSON.parse(init.body); seen.push({ url, init, body });
+    const rows = body.offset === 0 ? [posting(1), posting(2)] : [posting(3)];
+    return { ok: true, status: 200, json: async () => ({ result: { postings: rows, has_next: false } }) };
+  };
+  const p = createRestProvider({ ...presetConfig('ozon', { clientId: '123' }), pageSize: 2 }, { fetchImpl: f });
+  const raw = await p.listOrders('KEY', 7);
+  assert.equal(raw.length, 3);
+  assert.deepEqual(seen.map((c) => c.body.offset), [0, 2]);
+  assert.equal(seen[0].init.method, 'POST');
+  assert.equal(seen[0].init.headers['Client-Id'], '123');
+  assert.equal(seen[0].init.headers['Api-Key'], 'KEY');
+  assert.equal(seen[0].body.limit, 2);
+  assert.match(seen[0].body.filter.since, /^\d{4}-\d{2}-\d{2}T/);
+  const it = p.toOrderItem(raw[0]);
+  assert.deepEqual([it.id, it.status, it.amount, it.city, it.entries[0].sku, it.entries[0].total], ['P1', 'delivered', 301, 'Moscow', 'S1', 301]);
+  assert.ok(!JSON.stringify(it).includes('SECRET'));
+});
+await t('preset Wildberries (GET, one row = one line)', () => {
+  const p = createRestProvider(presetConfig('wildberries'), {});
+  const it = p.toOrderItem({ srid: 'r1', date: '2026-12-02T08:00:00', isCancel: false, priceWithDisc: 999.5, regionName: 'Moscow', supplierArticle: 'ART', subject: 'Cup', phone: 'SECRET' });
+  assert.deepEqual([it.id, it.status, it.amount, it.entries[0].sku, it.entries[0].quantity, it.entries[0].total], ['r1', 'new', 999.5, 'ART', 1, 999.5]);
+  assert.equal(p.toOrderItem({ srid: 'r2', isCancel: true, priceWithDisc: 1 }).kind, 'refusal');
+  for (const id of Object.keys(PRESETS)) assert.doesNotThrow(() => normalizeConfig(presetConfig(id, { clientId: 'x' })), id);
+});
+await t('extra headers cannot override the host or cookies; POST needs a body template', () => {
+  assert.throws(() => normalizeConfig({ ...cfg, extraHeaders: { Cookie: 'a=b' } }), /marketConfig/);
+  assert.throws(() => normalizeConfig({ ...cfg, method: 'POST' }), /marketConfig/);
 });
 await t('error mapping: 401, format', async () => {
   const p = createRestProvider(cfg, { fetchImpl: async () => ({ ok: false, status: 401 }) });

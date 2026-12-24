@@ -543,6 +543,10 @@
       "market": {
         "kaspi": "Kaspi.kz",
         "custom": "Autre place de marché (API REST)",
+        "preset": "Plateforme prédéfinie",
+        "presetNone": "Autre (saisie manuelle)",
+        "presetHint": "Les préréglages suivent la documentation publique de l’API et n’ont pas été testés avec un vrai compte : si aucune donnée n’arrive, choisissez « Autre » et ajustez les champs.",
+        "clientId": "Client-Id (identifiant du vendeur)",
         "hint": "Toute place de marché dotée d’une API JSON de commandes : indiquez l’adresse et les champs une seule fois. Lecture seule, le jeton n’est envoyé qu’à l’adresse indiquée.",
         "name": "Nom de la place de marché",
         "baseUrl": "Adresse de l’API (https://…)",

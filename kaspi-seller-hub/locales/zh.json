@@ -519,6 +519,10 @@
       "market": {
         "kaspi": "Kaspi.kz",
         "custom": "其他平台（REST API）",
+        "preset": "预设平台",
+        "presetNone": "其他（手动填写）",
+        "presetHint": "预设依据公开的 API 文档编写，未在真实账户上测试：若没有数据，请选择“其他”并调整字段。",
+        "clientId": "Client-Id（卖家标识）",
         "hint": "任何提供订单 JSON API 的平台：只需设置一次地址和字段。仅读取数据，令牌只会发送到您指定的地址。",
         "name": "平台名称",
         "baseUrl": "API 地址（https://…）",

@@ -66,6 +66,14 @@ export function normalizeConfig(c = {}) {
   }
   const pageSize = Math.min(Math.max(Number(c.pageSize) || 100, 1), 500);
   // order lines (products): inside the order JSON (`itemsPath`) or one GET per order (`entriesPath` with {id}; `itemsPath` then points into that response)
+  const method = String(c.method || 'GET').toUpperCase() === 'POST' ? 'POST' : 'GET'; // POST = a READ query with a JSON filter body (some platforms list orders that way)
+  const bodyTemplate = c.bodyTemplate && typeof c.bodyTemplate === 'object' ? JSON.parse(JSON.stringify(c.bodyTemplate)) : null;
+  if (method === 'POST' && !bodyTemplate) bad('bodyTemplate');
+  const extraHeaders = {};
+  for (const [k, v] of Object.entries(c.extraHeaders || {})) {
+    if (!/^[A-Za-z0-9-]{1,60}$/.test(k) || /^(host|content-length|cookie|origin|referer)$/i.test(k)) bad('extraHeaders');
+    extraHeaders[k] = String(v).slice(0, 200);
+  }
   const entriesPath = s(c.entriesPath);
   if (entriesPath && (!entriesPath.startsWith('/') || !entriesPath.includes('{id}'))) bad('entriesPath');
   const itemFields = { sku: 'sku', name: 'name', quantity: 'quantity', price: 'price', total: '', category: '', ...(c.itemFields || {}) };
@@ -88,7 +96,11 @@ export function normalizeConfig(c = {}) {
     fields,
     statusMap,
     orderUrl: s(c.orderUrl), // optional link template with {id}
-    itemsPath: s(c.itemsPath),
+    method,
+    bodyTemplate,
+    extraHeaders,
+    pageMode: c.pageMode === 'offset' ? 'offset' : 'page', // offset: the page param carries (page × pageSize)
+    itemsPath: s(c.itemsPath), // '.' = the order row itself is one line
     entriesPath,
     itemFields,
   };
@@ -104,15 +116,17 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
   const cfg = normalizeConfig(rawCfg);
   const origin = new URL(cfg.baseUrl).origin;
 
-  async function request(token, path, params = {}) {
+  /** `body` (a JSON object) is sent only by the order/verify queries of platforms that list orders by POST; every other request is a plain GET. */
+  async function request(token, path, params = {}, body = null) {
     const url = new URL(cfg.baseUrl + path);
     if (url.origin !== origin) throw new MarketError('badUrl');
     for (const [k, v] of Object.entries(params)) if (k) url.searchParams.set(k, String(v));
     let res;
     try {
       res = await (fetchImpl || fetch)(url.href, {
-        method: 'GET', // read-only
-        headers: { [cfg.authHeader]: cfg.authPrefix + token, Accept: 'application/json' },
+        method: body ? 'POST' : 'GET', // read queries only: no write endpoint is ever called
+        headers: { ...cfg.extraHeaders, [cfg.authHeader]: cfg.authPrefix + token, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
         credentials: 'omit',
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -160,21 +174,41 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
 
   const window = (days) => {
     const to = Date.now();
-    return { [cfg.fromParam]: fmtDate(to - days * DAY, cfg.dateFormat), [cfg.toParam]: fmtDate(to, cfg.dateFormat) };
+    return { from: fmtDate(to - days * DAY, cfg.dateFormat), to: fmtDate(to, cfg.dateFormat) };
+  };
+  /** Query parameters (GET) or JSON body (POST) of one page. */
+  const query = (days, page, size) => {
+    const w = window(days);
+    const pageValue = cfg.pageMode === 'offset' ? page * size : cfg.firstPage + page;
+    if (cfg.method === 'POST') {
+      const fill = (v) => {
+        if (typeof v === 'string') {
+          const m = { '{from}': w.from, '{to}': w.to, '{page}': pageValue, '{offset}': page * size, '{size}': size };
+          return v in m ? m[v] : v.replace(/\{(from|to)\}/g, (_, k) => w[k]);
+        }
+        if (Array.isArray(v)) return v.map(fill);
+        if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]));
+        return v;
+      };
+      return { params: {}, body: fill(cfg.bodyTemplate) };
+    }
+    return { params: { [cfg.fromParam]: w.from, [cfg.toParam]: w.to, [cfg.pageSizeParam]: size, [cfg.pageParam]: pageValue }, body: null };
   };
 
   return {
     config: cfg,
     async verifyToken(token) {
-      rows(await request(token, cfg.verifyPath, { ...window(1), [cfg.pageSizeParam]: 1, [cfg.pageParam]: cfg.firstPage }));
+      const q = query(1, 0, 1);
+      rows(await request(token, cfg.verifyPath, q.params, q.body));
       return true;
     },
     async listOrders(token, days) {
       const all = [];
       for (let page = 0; page < 50; page++) {
-        const part = rows(await request(token, cfg.ordersPath, { ...window(days), [cfg.pageSizeParam]: cfg.pageSize, [cfg.pageParam]: cfg.firstPage + page }));
+        const q = query(days, page, cfg.pageSize);
+        const part = rows(await request(token, cfg.ordersPath, q.params, q.body));
         all.push(...part);
-        if (!cfg.pageParam || part.length < cfg.pageSize) break;
+        if ((!cfg.pageParam && cfg.method !== 'POST') || part.length < cfg.pageSize) break;
       }
       return all;
     },
@@ -185,9 +219,10 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
       const id = String(pick(o, f.id));
       const d = pick(o, f.date);
       const t = typeof d === 'number' ? (d < 1e12 ? d * 1000 : d) : Date.parse(d);
-      const amount = Number(pick(o, f.amount));
+      const embedded = cfg.itemsPath && !cfg.entriesPath ? lines(cfg.itemsPath === '.' ? [o] : pick(o, cfg.itemsPath)) : null;
+      let amount = f.amount ? Number(pick(o, f.amount)) : NaN;
+      if (!Number.isFinite(amount) && embedded?.length && embedded.every((e) => e.total != null)) amount = Math.round(embedded.reduce((a, e) => a + e.total, 0) * 100) / 100; // no order total: sum of the lines
       const city = f.city ? pick(o, f.city) : undefined;
-      const embedded = cfg.itemsPath && !cfg.entriesPath ? lines(pick(o, cfg.itemsPath)) : null;
       return {
         id,
         kind: status === 'returned' ? 'return' : status === 'cancelled' ? 'refusal' : 'order',
