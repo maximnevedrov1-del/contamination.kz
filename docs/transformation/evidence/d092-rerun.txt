@@ -1,0 +1,18 @@
+Re-run of T-050 / T-053 on the D-092 code (commit c47e6402d42f), 2026-12-24
+
+Independent decode (zxing-cpp, same generator script as T-050, 246 symbols):
+symbols 246 decoded exactly 246 missing 0
+[]
+
+LibreOffice 'soffice --convert-to xlsx' recalculation of warehouse/expense templates (ru, kk, en; zh uses the English template), read back with openpyxl data_only:
+out/ex-en.xlsx ['Expenses', 'Summary', 'How to use'] [('Category', 'Amount, ₸'), ('Goods purchase', 350000), ('Delivery and logistics', 0), ('Advertising', 25000), ('Rent', 120000), ('Salaries', 0), ('Taxes and contributions', 0), ('Marketplace and bank fees
+out/ex-kk.xlsx ['Шығыстар', 'Қорытынды', 'Қалай пайдалану'] [('Санат', 'Сомасы, ₸'), ('Тауар сатып алу', 350000), ('Жеткізу және логистика', 0), ('Жарнама', 25000), ('Жалд�
+out/ex-ru.xlsx ['Расходы', 'Итоги', 'Как пользоваться'] [('Категория', 'Сумма, ₸'), ('Закупка товара', 350000), ('Доставка и логистика', 0), ('Реклама', 25000), ('Аренда', 1
+out/ex-zh.xlsx ['Expenses', 'Summary', 'How to use'] [('Category', 'Amount, ₸'), ('Goods purchase', 350000), ('Delivery and logistics', 0), ('Advertising', 25000), ('Rent', 120000), ('Salaries', 0), ('Taxes and contributions', 0), ('Marketplace and bank fees
+out/wh-en.xlsx ['Warehouse', 'Total', 'How to use'] [('Items in stock', 2), ('Units in warehouse', 28), ('Stock value, ₸', 89900)]
+out/wh-kk.xlsx ['Қойма', 'Жиынтығы', 'Қалай пайдалану'] [('Қалдығы бар позициялар', 2), ('Қоймадағы бірлік саны', 28), ('Қалдықтың құны, ₸', 89900)]
+out/wh-ru.xlsx ['Склад', 'Итого', 'Как пользоваться'] [('Позиций с остатком', 2), ('Единиц на складе', 28), ('Стоимость остатков, ₸', 89900)]
+out/wh-zh.xlsx ['Warehouse', 'Total', 'How to use'] [('Items in stock', 2), ('Units in warehouse', 28), ('Stock value, ₸', 89900)]
+
+Browser: tests/e2e/site-tools.mjs 640 passed, 0 failed; tests/e2e/site-tools-trade.mjs 662 passed, 0 failed (ru + kk; the language-switch locator now selects the other language by hreflang).
+Smoke: /zh /hi /fr break-even calculators and /en/ page load, calculate 40 units / 400 000 ₸, 0 page errors.
