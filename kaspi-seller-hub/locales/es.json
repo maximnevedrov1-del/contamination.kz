@@ -558,6 +558,13 @@
         "fieldDate": "Campo de fecha",
         "fieldStatus": "Campo de estado",
         "fieldAmount": "Campo de importe",
+        "items": "Líneas del pedido: ruta al array dentro del pedido (p. ej. items)",
+        "entries": "O la dirección de las líneas de un pedido, con {id} (opcional)",
+        "itemSku": "Línea: campo SKU",
+        "itemName": "Línea: campo nombre",
+        "itemQty": "Línea: campo cantidad",
+        "itemPrice": "Línea: campo precio unitario",
+        "itemTotal": "Línea: campo total (opcional)",
         "statusMap": "Estados: una línea por estado «ESTADO_PLATAFORMA=new|accepted|packed|delivering|delivered|cancelled|returned»",
         "permission": "Se necesita el permiso del navegador para acceder a la dirección de la plataforma."
       }

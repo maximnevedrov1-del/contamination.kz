@@ -51,6 +51,26 @@ await t('toOrderItem normalizes and drops buyer PII', () => {
   assert.ok(!JSON.stringify(it).includes('SECRET'));
   assert.equal(p.toOrderItem(order(8, 'WEIRD')).status, 'unknown');
 });
+await t('order lines embedded in the order: mapped, PII dropped, total computed', () => {
+  const p = createRestProvider({ ...cfg, itemsPath: 'items', itemFields: { sku: 'article', name: 'title', quantity: 'qty', price: 'unit_price' } }, {});
+  const it = p.toOrderItem({ ...order(9, 'DONE'), items: [{ article: 'A1', title: 'Cup', qty: 3, unit_price: 100, buyer_note: 'SECRET' }, { article: 'B2', title: 'Pot', qty: 1, unit_price: 50.5 }] });
+  assert.deepEqual(it.entries.map((e) => [e.sku, e.name, e.quantity, e.price, e.total]), [['A1', 'Cup', 3, 100, 300], ['B2', 'Pot', 1, 50.5, 50.5]]);
+  assert.ok(!JSON.stringify(it).includes('SECRET'));
+  assert.equal(it.api.entriesUrl, undefined);
+});
+await t('order lines by a per-order endpoint: entriesUrl + getEntries (same origin, GET)', async () => {
+  const seen = [];
+  const f = async (url, init) => { seen.push({ url: new URL(url), init }); return { ok: true, status: 200, json: async () => ({ rows: [{ sku: 'Z9', name: 'Lamp', quantity: 2, price: 10 }] }) }; };
+  const p = createRestProvider({ ...cfg, itemsPath: 'rows', entriesPath: '/orders/{id}/lines' }, { fetchImpl: f });
+  const it = p.toOrderItem(order(11, 'DONE'));
+  assert.equal(it.api.entriesUrl, '/orders/11/lines');
+  assert.equal(it.entries, undefined);
+  const got = await p.getEntries('tok', { relationships: { entries: { links: { related: it.api.entriesUrl } } } });
+  assert.deepEqual(got.map((e) => [e.sku, e.quantity, e.total]), [['Z9', 2, 20]]);
+  assert.equal(seen[0].init.method, 'GET');
+  assert.equal(seen[0].url.origin, 'https://api.shopx.test');
+  assert.throws(() => normalizeConfig({ ...cfg, entriesPath: '/orders/lines' }), /marketConfig/); // {id} required
+});
 await t('error mapping: 401, format', async () => {
   const p = createRestProvider(cfg, { fetchImpl: async () => ({ ok: false, status: 401 }) });
   await assert.rejects(p.verifyToken('x'), (e) => e.code === 'apiUnauthorized');

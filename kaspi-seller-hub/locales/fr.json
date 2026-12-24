@@ -558,6 +558,13 @@
         "fieldDate": "Champ de la date",
         "fieldStatus": "Champ du statut",
         "fieldAmount": "Champ du montant",
+        "items": "Lignes de commande : chemin du tableau dans la commande (ex. items)",
+        "entries": "Ou l’adresse des lignes d’une commande, avec {id} (facultatif)",
+        "itemSku": "Ligne : champ SKU",
+        "itemName": "Ligne : champ nom",
+        "itemQty": "Ligne : champ quantité",
+        "itemPrice": "Ligne : champ prix unitaire",
+        "itemTotal": "Ligne : champ total (facultatif)",
         "statusMap": "Statuts : une ligne par statut « STATUT_PLACE_DE_MARCHÉ=new|accepted|packed|delivering|delivered|cancelled|returned »",
         "permission": "L’autorisation du navigateur pour accéder à l’adresse de la place de marché est requise."
       }

@@ -65,6 +65,11 @@ export function normalizeConfig(c = {}) {
     statusMap[String(raw)] = norm;
   }
   const pageSize = Math.min(Math.max(Number(c.pageSize) || 100, 1), 500);
+  // order lines (products): inside the order JSON (`itemsPath`) or one GET per order (`entriesPath` with {id}; `itemsPath` then points into that response)
+  const entriesPath = s(c.entriesPath);
+  if (entriesPath && (!entriesPath.startsWith('/') || !entriesPath.includes('{id}'))) bad('entriesPath');
+  const itemFields = { sku: 'sku', name: 'name', quantity: 'quantity', price: 'price', total: '', category: '', ...(c.itemFields || {}) };
+  for (const k of Object.keys(itemFields)) itemFields[k] = s(itemFields[k]);
   return {
     name: name.slice(0, 40),
     baseUrl: base.origin + base.pathname.replace(/\/+$/, ''),
@@ -83,6 +88,9 @@ export function normalizeConfig(c = {}) {
     fields,
     statusMap,
     orderUrl: s(c.orderUrl), // optional link template with {id}
+    itemsPath: s(c.itemsPath),
+    entriesPath,
+    itemFields,
   };
 }
 
@@ -127,6 +135,29 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     return list;
   };
 
+  /** Order lines → the shape every consumer expects ({sku,name,quantity,price,total,category}); nothing else of the line is kept. */
+  const lines = (list) => {
+    if (!Array.isArray(list)) return [];
+    const f = cfg.itemFields;
+    const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+    return list.slice(0, 200).map((e) => {
+      const quantity = num(pick(e, f.quantity)) ?? 1;
+      const price = num(pick(e, f.price));
+      const explicit = f.total ? num(pick(e, f.total)) : null;
+      const total = explicit ?? (price != null ? Math.round(price * quantity * 100) / 100 : null);
+      const sku = pick(e, f.sku);
+      const name = pick(e, f.name);
+      return {
+        name: typeof name === 'string' ? name.slice(0, 200) : '',
+        sku: sku == null ? '' : String(sku).slice(0, 80),
+        quantity,
+        price,
+        total,
+        category: f.category && typeof pick(e, f.category) === 'string' ? pick(e, f.category).slice(0, 80) : '',
+      };
+    });
+  };
+
   const window = (days) => {
     const to = Date.now();
     return { [cfg.fromParam]: fmtDate(to - days * DAY, cfg.dateFormat), [cfg.toParam]: fmtDate(to, cfg.dateFormat) };
@@ -156,6 +187,7 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
       const t = typeof d === 'number' ? (d < 1e12 ? d * 1000 : d) : Date.parse(d);
       const amount = Number(pick(o, f.amount));
       const city = f.city ? pick(o, f.city) : undefined;
+      const embedded = cfg.itemsPath && !cfg.entriesPath ? lines(pick(o, cfg.itemsPath)) : null;
       return {
         id,
         kind: status === 'returned' ? 'return' : status === 'cancelled' ? 'refusal' : 'order',
@@ -167,12 +199,16 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
         paymentStatus: 'unknown',
         paymentRaw: '',
         url: cfg.orderUrl ? cfg.orderUrl.replace('{id}', encodeURIComponent(id)) : undefined,
-        api: { id, code: id, marketplace: 'custom' }, // no entriesUrl: contents are not fetched
+        ...(embedded && embedded.length ? { entries: embedded } : {}),
+        api: { id, code: id, marketplace: 'custom', ...(cfg.entriesPath ? { entriesUrl: cfg.entriesPath.replace('{id}', encodeURIComponent(id)) } : {}) },
       };
     },
-    /** Order contents are not part of the generic connector. */
-    async getEntries() {
-      return [];
+    /** Order lines of one order (only when the descriptor has `entriesPath`); same origin, GET, same token. */
+    async getEntries(token, order) {
+      const link = order?.relationships?.entries?.links?.related;
+      if (!link || !cfg.entriesPath) return [];
+      const body = await request(token, String(link));
+      return lines(pick(body, cfg.itemsPath));
     },
   };
 }

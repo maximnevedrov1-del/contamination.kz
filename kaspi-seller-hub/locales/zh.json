@@ -534,6 +534,13 @@
         "fieldDate": "日期字段",
         "fieldStatus": "状态字段",
         "fieldAmount": "金额字段",
+        "items": "订单明细：订单内数组的路径（如 items）",
+        "entries": "或单个订单的明细地址，含 {id}（可选）",
+        "itemSku": "明细：SKU 字段",
+        "itemName": "明细：名称字段",
+        "itemQty": "明细：数量字段",
+        "itemPrice": "明细：单价字段",
+        "itemTotal": "明细：合计字段（可选）",
         "statusMap": "状态映射：每行一条「平台状态=new|accepted|packed|delivering|delivered|cancelled|returned」",
         "permission": "需要浏览器授权访问该平台的地址。"
       }

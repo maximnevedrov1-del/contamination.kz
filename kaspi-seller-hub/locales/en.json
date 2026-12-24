@@ -546,6 +546,13 @@
         "fieldDate": "Date field",
         "fieldStatus": "Status field",
         "fieldAmount": "Amount field",
+        "items": "Order lines: path to the array inside the order (e.g. items)",
+        "entries": "Or the lines address of one order, with {id} (optional)",
+        "itemSku": "Line: SKU field",
+        "itemName": "Line: name field",
+        "itemQty": "Line: quantity field",
+        "itemPrice": "Line: unit price field",
+        "itemTotal": "Line: total field (optional)",
         "statusMap": "Statuses: one per line “MARKETPLACE_STATUS=new|accepted|packed|delivering|delivered|cancelled|returned”",
         "permission": "Browser permission is required to access the marketplace address."
       }

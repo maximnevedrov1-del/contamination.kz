@@ -54,7 +54,9 @@ export async function apiSnapshot(K, shopId, token, prevSnap, store) {
  */
 export async function apiTopProducts(K, shopId, token, items, prevItems = []) {
   const cache = {};
+  // contents already known: from the previous snapshot, or delivered inside the order itself (custom platforms, shared/rest-market.js)
   for (const i of prevItems) if (i.api && Array.isArray(i.entries)) cache[i.id] = i.entries;
+  for (const i of items) if (i.api && Array.isArray(i.entries) && i.entries.length) cache[i.id] = i.entries;
   const todo = items
     .filter((i) => i.api?.entriesUrl && i.kind !== 'refusal' && !cache[i.id]) // refusals: no profit, no pick list
     .sort((a, b) => (a.api.state === 'ARCHIVE') - (b.api.state === 'ARCHIVE') || (b.date || '').localeCompare(a.date || ''))

@@ -1833,6 +1833,8 @@ function marketConfig(c) {
     name: c.name, baseUrl: c.baseUrl, authHeader: c.authHeader || 'Authorization', authPrefix: c.authPrefix ?? 'Bearer ',
     ordersPath: c.ordersPath, listPath: c.listPath, fromParam: c.fromParam, toParam: c.toParam, pageParam: c.pageParam, pageSizeParam: c.pageSizeParam,
     fields: { id: c.fieldId || 'id', date: c.fieldDate || 'created_at', status: c.fieldStatus || 'status', amount: c.fieldAmount || 'total' },
+    itemsPath: c.itemsPath, entriesPath: c.entriesPath,
+    itemFields: { sku: c.itemSku || 'sku', name: c.itemName || 'name', quantity: c.itemQty || 'quantity', price: c.itemPrice || 'price', total: c.itemTotal || '' },
     statusMap,
   };
 }
@@ -1934,6 +1936,8 @@ function apiCard() {
       cf('ordersPath', 'settings.api.market.ordersPath'), cf('listPath', 'settings.api.market.listPath'), cf('fromParam', 'settings.api.market.fromParam'), cf('toParam', 'settings.api.market.toParam'),
       cf('pageParam', 'settings.api.market.pageParam'), cf('pageSizeParam', 'settings.api.market.pageSizeParam'),
       cf('fieldId', 'settings.api.market.fieldId', 'id'), cf('fieldDate', 'settings.api.market.fieldDate', 'created_at'), cf('fieldStatus', 'settings.api.market.fieldStatus', 'status'), cf('fieldAmount', 'settings.api.market.fieldAmount', 'total'),
+      cf('itemsPath', 'settings.api.market.items'), cf('entriesPath', 'settings.api.market.entries'),
+      cf('itemSku', 'settings.api.market.itemSku', 'sku'), cf('itemName', 'settings.api.market.itemName', 'name'), cf('itemQty', 'settings.api.market.itemQty', 'quantity'), cf('itemPrice', 'settings.api.market.itemPrice', 'price'), cf('itemTotal', 'settings.api.market.itemTotal'),
       h('textarea', { class: 'input', rows: 4, placeholder: t('settings.api.market.statusMap'), 'aria-label': t('settings.api.market.statusMap'), oninput: (e) => (cfg.statusMap = e.target.value) }, cfg.statusMap || ''),
       h('div', { class: 'field__hint' }, t('settings.api.market.permission')),
     );
