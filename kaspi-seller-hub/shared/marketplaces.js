@@ -6,7 +6,8 @@
  */
 import { createRestProvider } from './rest-market.js';
 
-export function providerFor(K, store, isCustom) {
+/** hooks.onToken(newToken): called when an OAuth platform rotated the stored credentials (the caller saves them). */
+export function providerFor(K, store, isCustom, hooks = {}) {
   if (!isCustom && store?.api?.marketplace !== 'custom') return K;
-  return createRestProvider(store.api.market);
+  return createRestProvider(store.api.market, { onToken: hooks.onToken });
 }

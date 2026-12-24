@@ -68,6 +68,7 @@ import {
 } from '../shared/utils.js';
 import { lineChart, barChart } from './charts.js';
 import { PRESETS, presetConfig } from '../shared/market-presets.js';
+import { bundleToken } from '../shared/rest-market.js';
 import { analyticsExtra } from './analytics-extra.js';
 import { bannerFrom, expiryNotice } from '../shared/notices.js';
 import { statusBanner, supportCard, unreadAnswers, getCsat } from './support-view.js';
@@ -1897,13 +1898,14 @@ function apiCard() {
         if (ui.market === 'custom') {
           // any other platform: descriptor + token; the browser must first allow the platform's origin
           const config = ui.preset ? presetConfig(ui.preset, cfg) : marketConfig(cfg);
+          const secret = ui.preset && PRESETS[ui.preset].oauth ? bundleToken({ clientId: cfg.oauthClientId, clientSecret: cfg.oauthClientSecret, refreshToken: cfg.oauthRefresh }) : tokenInput.value;
           let granted = false;
           try {
-            granted = await chrome.permissions.request({ origins: [new URL(config.baseUrl).origin + '/*'] });
+            granted = await chrome.permissions.request({ origins: [...new Set([new URL(config.baseUrl).origin, ...(config.oauth ? [new URL(config.oauth.tokenUrl).origin] : [])])].map((o) => o + '/*') });
           } catch {
             granted = null; // empty or invalid address: the worker names the problem
           }
-          res = granted === null ? await send('ui:connectMarket', { name: ui.name, token: tokenInput.value, config }) : granted ? await send('ui:connectMarket', { shopId: ui.shopId || null, name: ui.name, token: tokenInput.value, config }) : { ok: false, error: 'marketPermission' };
+          res = granted === null ? await send('ui:connectMarket', { name: ui.name, token: secret, config }) : granted ? await send('ui:connectMarket', { shopId: ui.shopId || null, name: ui.name, token: secret, config }) : { ok: false, error: 'marketPermission' };
         } else res = await send('ui:connectApi', { shopId: ui.shopId || null, name: ui.name, token: tokenInput.value });
         ui.busy = false;
         if (res?.ok) {
@@ -1926,7 +1928,7 @@ function apiCard() {
     h('option', { value: 'custom', selected: ui.market === 'custom' }, t('settings.api.market.custom')),
   );
   const cf = (key, labelKey, ph = '') =>
-    h('input', { class: 'input', placeholder: ph || t(labelKey), title: t(labelKey), 'aria-label': t(labelKey), value: cfg[key] ?? '', dataset: { fkey: 'mk-' + key }, oninput: (e) => (cfg[key] = e.target.value) });
+    h('input', { class: 'input', type: /Secret|Refresh/.test(key) ? 'password' : 'text', autocomplete: 'off', placeholder: ph || t(labelKey), title: t(labelKey), 'aria-label': t(labelKey), value: cfg[key] ?? '', dataset: { fkey: 'mk-' + key }, oninput: (e) => (cfg[key] = e.target.value) });
   const customForm =
     ui.market === 'custom' &&
     h(
@@ -1941,6 +1943,7 @@ function apiCard() {
       ui.preset && h('div', { class: 'field__hint' }, t('settings.api.market.presetHint')),
       ...(ui.preset ? PRESETS[ui.preset].needs.map((n) => cf(n.key, 'settings.api.market.' + n.key)) : []),
       ui.preset && PRESETS[ui.preset].tokenHint && h('div', { class: 'field__hint' }, t('settings.api.market.tokenBasic')),
+      ...(ui.preset && PRESETS[ui.preset].oauth ? [h('div', { class: 'field__hint' }, t('settings.api.market.oauthHint')), cf('oauthClientId', 'settings.api.market.oauthClientId'), cf('oauthClientSecret', 'settings.api.market.oauthClientSecret'), cf('oauthRefresh', 'settings.api.market.oauthRefresh')] : []),
       ...(ui.preset ? [] : [
       h('div', { class: 'field__hint' }, t('settings.api.market.hint')),
       cf('name', 'settings.api.market.name'), cf('baseUrl', 'settings.api.market.baseUrl'), cf('authHeader', 'settings.api.market.authHeader', 'Authorization'), cf('authPrefix', 'settings.api.market.authPrefix', 'Bearer '),
@@ -1962,7 +1965,7 @@ function apiCard() {
       'div',
       { class: 'card__body' },
       rows,
-      h('div', { class: 'field', style: { justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' } }, marketSelect, select, nameInput, tokenInput, connect),
+      h('div', { class: 'field', style: { justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' } }, marketSelect, select, nameInput, ui.market === 'custom' && ui.preset && PRESETS[ui.preset].oauth ? null : tokenInput, connect),
       customForm,
       ui.error && h('div', { class: 'banner', role: 'alert' }, icon('warn'), h('span', { class: 'banner__text' }, errorText(ui.error))),
       h('div', { class: 'field__hint' }, t('settings.api.howTo')),

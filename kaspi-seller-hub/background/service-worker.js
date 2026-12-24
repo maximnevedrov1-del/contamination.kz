@@ -42,6 +42,7 @@ import {
 import * as K from './kaspi-api.js';
 import { apiSnapshot } from '../shared/api-sync.js';
 import { providerFor } from '../shared/marketplaces.js';
+import { tokenLabel } from '../shared/rest-market.js';
 import { createRestProvider } from '../shared/rest-market.js';
 import * as B from './billing.js';
 import { catalogHandlers, pollImports, ALARM_IMPORTS, onFeedDrop, applyStockFromOrders, findProductPhotos } from './catalog-service.js';
@@ -493,7 +494,17 @@ async function syncNow() {
         return;
       }
       try {
-        const snap = await apiSnapshot(providerFor(K, store, marketTokens[shopId] != null), shopId, token, prevNow[shopId], store);
+        const hooks = {
+          onToken: (nt) =>
+            lock(async () => {
+              const mt = await getMarketTokens();
+              if (mt[shopId] != null) {
+                mt[shopId] = nt;
+                await setMarketTokens(mt);
+              }
+            }),
+        };
+        const snap = await apiSnapshot(providerFor(K, store, marketTokens[shopId] != null, hooks), shopId, token, prevNow[shopId], store);
         B.trackFunnel('first_sync_done');
         (byShop[shopId] ??= []).push(snap); // last → API wins over DOM for the same order
         await lock(async () => {
@@ -1225,7 +1236,7 @@ const uiHandlers = {
     if (!shopId && !String(name || '').trim()) return { ok: false, error: 'storeNameEmpty' };
     let provider;
     try {
-      provider = createRestProvider(config);
+      provider = createRestProvider(config, { onToken: (nt) => (token = nt) }); // an OAuth platform may rotate the refresh token during the check: keep the newest
       await provider.verifyToken(token);
     } catch (e) {
       return { ok: false, error: e.code || e.message, detail: e.detail };
@@ -1246,7 +1257,7 @@ const uiHandlers = {
         origin: provider.config.baseUrl,
         addedAt: existing?.addedAt || Date.now(),
         lastSeen: existing?.lastSeen || Date.now(),
-        api: { connected: true, last4: token.slice(-4), connectedAt: Date.now(), error: null, tokenHash, marketplace: 'custom', market: provider.config },
+        api: { connected: true, last4: tokenLabel(token), connectedAt: Date.now(), error: null, tokenHash, marketplace: 'custom', market: provider.config },
       };
       await saveSettings({ stores: settings.stores });
       const tokens = await getMarketTokens();

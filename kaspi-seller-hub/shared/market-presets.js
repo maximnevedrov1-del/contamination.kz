@@ -126,6 +126,111 @@ PRESETS.yandexmarket = {
   },
 };
 
+// ---- OAuth platforms: the seller pastes client id + client secret + REFRESH token (an app registered with the platform); access tokens are fetched and renewed here.
+// Written from the platforms' public documentation / search snippets, NOT exercised with real accounts (FND-141).
+PRESETS.mercadolibre = {
+  label: 'Mercado Libre',
+  oauth: true,
+  needs: [{ key: 'sellerId', placeholder: '{sellerId}', kind: 'id' }],
+  config: {
+    name: 'Mercado Libre',
+    baseUrl: 'https://api.mercadolibre.com',
+    authHeader: 'Authorization',
+    authPrefix: 'Bearer ',
+    oauth: { tokenUrl: 'https://api.mercadolibre.com/oauth/token', authStyle: 'body', format: 'form' },
+    ordersPath: '/orders/search',
+    listPath: 'results',
+    fromParam: 'order.date_created.from',
+    toParam: 'order.date_created.to',
+    pageMode: 'offset',
+    pageParam: 'offset',
+    pageSizeParam: 'limit',
+    pageSize: 50,
+    staticParams: { seller: '{sellerId}', sort: 'date_desc' },
+    fields: { id: 'id', date: 'date_created', status: 'status', amount: 'total_amount', city: '' },
+    statusMap: { confirmed: 'new', payment_required: 'new', payment_in_process: 'new', partially_paid: 'new', paid: 'accepted', cancelled: 'cancelled', invalid: 'cancelled' },
+    itemsPath: 'order_items',
+    itemFields: { sku: 'item.seller_sku', name: 'item.title', quantity: 'quantity', price: 'unit_price' },
+  },
+};
+PRESETS.ebay = {
+  label: 'eBay',
+  oauth: true,
+  needs: [],
+  config: {
+    name: 'eBay',
+    baseUrl: 'https://api.ebay.com',
+    authHeader: 'Authorization',
+    authPrefix: 'Bearer ',
+    oauth: { tokenUrl: 'https://api.ebay.com/identity/v1/oauth2/token', authStyle: 'basic', format: 'form', scope: 'https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly' },
+    ordersPath: '/sell/fulfillment/v1/order',
+    listPath: 'orders',
+    pageMode: 'offset',
+    pageParam: 'offset',
+    pageSizeParam: 'limit',
+    pageSize: 100,
+    staticParams: { filter: 'creationdate:[{from}..{to}]' },
+    fields: { id: 'orderId', date: 'creationDate', status: 'orderFulfillmentStatus', amount: 'pricingSummary.total.value', city: 'fulfillmentStartInstructions.0.shippingStep.shipTo.contactAddress.city' },
+    statusMap: { NOT_STARTED: 'new', IN_PROGRESS: 'accepted', FULFILLED: 'delivered' },
+    itemsPath: 'lineItems',
+    itemFields: { sku: 'sku', name: 'title', quantity: 'quantity', price: 'lineItemCost.value' },
+  },
+};
+PRESETS.allegro = {
+  label: 'Allegro',
+  oauth: true,
+  needs: [],
+  config: {
+    name: 'Allegro',
+    baseUrl: 'https://api.allegro.pl',
+    authHeader: 'Authorization',
+    authPrefix: 'Bearer ',
+    oauth: { tokenUrl: 'https://allegro.pl/auth/oauth/token', authStyle: 'basic', format: 'form' },
+    extraHeaders: { Accept: 'application/vnd.allegro.public.v1+json' },
+    ordersPath: '/order/checkout-forms',
+    listPath: 'checkoutForms',
+    fromParam: 'updatedAt.gte',
+    pageMode: 'offset',
+    pageParam: 'offset',
+    pageSizeParam: 'limit',
+    pageSize: 100,
+    fields: { id: 'id', date: 'updatedAt', status: 'status', amount: 'summary.totalToPay.amount', city: 'delivery.address.city' },
+    statusMap: { BOUGHT: 'new', FILLED_IN: 'new', READY_FOR_PROCESSING: 'accepted', CANCELLED: 'cancelled' },
+    itemsPath: 'lineItems',
+    itemFields: { sku: 'offer.id', name: 'offer.name', quantity: 'quantity', price: 'price.amount' },
+  },
+};
+PRESETS.amazon = {
+  label: 'Amazon (SP-API)',
+  oauth: true,
+  needs: [
+    { key: 'region', placeholder: '{region}', kind: 'region' },
+    { key: 'marketplaceIds', placeholder: '{marketplaceIds}', kind: 'ids' },
+  ],
+  config: {
+    name: 'Amazon',
+    baseUrl: 'https://sellingpartnerapi-{region}.amazon.com',
+    authHeader: 'x-amz-access-token',
+    authPrefix: '',
+    oauth: { tokenUrl: 'https://api.amazon.com/auth/o2/token', authStyle: 'body', format: 'form' },
+    ordersPath: '/orders/v0/orders',
+    listPath: 'payload.Orders',
+    fromParam: 'CreatedAfter',
+    pageMode: 'token',
+    tokenPath: 'payload.NextToken',
+    tokenOnly: true,
+    pageParam: 'NextToken',
+    pageSizeParam: 'MaxResultsPerPage',
+    pageSize: 100,
+    staticParams: { MarketplaceIds: '{marketplaceIds}' },
+    fields: { id: 'AmazonOrderId', date: 'PurchaseDate', status: 'OrderStatus', amount: 'OrderTotal.Amount', city: 'ShippingAddress.City' },
+    statusMap: { Pending: 'new', PendingAvailability: 'new', Unshipped: 'accepted', PartiallyShipped: 'packed', Shipped: 'delivering', Canceled: 'cancelled', Unfulfillable: 'cancelled' },
+    entriesPath: '/orders/v0/orders/{id}/orderItems', // order lines: one GET per order
+    itemsPath: 'payload.OrderItems',
+    itemFields: { sku: 'SellerSKU', name: 'Title', quantity: 'QuantityOrdered', price: '', total: 'ItemPrice.Amount' },
+  },
+};
+
 /** Normalise what the seller typed for a placeholder: shop → 'name', site → 'https://host', id → digits. */
 function cleanNeed(kind, raw) {
   const v = String(raw || '').trim();
@@ -139,6 +244,8 @@ function cleanNeed(kind, raw) {
     }
   }
   if (kind === 'id') return v.replace(/[^0-9]/g, '');
+  if (kind === 'region') return ['na', 'eu', 'fe'].includes(v.toLowerCase()) ? v.toLowerCase() : '';
+  if (kind === 'ids') return v.toUpperCase().replace(/[^A-Z0-9,]/g, '');
   return v;
 }
 

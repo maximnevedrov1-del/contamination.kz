@@ -1,7 +1,7 @@
 // Generic REST marketplace connector (shared/rest-market.js) + provider registry.
 //   node tests/unit/rest-market.test.mjs
 import assert from 'node:assert/strict';
-import { createRestProvider, normalizeConfig } from '../../shared/rest-market.js';
+import { createRestProvider, normalizeConfig, bundleToken, tokenLabel } from '../../shared/rest-market.js';
 import { providerFor } from '../../shared/marketplaces.js';
 import { presetConfig, PRESETS } from '../../shared/market-presets.js';
 
@@ -158,6 +158,69 @@ await t('preset Yandex Market: campaign id in the path, POST body dates, page_to
   assert.equal(seen[1].u.searchParams.get('page_token'), 'T2');
   const it = p.toOrderItem(raw[0]);
   assert.deepEqual([it.status, it.amount, it.entries[0].sku, it.city], ['delivered', 1000, 'Y1', 'Moscow']);
+});
+await t('OAuth (Mercado Libre): refresh_token grant in the form, access token reused, rotated refresh token handed to onToken', async () => {
+  const calls = [];
+  const saved = [];
+  const f = async (url, init) => {
+    calls.push({ url: new URL(url), init });
+    if (String(url).includes('/oauth/token')) return { ok: true, status: 200, json: async () => ({ access_token: 'ACC1', refresh_token: 'NEWREF', expires_in: 21600 }) };
+    return { ok: true, status: 200, headers: { get: () => '' }, json: async () => ({ results: [{ id: 9, date_created: '2026-12-01T10:00:00.000-00:00', status: 'paid', total_amount: 40, order_items: [{ item: { seller_sku: 'M1', title: 'Cup' }, quantity: 2, unit_price: 20 }] }], paging: { total: 1 } }) };
+  };
+  const bundle = bundleToken({ clientId: 'CID', clientSecret: 'SEC', refreshToken: 'OLDREF' });
+  assert.equal(tokenLabel(bundle), 'LREF'.slice(0, 0) + 'DREF');
+  const p = createRestProvider(presetConfig('mercadolibre', { sellerId: '777' }), { fetchImpl: f, onToken: async (nt) => saved.push(JSON.parse(nt)) });
+  const raw = await p.listOrders(bundle, 7);
+  await p.listOrders(bundle, 7); // second sync in the same provider: no second refresh
+  assert.equal(calls.filter((c) => c.url.pathname === '/oauth/token').length, 1);
+  const tok = calls[0];
+  assert.equal(tok.init.method, 'POST');
+  const form = new URLSearchParams(tok.init.body);
+  assert.deepEqual([form.get('grant_type'), form.get('refresh_token'), form.get('client_id'), form.get('client_secret')], ['refresh_token', 'OLDREF', 'CID', 'SEC']);
+  const api = calls.find((c) => c.url.pathname === '/orders/search');
+  assert.equal(api.init.headers.Authorization, 'Bearer ACC1');
+  assert.equal(api.url.searchParams.get('seller'), '777');
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].r, 'NEWREF'); // rotated refresh token is kept
+  const it = p.toOrderItem(raw[0]);
+  assert.deepEqual([it.status, it.amount, it.entries[0].sku, it.entries[0].total], ['accepted', 40, 'M1', 40]);
+});
+await t('OAuth (eBay): client credentials as HTTP Basic, scope sent, date filter template; revoked token → apiUnauthorized', async () => {
+  const calls = [];
+  const f = async (url, init) => { calls.push({ url: new URL(url), init }); return { ok: true, status: 200, json: async () => ({ access_token: 'E1', expires_in: 7200 }), headers: { get: () => '' } }; };
+  const p = createRestProvider(presetConfig('ebay'), { fetchImpl: async (u, i) => (String(u).includes('oauth2/token') ? f(u, i) : { ok: true, status: 200, headers: { get: () => '' }, json: async () => { calls.push({ url: new URL(u), init: i }); return { orders: [] }; } }) });
+  await p.listOrders(bundleToken({ clientId: 'A', clientSecret: 'B', refreshToken: 'R' }), 3);
+  assert.equal(calls[0].init.headers.Authorization, 'Basic ' + Buffer.from('A:B').toString('base64'));
+  const form = new URLSearchParams(calls[0].init.body);
+  assert.equal(form.get('scope'), 'https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly');
+  assert.equal(form.get('client_secret'), null); // not in the body when Basic is used
+  const orders = calls.find((c) => c.url.pathname === '/sell/fulfillment/v1/order');
+  assert.match(orders.url.searchParams.get('filter'), /^creationdate:\[\d{4}-.*\.\.\d{4}-.*\]$/);
+  const bad = createRestProvider(presetConfig('ebay'), { fetchImpl: async () => ({ ok: false, status: 400 }) });
+  await assert.rejects(bad.verifyToken(bundleToken({ clientId: 'A', clientSecret: 'B', refreshToken: 'R' })), (e) => e.code === 'apiUnauthorized');
+  await assert.rejects(createRestProvider(presetConfig('ebay'), {}).verifyToken('not-a-bundle'), (e) => e.code === 'oauthBundle');
+});
+await t('preset Amazon: region host, NextToken only on the next page, order lines by a per-order GET', async () => {
+  const seen = [];
+  const f = async (url, init) => {
+    const u = new URL(url); seen.push({ u, init });
+    if (u.pathname === '/auth/o2/token') return { ok: true, status: 200, json: async () => ({ access_token: 'LWA', expires_in: 3600 }) };
+    if (u.pathname.endsWith('/orderItems')) return { ok: true, status: 200, headers: { get: () => '' }, json: async () => ({ payload: { OrderItems: [{ SellerSKU: 'AZ1', Title: 'Lamp', QuantityOrdered: 2, ItemPrice: { Amount: '39.98' } }] } }) };
+    const first = !u.searchParams.get('NextToken');
+    return { ok: true, status: 200, headers: { get: () => '' }, json: async () => ({ payload: { Orders: [{ AmazonOrderId: first ? '111-1' : '111-2', PurchaseDate: '2026-12-01T10:00:00Z', OrderStatus: 'Shipped', OrderTotal: { Amount: '39.98' }, ShippingAddress: { City: 'Berlin', Name: 'SECRET' } }], ...(first ? { NextToken: 'NT1' } : {}) } }) };
+  };
+  const p = createRestProvider(presetConfig('amazon', { region: 'EU', marketplaceIds: 'a1pa6795ukmfr9' }), { fetchImpl: f });
+  const raw = await p.listOrders(bundleToken({ clientId: 'c', clientSecret: 's', refreshToken: 'r' }), 7);
+  const orderCalls = seen.filter((c) => c.u.pathname === '/orders/v0/orders');
+  assert.equal(orderCalls[0].u.origin, 'https://sellingpartnerapi-eu.amazon.com');
+  assert.equal(orderCalls[0].u.searchParams.get('MarketplaceIds'), 'A1PA6795UKMFR9');
+  assert.equal(orderCalls[0].init.headers['x-amz-access-token'], 'LWA');
+  assert.deepEqual([...orderCalls[1].u.searchParams.keys()], ['NextToken']);
+  const it = p.toOrderItem(raw[0]);
+  assert.equal(it.api.entriesUrl, '/orders/v0/orders/111-1/orderItems');
+  assert.ok(!JSON.stringify(it).includes('SECRET'));
+  const lines = await p.getEntries(bundleToken({ clientId: 'c', clientSecret: 's', refreshToken: 'r' }), { relationships: { entries: { links: { related: it.api.entriesUrl } } } });
+  assert.deepEqual(lines.map((l) => [l.sku, l.quantity, l.total]), [['AZ1', 2, 39.98]]);
 });
 await t('extra headers cannot override the host or cookies; POST needs a body template', () => {
   assert.throws(() => normalizeConfig({ ...cfg, extraHeaders: { Cookie: 'a=b' } }), /marketConfig/);

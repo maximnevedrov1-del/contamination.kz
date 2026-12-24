@@ -20,8 +20,11 @@
 Пресеты **Shopify**, **WooCommerce**, **Yandex Market** к уже имеющимся Ozon и Wildberries; режимы пагинации `link` и `token`; постоянные параметры запроса; HTTP Basic из «ключ:секрет»; время без зоны как UTC. WooCommerce (`/wp-json/wc/v3/orders`, Basic с consumer key/secret, `after/before/per_page/page`) написан по общеизвестной документации — **страница не читалась**.
 Приватность: у Shopify и WooCommerce запрашиваются только нужные поля (`fields`/`_fields`), без e-mail и телефона покупателя; из адреса берётся только город.
 
+## Добавлено позже (D-097)
+Обновление OAuth-токенов (refresh_token) и пресеты Mercado Libre, eBay, Allegro, Amazon SP-API — по документации из поиска и общеизвестным данным, страницы eBay/Amazon не читались. Etsy (суммы как целое + divisor) и Walmart (client credentials, свои заголовки) не добавлены.
+
 ## Следующие шаги (не сделаны)
-1. Обновление OAuth-токенов (refresh) — откроет Mercado Libre, eBay, Allegro, Etsy, Walmart, Amazon (последний ещё и LWA).
+1. Etsy, Walmart; проверка OAuth-пресетов на реальных приложениях.
 2. Проверка пресетов на реальных токенах только на чтение (FND-141): Shopify, WooCommerce, Yandex Market, Ozon, Wildberries.
 3. Платформы с подписью запросов (Shopee, Lazada, Coupang, Rakuten) — отдельная работа.
 4. Для «всего мира»: ярлыки валют и налогов в финансах, перевод Trust-страниц (FND-139).

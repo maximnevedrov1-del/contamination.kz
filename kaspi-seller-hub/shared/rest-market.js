@@ -74,6 +74,22 @@ export function normalizeConfig(c = {}) {
     if (!/^[A-Za-z0-9-]{1,60}$/.test(k) || /^(host|content-length|cookie|origin|referer)$/i.test(k)) bad('extraHeaders');
     extraHeaders[k] = String(v).slice(0, 200);
   }
+  let oauth = null; // OAuth2 refresh_token grant: the seller pastes client id/secret + refresh token; access tokens are fetched here (any origin: the token server)
+  if (c.oauth) {
+    let tu;
+    try {
+      tu = new URL(s(c.oauth.tokenUrl));
+    } catch {
+      bad('oauth.tokenUrl');
+    }
+    if (tu.protocol !== 'https:' || tu.username || tu.password) bad('oauth.tokenUrl');
+    oauth = {
+      tokenUrl: tu.origin + tu.pathname,
+      authStyle: c.oauth.authStyle === 'basic' ? 'basic' : 'body', // basic: client id/secret as HTTP Basic · body: in the form
+      format: c.oauth.format === 'json' ? 'json' : 'form',
+      scope: s(c.oauth.scope),
+    };
+  }
   const staticParams = {};
   for (const [k, v] of Object.entries(c.staticParams || {})) if (/^[A-Za-z0-9_.\[\]-]{1,60}$/.test(k)) staticParams[k] = String(v).slice(0, 100);
   const entriesPath = s(c.entriesPath);
@@ -103,6 +119,8 @@ export function normalizeConfig(c = {}) {
     extraHeaders,
     pageMode: ['offset', 'link', 'token'].includes(c.pageMode) ? c.pageMode : 'page', // offset: page param = page × size · link: follow the response header Link rel="next" · token: the next-page token is read from `tokenPath` and sent in the page param
     tokenPath: s(c.tokenPath),
+    tokenOnly: c.tokenOnly === true, // next page: send only the token (platforms that reject other params with it)
+    oauth,
     dateAssumeUtc: c.dateAssumeUtc === true, // the platform sends times without a zone and they are UTC
     staticParams, // constant query parameters (e.g. status=any)
     authEncoding: c.authEncoding === 'base64' ? 'base64' : '', // base64: the token the seller pastes ("key:secret") is sent base64-encoded (HTTP Basic)
@@ -112,6 +130,21 @@ export function normalizeConfig(c = {}) {
   };
 }
 
+/** OAuth credentials the seller pastes → the one string kept (encrypted) as the store's token. */
+export function bundleToken({ clientId = '', clientSecret = '', refreshToken = '' }) {
+  return JSON.stringify({ c: String(clientId).trim(), s: String(clientSecret).trim(), r: String(refreshToken).trim() });
+}
+/** Last 4 characters shown in the UI for a stored token (the refresh token of an OAuth bundle). */
+export function tokenLabel(token) {
+  try {
+    const b = JSON.parse(token);
+    if (b && typeof b === 'object' && 'r' in b) return String(b.r).slice(-4);
+  } catch {
+    /* plain token */
+  }
+  return String(token).slice(-4);
+}
+
 const fmtDate = (ms, f) => (f === 'ms' ? String(ms) : f === 'unix' ? String(Math.floor(ms / 1000)) : f === 'date' ? new Date(ms).toISOString().slice(0, 10) : new Date(ms).toISOString());
 const b64 = (txt) => btoa(String.fromCharCode(...new TextEncoder().encode(txt)));
 
@@ -119,9 +152,66 @@ const b64 = (txt) => btoa(String.fromCharCode(...new TextEncoder().encode(txt)))
  * @param {object} rawCfg descriptor (validated here)
  * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number, readOnly?: boolean }} [env]
  */
-export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}) {
+export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000, onToken } = {}) {
   const cfg = normalizeConfig(rawCfg);
   const origin = new URL(cfg.baseUrl).origin;
+
+  // ---- OAuth: the stored token is a bundle {c,s,r,a?,e?}; the access token (a) is refreshed when missing/expired and the new bundle is handed to `onToken` to be saved
+  let live = null;
+  let refreshing = null;
+  async function accessToken(token) {
+    if (!cfg.oauth) return token;
+    let b = live;
+    if (!b) {
+      try {
+        b = JSON.parse(token);
+      } catch {
+        b = null;
+      }
+      if (!b || typeof b !== 'object' || !b.r) throw new MarketError('oauthBundle');
+    }
+    if (b.a && b.e > Date.now() + 60000) return b.a;
+    refreshing ??= (async () => {
+      const f = { grant_type: 'refresh_token', refresh_token: b.r };
+      if (cfg.oauth.scope) f.scope = cfg.oauth.scope;
+      const headers = { Accept: 'application/json' };
+      if (cfg.oauth.authStyle === 'basic') headers.Authorization = 'Basic ' + b64(`${b.c}:${b.s}`);
+      else {
+        if (b.c) f.client_id = b.c;
+        if (b.s) f.client_secret = b.s;
+      }
+      let res;
+      try {
+        res = await (fetchImpl || fetch)(cfg.oauth.tokenUrl, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': cfg.oauth.format === 'json' ? 'application/json' : 'application/x-www-form-urlencoded' },
+          body: cfg.oauth.format === 'json' ? JSON.stringify(f) : new URLSearchParams(f).toString(),
+          credentials: 'omit',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } catch (e) {
+        throw new MarketError(e?.name === 'TimeoutError' ? 'apiTimeout' : 'apiNetwork', 0, e?.message);
+      }
+      if (res.status === 400 || res.status === 401 || res.status === 403) throw new MarketError('apiUnauthorized', res.status); // the refresh token or client credentials are wrong or revoked
+      if (!res.ok) throw new MarketError('apiHttp', res.status);
+      let j;
+      try {
+        j = await res.json();
+      } catch {
+        throw new MarketError('apiFormat', res.status);
+      }
+      if (!j?.access_token) throw new MarketError('apiFormat', res.status);
+      const nb = { c: b.c, s: b.s, r: j.refresh_token || b.r, a: String(j.access_token), e: Date.now() + Math.max(60, Number(j.expires_in) || 3600) * 1000 };
+      live = nb;
+      try {
+        await onToken?.(JSON.stringify(nb)); // rotating refresh tokens must be saved before they are lost
+      } catch {
+        /* the next sync refreshes again */
+      }
+      return nb;
+    })().finally(() => (refreshing = null));
+    return (await refreshing).a;
+  }
 
   /** `body` (a JSON object) is sent only by the order/verify queries of platforms that list orders by POST; every other request is a plain GET. */
   async function request(token, path, params = {}, body = null, meta = null) {
@@ -132,7 +222,7 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     try {
       res = await (fetchImpl || fetch)(url.href, {
         method: body ? 'POST' : 'GET', // read queries only: no write endpoint is ever called
-        headers: { ...cfg.extraHeaders, [cfg.authHeader]: cfg.authPrefix + (cfg.authEncoding === 'base64' ? b64(token) : token), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { Accept: 'application/json', ...cfg.extraHeaders, [cfg.authHeader]: cfg.authPrefix + (cfg.authEncoding === 'base64' ? b64(token) : token), ...(body ? { 'Content-Type': 'application/json' } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
         credentials: 'omit',
         signal: AbortSignal.timeout(timeoutMs),
@@ -192,9 +282,13 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
   const query = (days, page, size, next = '') => {
     const w = window(days);
     const pageValue = cfg.pageMode === 'offset' ? page * size : cfg.firstPage + page;
-    const common = { ...cfg.staticParams, [cfg.pageSizeParam]: size };
+    const common = { [cfg.pageSizeParam]: size };
+    for (const [k, v] of Object.entries(cfg.staticParams)) common[k] = v.split('{from}').join(w.from).split('{to}').join(w.to);
     if (cfg.pageMode === 'token') {
-      if (next) common[cfg.pageParam] = next;
+      if (next) {
+        if (cfg.tokenOnly && cfg.method !== 'POST') return { params: { [cfg.pageParam]: next }, body: null };
+        common[cfg.pageParam] = next;
+      }
     } else if (cfg.pageMode !== 'link' && cfg.method !== 'POST') common[cfg.pageParam] = pageValue;
     if (cfg.method === 'POST') {
       const fill = (v) => {
@@ -215,10 +309,11 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     config: cfg,
     async verifyToken(token) {
       const q = query(1, 0, 1);
-      rows(await request(token, cfg.verifyPath, q.params, q.body));
+      rows(await request(await accessToken(token), cfg.verifyPath, q.params, q.body));
       return true;
     },
-    async listOrders(token, days) {
+    async listOrders(token0, days) {
+      const token = await accessToken(token0);
       const all = [];
       let link = '';
       let next = '';
@@ -272,7 +367,7 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     async getEntries(token, order) {
       const link = order?.relationships?.entries?.links?.related;
       if (!link || !cfg.entriesPath) return [];
-      const body = await request(token, String(link));
+      const body = await request(await accessToken(token), String(link));
       return lines(pick(body, cfg.itemsPath));
     },
   };
