@@ -25,8 +25,6 @@ export class MarketError extends Error {
   }
 }
 
-const isLocal = (u) => u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1');
-
 /** Read a value by dotted path ('data.orders', 'attributes.total'); '' = the value itself. */
 export function pick(obj, path) {
   if (!path) return obj;
@@ -50,7 +48,7 @@ export function normalizeConfig(c = {}) {
   } catch {
     bad('baseUrl');
   }
-  if (base.protocol !== 'https:' && !isLocal(base)) bad('https');
+  if (base.protocol !== 'https:') bad('https'); // https only (the release guard also forbids local test addresses in shipped code)
   if (base.username || base.password) bad('baseUrl');
   const name = s(c.name);
   if (!name) bad('name');

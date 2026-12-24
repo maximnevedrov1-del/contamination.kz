@@ -27,7 +27,7 @@ await t('config validation', () => {
   assert.throws(() => normalizeConfig({ ...cfg, statusMap: { A: 'weird' } }), /marketConfig/);
   assert.throws(() => normalizeConfig({ ...cfg, authHeader: 'Bad Header\r\nX: y' }), /marketConfig/);
   assert.equal(normalizeConfig(cfg).baseUrl, 'https://api.shopx.test/v2');
-  assert.doesNotThrow(() => normalizeConfig({ ...cfg, baseUrl: 'http://localhost:9000' }));
+  assert.throws(() => normalizeConfig({ ...cfg, baseUrl: 'http://api.shopx.test' }), /marketConfig/);
 });
 await t('lists all pages, sends token header, GET only, no cookies', async () => {
   calls.length = 0;
