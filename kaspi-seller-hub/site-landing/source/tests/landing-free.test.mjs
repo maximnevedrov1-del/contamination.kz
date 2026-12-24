@@ -69,7 +69,7 @@ ok(!/14 дней|1–5 магазинов/.test(await meta('meta[property="og:de
 ok(/Ваш бизнес\. Ваши данные\. Ваша свобода\./.test(await meta('meta[name=description]')), 'slogan in meta description');
 const llms = fs.readFileSync(path.join(HERE, '../../llms.txt'), 'utf8');
 ok(!/12 000|20 000|14 дней бесплатно|«Мульти»|«Старт»/.test(llms) && /5 000 ₸/.test(llms) && /бесплатн/i.test(llms), 'llms.txt updated (no old tariffs, free model + 5 000 ₸)');
-ok(fs.readFileSync(path.join(HERE, '../public/llms.txt'), 'utf8') === llms && fs.readFileSync(path.join(HERE, '../../../site-deploy/llms.txt'), 'utf8') === llms, 'llms.txt copies identical');
+ok(fs.readFileSync(path.join(HERE, '../public/llms.txt'), 'utf8') === llms && fs.readFileSync(path.join(HERE, '../../../site-deploy/llms.txt'), 'utf8').startsWith(llms), 'llms.txt copies identical (the published copy may append generated per-language blocks, D-092)');
 // 8. Registration / contact flow
 await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; }; });
 await page.locator('#pilot-form [name=name]').fill('Тест');
