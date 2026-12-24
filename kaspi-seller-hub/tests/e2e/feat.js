@@ -55,7 +55,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const prow = await d.$$eval('tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((c) => c.innerText.trim())));
   const r0 = prow[0]; const rev = Number(r0[cRevenue].replace(/\D/g, '')), units = Number(r0[cUnits].replace(/\D/g, '')), sku = r0[cProduct].split('\n')[1];
   const expect = rev - costs[sku] * units - rev * 0.1;
-  const got = Number(r0[cProfit].replace(/[^\d-]/g, '').replace(/^-?/, (m) => m));
+  // «2 091 344,70 ₸»: spaces group thousands, comma is the decimal mark (Stage 10 shows exact amounts)
+  const money = (t) => Number(String(t).replace(/[^\d,-]/g, '').replace(',', '.'));
+  const got = money(r0[cProfit]);
   check('5 product profit = revenue − cost×units − 10%', Math.abs(Math.abs(got) - Math.abs(Math.round(expect))) <= 1, `${sku} rev=${rev} units=${units} expected=${Math.round(expect)} got=${r0[cProfit]}`);
   await d.screenshot({ path: __dirname + '/feat-products.png' });
   // order-level profit
@@ -64,7 +66,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const op = await cell('800002001', /^Прибыль/), amt = Number((await cell('800002001', /^Сумма/)).replace(/\D/g, ''));
   const snapE = await d.evaluate(async () => Object.values((await (async () => { const g = chrome.storage.local; const ids = (await g.get('ksh.snapIndex'))['ksh.snapIndex']; if (!ids) return (await g.get('ksh.snapshots'))['ksh.snapshots']; const r = await g.get(ids.map((i) => 'ksh.snap.' + i)); return Object.fromEntries(ids.filter((i) => r['ksh.snap.' + i]).map((i) => [i, r['ksh.snap.' + i]])); })()))[0].sections.orders.items.find((i) => i.id === '800002001').entries);
   const exp1 = amt - snapE.reduce((s, e) => s + costs[e.sku] * e.quantity, 0) - amt * 0.1;
-  check('6 order profit column correct', Number(op.replace(/[^\d]/g, '')) === Math.round(Math.abs(exp1)), `amount=${amt} expected=${Math.round(exp1)} got=${op}`);
+  check('6 order profit column correct', Math.abs(Math.abs(money(op)) - Math.abs(exp1)) < 1, `amount=${amt} expected=${Math.round(exp1)} got=${op}`);
   await d.evaluate(() => (location.hash = 'analytics')); await sleep(1200);
   const kpis = await d.$$eval('.kpi', (k) => k.map((x) => x.innerText.replace(/\n/g, ' | ')));
   check('7 analytics shows profit & margin KPIs', kpis.some((k) => k.startsWith('Прибыль') && /\d/.test(k.split('|')[1])) && kpis.some((k) => k.startsWith('Маржа') && k.includes('%')), JSON.stringify(kpis.slice(6)));

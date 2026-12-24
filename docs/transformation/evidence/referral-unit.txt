@@ -1,0 +1,50 @@
+# unit (all tests/unit/*.test.mjs), 2026-11-29
+ad-banner.test.mjs	OK
+ad-tracker.test.mjs	OK
+advertising.test.mjs	OK
+analytics-core.test.mjs	OK
+backup.test.mjs	OK
+bot-greeting.test.mjs	OK
+bot-run.test.mjs	OK
+bot-support.test.mjs	OK
+captcha.test.mjs	OK
+feature-flags.test.mjs	OK
+finance.test.mjs	OK
+kaspi-photo.test.mjs	OK
+kaspi-relay.test.mjs	OK
+license-flow.test.mjs	OK
+license-signature.test.mjs	OK
+locales.test.mjs	OK
+notices.test.mjs	OK
+ops-daily.test.mjs	OK
+packing.test.mjs	OK
+payment-webhook.test.mjs	OK
+price-list-import.test.mjs	OK
+qr-transfer.test.mjs	OK
+quality-growth.test.mjs	OK
+quality-guard.test.mjs	OK
+referral.test.mjs	OK
+robust.test.mjs	OK
+secure-storage.test.mjs	OK
+spbackup-ext.test.mjs	OK
+stock-moves.test.mjs	OK
+storage-split.test.mjs	OK
+store-key.test.mjs	OK
+support.test.mjs	OK
+supporter.test.mjs	OK
+sync-breaker.test.mjs	OK
+telegram-summary.test.mjs	OK
+token-crypto.test.mjs	OK
+ux-telemetry.test.mjs	OK
+ok normalizeRefCode: case/space tolerant, anything else → empty
+ok refCodeFromUrl reads only ?ref=
+ok newDeviceId: random, well-formed, 128 bits, not derived from anything
+ok interpretApply: only {ok:true} is success; garbage/unknown error shapes are failures
+ok normalizeReferralCard: safe numbers, nothing applied by default
+ok apply: sends only the normalised code and a random device id (no email/user id), device id is created once and reused
+ok a corrupted stored device id is replaced
+ok server rejection {ok:false,error} is returned as a failure, not success
+ok hard rejections (already_referred / self_referral) still throw; signed-out never calls the network
+ok card: registers the device first, normalises the card; a failing registration does not break the card
+
+10 passed

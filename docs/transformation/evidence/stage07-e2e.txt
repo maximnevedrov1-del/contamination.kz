@@ -1,0 +1,26 @@
+ok   visible ad: exactly one impression and one viewable for campaign 1
+ok   viewable came after the impression
+ok   campaign 1: one impression, one viewable after a full rotation
+ok   campaign 2: one impression, one viewable after a full rotation
+ok   campaign 3: one impression, one viewable after a full rotation
+ok   every call carries exactly {id, event, view}; view is 32 hex
+ok   a campaign keeps one token across its events; campaigns have different tokens
+ok   three clicks on the same ad send ONE click event
+ok   the click carries the same token as that ad's impression
+ok   no page errors
+ok   hidden tab at load: not one analytics call in 20 s (banner is rendered, nothing counted)
+ok   tab becomes visible: the impression is sent
+ok   …viewable not yet at 0.999 s
+ok   …viewable after 1 s of visibility
+ok   no page errors
+ok   hidden for 8 s after 0.6 s visible: no viewable
+ok   visible again: 0.9 s is not enough (the 0.6 s before does not count)
+ok   1.05 s of continuous visibility → viewable
+ok   still exactly one impression
+ok   slide 50 px high, 35 % inside the viewport: impression yes, viewable never (6 s)
+ok   65 % inside: not viewable at 0.9 s
+ok   …viewable after 1 s
+ok   IntersectionObserver ratios: 40 % → ~0.4, 60 % → ~0.6, 100 % → 1, fully outside → 0
+ok   supporter: zero analytics calls
+
+24/24 checks passed

@@ -1,0 +1,90 @@
+ok   h1 = primary brand message
+ok   slogan present
+ok   exactly one h1
+ok   no outdated claim /14 дней бесплатно/i
+ok   no outdated claim /до 3 магазинов/i
+ok   no outdated claim /12 000/
+ok   no outdated claim /20 000/
+ok   no outdated claim /25 000/
+ok   no outdated claim /30 000/
+ok   no outdated claim /Тарифы SaudaPulse/
+ok   no outdated claim /Начать 14/
+ok   no outdated claim /пилот/i
+ok   no outdated claim /докупите слот/i
+ok   no outdated claim /за каждый следующий магазин/i
+ok   no outdated claim /Платите по делу/i
+ok   no old prices in structured data
+ok   model section: 0 ₸ / 5 000 ₸ per month / any amount
+ok   no other money amount in the model section
+ok   current vs not-yet-enabled clearly labelled (no "подключается")
+ok   no non-existent manager role / "without finances" claim (review H2/H3)
+ok   install step repeats the token exceptions
+ok   privacy table cells have role=cell
+ok   anchor #live-demo resolves
+ok   anchor #assembly resolves
+ok   anchor #economy resolves
+ok   anchor #connection-demo resolves
+ok   anchor #pricing resolves
+ok   anchor #privacy resolves
+ok   anchor #faq resolves
+ok   anchor #install resolves
+ok   install CTAs present (hero, model)
+ok   nav updated: Демо|Сборка|Экономия|Подключение|Бесплатно|Данные|Вопросы
+ok   privacy section mentions: Токен Kaspi API
+ok   privacy section mentions: AES-GCM
+ok   privacy section mentions: kaspi.kz
+ok   privacy section mentions: проходной узел
+ok   privacy section mentions: ключ доступа
+ok   privacy section mentions: секретной публичной ссылке
+ok   privacy section mentions: Telegram
+ok   privacy section mentions: Самостоятельного экспорта
+ok   forbidden claim absent /все данные остаются на вашем устройстве/i
+ok   forbidden claim absent /никуда не передаются/i
+ok   forbidden claim absent /без доступа к (вашим )?финансам/i
+ok   forbidden claim absent /нулевое знание/i
+ok   forbidden claim absent /обезличенн/i
+ok   forbidden claim absent /сборщик не имеет доступа/i
+ok   forbidden claim absent /закупочные цены[^.]*зашифрованы/i
+ok   forbidden claim absent /удаляется по вашему запросу/i
+ok   no absolute-security / unlimited claims
+ok   no reviews / customer counts / superlatives / discounts
+ok   FAQ renders all 13 entries from faq-data.js
+ok   JSON-LD SoftwareApplication: single free Offer (0 KZT)
+ok   JSON-LD FAQPage identical to visible FAQ
+ok   title: SaudaPulse — бесплатная цифровая платформа для малого и среднего бизнеса. Сейчас — для продавцов Kaspi.kz
+ok   meta description starts with the primary message
+ok   og:description has no old trial claim
+ok   slogan in meta description
+ok   llms.txt updated (no old tariffs, free model + 5 000 ₸)
+ok   llms.txt copies identical
+ok   contact form opens Telegram
+ok   contact form confirms (toast)
+ok   form valid; section text updated
+ok   no skipped heading levels: 123332333333322323223323332322
+ok   aria-labelledby ids resolve
+ok   all images have alt
+ok   FAQ opens by keyboard (Enter)
+ok   FAQ summary tap target >= 44px
+axe(ru): 1 violation rule(s) total; in new/changed sections: none
+ok   axe: no WCAG A/AA violations in new/changed sections (ru)
+   all rules: color-contrast[serious]×4
+axe(kk): 1 violation rule(s) total; in new/changed sections: none
+ok   axe: no WCAG A/AA violations in new/changed sections (kk)
+   all rules: color-contrast[serious]×4
+ok   320px: no horizontal overflow (scrollWidth 320/320, overflowing elements 0)
+ok   390px: no horizontal overflow (scrollWidth 390/390, overflowing elements 0)
+ok   768px: no horizontal overflow (scrollWidth 768/768, overflowing elements 0)
+ok   1024px: no horizontal overflow (scrollWidth 1024/1024, overflowing elements 0)
+ok   1440px: no horizontal overflow (scrollWidth 1440/1440, overflowing elements 0)
+ok   kk h1 translated
+ok   kk slogan
+ok   kk pricing: 5 000, no old tariffs
+ok   kk: no Russian function words left in page text
+perf {"dcl":83,"load":96,"cls":0,"nodes":1603} file KB 1017
+ok   load event < 3 s (96 ms, local file)
+ok   CLS < 0.1 (0)
+ok   DOM nodes < 3000 (1603)
+ok   no external network requests while loading
+ok   no page errors
+
+83 passed, 0 failed

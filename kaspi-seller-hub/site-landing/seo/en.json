@@ -1,0 +1,56 @@
+{
+  "title": "SaudaPulse: free orders and profit dashboard for Kaspi.kz sellers",
+  "description": "Free Chrome extension for Kaspi.kz sellers: orders from several stores in one window, waybills, stock, estimated profit, returns and a Telegram digest.",
+  "h1": "SaudaPulse: all your Kaspi.kz stores in one window",
+  "lead": "A free digital platform for small and medium businesses. An independent service: it is not a Kaspi.kz product and is not affiliated with Kaspi.kz.",
+  "sections": [
+    {
+      "h": "What it does",
+      "p": "A Chrome extension that currently works with Kaspi.kz stores: orders from several stores in one window, picking and waybills, stock, estimated profit and margin per order (commission is calculated at your own rate, so it is an estimate and not Kaspi data), returns, and a morning digest in Telegram. Other marketplaces are not supported yet. The extension is not yet published in the Chrome Web Store: the installation file is provided on request (Telegram @SaudaPulse)."
+    },
+    {
+      "h": "Cost and model",
+      "list": [
+        "All released features are free: there are no paid plans, trial periods or commercial limits on the number of connected stores. Technical limits that protect the service do exist.",
+        "An optional «Support the project» subscription (5,000 ₸ per month) switches ads off; features do not change. Payment acceptance is not enabled yet.",
+        "A single unobtrusive sponsor banner marked «Ad»; the ad system is prepared but not enabled yet.",
+        "We do not sell your business data."
+      ]
+    },
+    {
+      "h": "Data",
+      "p": "The extension processes orders, buyer data and cost prices in your browser and does not send buyers' names, phone numbers, addresses or purchase prices to our server. The Kaspi API token is stored encrypted (AES-GCM) and is sent only to kaspi.kz, except when you move it to a phone or use the file or QR for a packer. The server receives account data and usage and error statistics, plus, when those features are on, the price list (a secret public link), the Telegram summary and phone-version data. We do not promise absolute security."
+    },
+    {
+      "h": "Free tools",
+      "p": "Free calculators and templates for marketplace sellers (margin, break-even, price tags, barcodes, QR codes, Excel checks, PDF merger, ABC analysis) run in your browser."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is SaudaPulse free?",
+      "a": "All released features are free. An optional subscription only switches the sponsor banner off; payment acceptance is not enabled yet."
+    },
+    {
+      "q": "Does SaudaPulse belong to Kaspi.kz?",
+      "a": "No. It is an independent service and is not a Kaspi.kz product or affiliated with Kaspi.kz."
+    },
+    {
+      "q": "Which marketplaces are supported?",
+      "a": "Currently Kaspi.kz stores only. Other marketplaces are not supported yet."
+    },
+    {
+      "q": "Where is my data processed?",
+      "a": "Orders, buyer data and cost prices are processed in your browser. Buyer names, phone numbers, addresses and purchase prices are not sent to our server."
+    }
+  ],
+  "ui": {
+    "tools": "Free seller tools",
+    "offer": "Public offer (Russian)",
+    "privacy": "Privacy policy (Russian)",
+    "contact": "Support: support@saudapulse.kz · Telegram @SaudaPulse",
+    "faq": "Frequently asked questions",
+    "home": "SaudaPulse",
+    "russianNote": "The legal documents are available in Russian."
+  }
+}

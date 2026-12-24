@@ -20,6 +20,11 @@ import { kzParts, dayKey, KZ_TIME_ZONE } from './utils.js';
 export const LANGS = Object.freeze({
   ru: { intl: 'ru-RU', numberFallback: 'ru-RU', label: 'RU' },
   kk: { intl: 'kk-KZ', numberFallback: 'ru-RU', label: 'KZ' },
+  en: { intl: 'en-US', numberFallback: 'en-US', label: 'EN' },
+  zh: { intl: 'zh-CN', numberFallback: 'en-US', label: '中文' },
+  hi: { intl: 'hi-IN', numberFallback: 'en-US', label: 'हिं' },
+  es: { intl: 'es-ES', numberFallback: 'es-ES', label: 'ES' },
+  fr: { intl: 'fr-FR', numberFallback: 'fr-FR', label: 'FR' },
 });
 
 /**
@@ -55,7 +60,7 @@ async function loadDict(l) {
 
 /**
  * Load the language saved in settings (or the one given).
- * @param {'ru'|'kk'} [forced]
+ * @param {'ru'|'kk'|'en'|'zh'|'hi'|'es'|'fr'} [forced]
  */
 export async function initI18n(forced) {
   const l = forced ?? (await getSettings()).lang;
@@ -124,9 +129,12 @@ const nf = (opts) => new Intl.NumberFormat(intlLocale(), opts);
 export const formatNumber = (n, digits = 0) =>
   n == null || !Number.isFinite(n) ? '—' : nf({ maximumFractionDigits: digits }).format(n);
 
-/** 12 345 ₸ */
-export const formatMoney = (n) =>
-  n == null || !Number.isFinite(n) ? '—' : nf({ style: 'currency', currency: 'KZT', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(n);
+/** 12 345 ₸ — whole tenge; an amount with tiyn keeps them (12 345,50 ₸) so a shown profit is never rounded away from the exported figure (Stage 10). */
+export const formatMoney = (n) => {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const tiyn = Math.abs(Math.round(n * 100)) % 100 !== 0;
+  return nf({ style: 'currency', currency: 'KZT', currencyDisplay: 'narrowSymbol', minimumFractionDigits: tiyn ? 2 : 0, maximumFractionDigits: tiyn ? 2 : 0 }).format(n);
+};
 
 /** Compact money for chart axes: 1,2 млн ₸ / 1,2 млн ₸ (kk: мың, млн, млрд) */
 export function formatMoneyCompact(n) {

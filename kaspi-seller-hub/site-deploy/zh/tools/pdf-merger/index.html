@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>发货单 PDF 合并工具 — SaudaPulse</title>
+<meta name="description" content="直接在浏览器中把多个 PDF（发货单、标签）合并为一个文件。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://saudapulse.kz/zh/tools/pdf-merger/">
+<link rel="alternate" hreflang="ru-KZ" href="https://saudapulse.kz/tools/pdf-merger/">
+<link rel="alternate" hreflang="kk-KZ" href="https://saudapulse.kz/kk/tools/pdf-merger/">
+<link rel="alternate" hreflang="en" href="https://saudapulse.kz/en/tools/pdf-merger/">
+<link rel="alternate" hreflang="zh-Hans" href="https://saudapulse.kz/zh/tools/pdf-merger/">
+<link rel="alternate" hreflang="hi" href="https://saudapulse.kz/hi/tools/pdf-merger/">
+<link rel="alternate" hreflang="es" href="https://saudapulse.kz/es/tools/pdf-merger/">
+<link rel="alternate" hreflang="fr" href="https://saudapulse.kz/fr/tools/pdf-merger/">
+<link rel="alternate" hreflang="x-default" href="https://saudapulse.kz/en/tools/pdf-merger/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SaudaPulse">
+<meta property="og:title" content="发货单 PDF 合并工具 — SaudaPulse">
+<meta property="og:description" content="直接在浏览器中把多个 PDF（发货单、标签）合并为一个文件。">
+<meta property="og:url" content="https://saudapulse.kz/zh/tools/pdf-merger/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ru_KZ">
+<meta property="og:locale:alternate" content="kk_KZ">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://saudapulse.kz/zh/tools/pdf-merger/#app","name":"发货单 PDF 合并工具","description":"直接在浏览器中把多个 PDF（发货单、标签）合并为一个文件。","url":"https://saudapulse.kz/zh/tools/pdf-merger/","inLanguage":"zh-Hans","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"},"dateModified":"2026-11-29","publisher":{"@type":"Organization","name":"SaudaPulse","url":"https://saudapulse.kz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SaudaPulse","item":"https://saudapulse.kz/"},{"@type":"ListItem","position":2,"name":"SaudaPulse 免费计算器","item":"https://saudapulse.kz/zh/tools/"},{"@type":"ListItem","position":3,"name":"发货单 PDF 合并工具","item":"https://saudapulse.kz/zh/tools/pdf-merger/"}]}]}</script>
+<link rel="stylesheet" href="/tools/_core/tools.css"></head>
+<body data-tool="pdf-merger"><div id="app"><header class="top"><a class="brand" href="/">SaudaPulse</a><nav><a href="/zh/tools/">全部计算器</a> · <a href="/tools/pdf-merger/" hreflang="ru" lang="ru">Русский</a> · <a href="/kk/tools/pdf-merger/" hreflang="kk" lang="kk">Қазақша</a> · <a href="/en/tools/pdf-merger/" hreflang="en" lang="en">English</a> · <a href="/hi/tools/pdf-merger/" hreflang="hi" lang="hi">हिन्दी</a> · <a href="/es/tools/pdf-merger/" hreflang="es" lang="es">Español</a> · <a href="/fr/tools/pdf-merger/" hreflang="fr" lang="fr">Français</a></nav></header><main><h1>发货单 PDF 合并工具</h1><p class="lead">直接在浏览器中把多个 PDF（发货单、标签）合并为一个文件。</p><section id="pdf-app"><h2>原始数据</h2><label for="pdf-input">选择 PDF 文件（可多选）</label><input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple><ul id="pdf-list" class="files"></ul><div class="actions"><button type="button" id="pdf-merge" disabled>合并</button><button type="button" id="pdf-clear" class="secondary" disabled>清空</button></div><p id="pdf-msg" class="muted" aria-live="polite"></p><div id="pdf-out"></div></section><p class="muted privacy">文件不会离开您的浏览器：不会上传到服务器，也不会被保存。关闭标签页，数据即消失。</p><nav class="related" aria-labelledby="related-h"><h2 id="related-h">相关计算器</h2><ul><li><a href="/zh/tools/barcode-generator/">条形码生成器</a></li><li><a href="/zh/tools/price-tag-generator/">价签生成器</a></li><li><a href="/zh/tools/warehouse-template/">仓库库存管理模板（Excel）</a></li><li><a href="/zh/tools/excel-validator/">商品 Excel 文件检查工具</a></li></ul></nav><footer class="citation"><p><strong>来源:</strong> 文件使用 pdf-lib 1.17.1 库（MIT）在您浏览器的内存中合并；不会向服务器上传任何内容。源文件的元数据不会被复制。</p><p><strong>更新于:</strong> <time datetime="2026-11-29">2026-11-29</time></p></footer><aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">用您自己的订单来计算，而不是手算</h2><p>SaudaPulse 是面向中小企业的免费数字平台。目前仅支持 Kaspi.kz。</p><a class="button" href="/" data-cta>免费安装</a><p><a href="/trust/">我们如何处理您的数据</a></p></aside></main></div><noscript><p>JavaScript</p></noscript><script src="/tools/_vendor/pdf-lib.min.js"></script><script type="module" src="/tools/_core/boot.js"></script></body>
+</html>

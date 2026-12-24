@@ -15,6 +15,7 @@ export const KEYS = Object.freeze({
   registry: 'ksh.registry', // session
   printQueue: 'ksh.printQueue', // session
   apiTokens: 'ksh.apiTokens', // { [shopId]: token } — never sent to extension pages
+  marketTokens: 'ksh.marketTokens', // { [shopId]: token } of non-Kaspi platforms; kept apart so Kaspi code never sees them
   apiEntries: 'ksh.apiEntries', // legacy: order contents now live in the snapshots; removed on update
   costs: 'ksh.costs', // { [sku]: cost price in ₸ } — written by the worker only
   deadlineNotified: 'ksh.deadlineNotified', // session: order keys already warned about
@@ -27,7 +28,7 @@ export const KEYS = Object.freeze({
 });
 
 /**
- * @typedef {'ru'|'kk'} Lang
+ * @typedef {'ru'|'kk'|'en'|'zh'|'hi'|'es'|'fr'} Lang
  * @typedef {{ id:string, name:string, alias?:string, color:string, enabled:boolean, origin?:string, lastSeen?:number }} StoreConfig
  * @typedef {{
  *   lang: Lang,
@@ -61,11 +62,11 @@ export const DEFAULT_SETTINGS = Object.freeze({
   lang: 'ru',
   theme: 'system',
   chatPollSec: 30,
-  notifications: { newOrders: true, newMessages: true, returns: false, deadlines: true },
+  notifications: { newOrders: true, newMessages: true, returns: false, deadlines: true, quality: true },
   // acceptHours is the seller's own target: Kaspi publishes no fixed acceptance limit.
   deadlines: { acceptHours: 2, warnHours: 2 },
   // Kaspi commission in % — by product category, else the default. null = not set.
-  profit: { defaultCommission: null, byCategory: {} },
+  profit: { defaultCommission: null, byCategory: {}, defaultDelivery: null },   // defaultDelivery: seller's own delivery cost per order when the API does not say (Stage 10); null = unknown
   // waybills: original | label (thermal printer, labelW×labelH mm) | a4 | a4x4 — dashboard/print-layout.js
   print: { paper: 'original', labelW: 100, labelH: 150 },
   // «Только чтение»: nothing is changed in Kaspi (no accept / pack / card upload / price list)
@@ -482,6 +483,23 @@ export const setApiTokens = (v) =>
     const enc = {};
     for (const [shopId, tok] of Object.entries(v || {})) if (tok) enc[shopId] = isEncrypted(tok) ? tok : await encryptToken(shopId, tok);
     await write(local, KEYS.apiTokens, enc);
+  });
+
+/** Tokens of custom (non-Kaspi) marketplaces: encrypted like apiTokens, separate key. */
+export async function getMarketTokens() {
+  const raw = await read(local, KEYS.marketTokens, {});
+  const out = {};
+  for (const [shopId, v] of Object.entries(raw || {})) {
+    const tok = v && (await decryptToken(shopId, v));
+    if (tok) out[shopId] = tok;
+  }
+  return out;
+}
+export const setMarketTokens = (v) =>
+  tokenSerial(async () => {
+    const enc = {};
+    for (const [shopId, tok] of Object.entries(v || {})) if (tok) enc[shopId] = isEncrypted(tok) ? tok : await encryptToken(shopId, tok);
+    await write(local, KEYS.marketTokens, enc);
   });
 
 export const getCosts = () => read(local, KEYS.costs, {});

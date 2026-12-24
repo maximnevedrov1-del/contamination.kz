@@ -1,0 +1,134 @@
+# Stage 13 T-055: privilege enumeration on synthetic DB (tests/sql/stub.sql + 001..040 as in run.sh), then + grants.sql. query copied below
+## query
+\pset format unaligned
+\pset tuples_only on
+select 'NO_RLS_TABLE', c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','p') and not c.relrowsecurity order by 2;
+select 'TABLE_GRANT', grantee, table_name, string_agg(privilege_type, ',' order by privilege_type) from information_schema.role_table_grants where table_schema='public' and grantee in ('anon','authenticated','PUBLIC') group by 2,3 order by 2,3;
+select 'COL_GRANT', grantee, table_name, privilege_type, count(*) from information_schema.column_privileges where table_schema='public' and grantee in ('anon','authenticated') group by 2,3,4 order by 2,3;
+select 'FN_EXEC', r.rolname, p.proname, case when p.prosecdef then 'DEFINER' else 'invoker' end, coalesce(array_to_string(p.proconfig,';'),'NO_SEARCH_PATH')
+ from pg_proc p join pg_namespace n on n.oid=p.pronamespace cross join (values ('anon'),('authenticated')) r(rolname)
+ where n.nspname='public' and has_function_privilege(r.rolname, p.oid, 'EXECUTE') order by 2,3;
+select 'DEFINER_NO_PATH', p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef and (p.proconfig is null or not exists (select 1 from unnest(p.proconfig) x where x like 'search_path=%')) order by 2;
+select 'POLICY', tablename, policyname, cmd, array_to_string(roles,','), left(coalesce(qual,''),80) from pg_policies where schemaname in ('public','storage') order by 2,3;
+## A: migrations only
+TABLE_GRANT|authenticated|accounts|SELECT
+COL_GRANT|authenticated|accounts|SELECT|32
+COL_GRANT|authenticated|invoices|SELECT|13
+COL_GRANT|authenticated|referral_events|SELECT|5
+FN_EXEC|anon|get_service_status|DEFINER|search_path=public
+FN_EXEC|anon|health|invoker|search_path=public
+FN_EXEC|authenticated|accept_terms|DEFINER|search_path=public
+FN_EXEC|authenticated|accounts_set_referral_code|invoker|search_path=public
+FN_EXEC|authenticated|ad_track|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_accounts|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_config|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_daily|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_export|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_list|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_report|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_save|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_set_status|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ad_stats|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_bot_questions|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_cancel_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_client_errors|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_confirm_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_delete_account|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_delete_feature_flag|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_fail_storage_cleanup|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_faq|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_faq_delete|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_faq_save|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_funnel_events|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_get_config|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_get_system_banner|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_grant_days|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_growth_settings|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_health|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_insights|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_invoices|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_list_feature_flags|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_list_storage_cleanups|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ops_settings|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_payment_events|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_purge_expired|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_resolve_payment_event|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_resolve_storage_cleanup|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_set_feature_flag|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_set_status|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_set_supporter_payments|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_set_system_banner|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_support_config|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_support_record|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_support_summary|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ticket_reply|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ticket_tg|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_tickets|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_update_config|DEFINER|search_path=public
+FN_EXEC|authenticated|admin_ux_summary|DEFINER|search_path=public
+FN_EXEC|authenticated|alert_create|DEFINER|search_path=public
+FN_EXEC|authenticated|apply_referral_code|DEFINER|search_path=public
+FN_EXEC|authenticated|billing_price|DEFINER|search_path=public
+FN_EXEC|authenticated|can_write_feed|DEFINER|search_path=public
+FN_EXEC|authenticated|cancel_flow|DEFINER|search_path=public
+FN_EXEC|authenticated|cancel_my_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|cancel_supporter|DEFINER|search_path=public
+FN_EXEC|authenticated|create_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|create_supporter_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|digest_report|DEFINER|search_path=public
+FN_EXEC|authenticated|ensure_price_feed|DEFINER|search_path=public
+FN_EXEC|authenticated|ensure_renewal_invoice|DEFINER|search_path=public
+FN_EXEC|authenticated|feedback_due|DEFINER|search_path=public
+FN_EXEC|authenticated|feedback_submit|DEFINER|search_path=public
+FN_EXEC|authenticated|get_ads|DEFINER|search_path=public
+FN_EXEC|authenticated|get_entitlements|DEFINER|search_path=public
+FN_EXEC|authenticated|get_license|DEFINER|search_path=public
+FN_EXEC|authenticated|get_service_status|DEFINER|search_path=public
+FN_EXEC|authenticated|get_support_state|DEFINER|search_path=public
+FN_EXEC|authenticated|health|invoker|search_path=public
+FN_EXEC|authenticated|health_report|DEFINER|search_path=public
+FN_EXEC|authenticated|is_admin|DEFINER|search_path=public
+FN_EXEC|authenticated|my_referral|DEFINER|search_path=public
+FN_EXEC|authenticated|my_tickets|DEFINER|search_path=public
+FN_EXEC|authenticated|referral_code_check|DEFINER|search_path=public
+FN_EXEC|authenticated|referral_register_device|DEFINER|search_path=public
+FN_EXEC|authenticated|report_client_error|DEFINER|search_path=public
+FN_EXEC|authenticated|request_store_addon|DEFINER|search_path=public
+FN_EXEC|authenticated|resume_subscription|DEFINER|search_path=public
+FN_EXEC|authenticated|resume_supporter|DEFINER|search_path=public
+FN_EXEC|authenticated|set_my_lang|DEFINER|search_path=public
+FN_EXEC|authenticated|set_my_phone|DEFINER|search_path=public
+FN_EXEC|authenticated|start_trial_boost|DEFINER|search_path=public
+FN_EXEC|authenticated|team_check|DEFINER|search_path=public
+FN_EXEC|authenticated|team_invite|DEFINER|search_path=public
+FN_EXEC|authenticated|team_join|DEFINER|search_path=public
+FN_EXEC|authenticated|team_list|DEFINER|search_path=public
+FN_EXEC|authenticated|team_remove|DEFINER|search_path=public
+FN_EXEC|authenticated|team_set_enabled|DEFINER|search_path=public
+FN_EXEC|authenticated|team_update|DEFINER|search_path=public
+FN_EXEC|authenticated|tg_link_create|DEFINER|search_path=public
+FN_EXEC|authenticated|tg_settings|DEFINER|search_path=public
+FN_EXEC|authenticated|tg_status|DEFINER|search_path=public
+FN_EXEC|authenticated|tg_unlink|DEFINER|search_path=public
+FN_EXEC|authenticated|ticket_close|DEFINER|search_path=public
+FN_EXEC|authenticated|ticket_create|DEFINER|search_path=public
+FN_EXEC|authenticated|ticket_seen|DEFINER|search_path=public
+FN_EXEC|authenticated|track_funnel_event|DEFINER|search_path=public
+FN_EXEC|authenticated|track_ux_event|DEFINER|search_path=public
+FN_EXEC|authenticated|track_ux_events|DEFINER|search_path=public
+FN_EXEC|authenticated|upgrade_quote|DEFINER|search_path=public
+FN_EXEC|authenticated|usage_report|DEFINER|search_path=public
+POLICY|accounts|accounts_read_own|SELECT|authenticated|(user_id = ( SELECT auth.uid() AS uid))
+POLICY|invoices|invoices_read_own|SELECT|authenticated|(user_id = ( SELECT auth.uid() AS uid))
+POLICY|objects|pricelists admin delete|DELETE|authenticated|((bucket_id = 'pricelists'::text) AND is_admin())
+POLICY|objects|pricelists admin select|SELECT|authenticated|((bucket_id = 'pricelists'::text) AND is_admin())
+POLICY|objects|pricelists delete own|DELETE|authenticated|((bucket_id = 'pricelists'::text) AND can_write_feed(name))
+POLICY|objects|pricelists insert own|INSERT|authenticated|
+POLICY|objects|pricelists select own|SELECT|authenticated|((bucket_id = 'pricelists'::text) AND can_write_feed(name))
+POLICY|objects|pricelists update own|UPDATE|authenticated|((bucket_id = 'pricelists'::text) AND can_write_feed(name))
+POLICY|pending_storage_cleanups|pending_storage_cleanups admin|ALL|authenticated|is_admin()
+POLICY|referral_events|referral_events_sponsor_select|SELECT|authenticated|(sponsor_id = auth.uid())
+## diff A vs A+grants.sql
+9d8
+< FN_EXEC|authenticated|accounts_set_referral_code|invoker|search_path=public
+(no NO_RLS_TABLE rows = every public table has RLS; no DEFINER_NO_PATH rows = every SECURITY DEFINER function pins search_path)

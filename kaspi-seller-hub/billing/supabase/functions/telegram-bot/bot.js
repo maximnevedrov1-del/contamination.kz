@@ -2,10 +2,14 @@
  * SaudaPulse — the seller's Telegram bot (Supabase Edge Function, also runs in Node for tests).
  *
  * Routes (POST):
- *   …/telegram-bot/webhook  Telegram updates: /start <token> links the chat, /stop unlinks;
+ *   …/telegram-bot/webhook  Telegram updates: /start <token> links the chat, /stop unlinks, /phone and the
+ *                           «share my number» contact confirm the payer phone (031_phone_verified.sql);
  *                           checked with the X-Telegram-Bot-Api-Secret-Token header.
  *   …/telegram-bot/alert    from the extension with the SELLER's token: «order at risk» right now
  *                           (the database decides whether to send: linked, alerts on, once per order).
+ *   …/telegram-bot/ticket-reply  from the admin page with the ADMIN's token: the answer to a support ticket goes
+ *                           to the client's Telegram too (admin_ticket_tg checks is_admin).
+ *   …/telegram-bot/setup    owner, X-Bot-Key: sets the chat menu button to the Mini App (env MINIAPP_URL = https://…/app) or resets it.
  *   …/telegram-bot/run      scheduled at 09:00 Almaty with X-Bot-Key: morning digest, «6 days away»,
  *                           grace reminders, win-back at 30 / 60 days.
  * The bot reaches the database only through the bot_* functions: EXECUTE on them is granted to
@@ -14,6 +18,7 @@
  * Messages are plain text (no HTML/Markdown parsing).
  *
  * Environment: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (all set by Supabase), BOT_TOKEN (@BotFather),
+ * MINIAPP_URL (optional, https: the phone app /app opened inside Telegram; unset = buttons as before),
  * BOT_KEY (admin page → «Состояние» → «Ключ бота»), WEBHOOK_SECRET (any long random string).
  */
 
@@ -21,6 +26,11 @@ const money = (n) => new Intl.NumberFormat('ru-RU').format(Math.round(Number(n) 
 const plural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many; };
 const ddmm = (day) => { const [, m, d] = String(day).split('-'); return `${d}.${m}`; };
 const hhmmAlmaty = (iso) => new Date(new Date(iso).getTime() + 5 * 3600000).toISOString().slice(11, 16);
+/** Part of the day by Kazakhstan time (UTC+5) at send time: 04–11 morning, 12–17 day, otherwise evening. */
+export const dayPart = (now = new Date()) => {
+  const h = new Date(new Date(now).getTime() + 5 * 3600000).getUTCHours();
+  return h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'day' : 'evening';
+};
 
 /**
  * Every text the bot sends, in the client's interface language (accounts.lang, 029_client_language.sql).
@@ -31,7 +41,9 @@ export const TEXTS = {
   ru: {
     btnOrders: '📦 Посмотреть заказы',
     btnSupport: '💬 Поддержка',
-    hello: (name) => `☀️ Доброе утро${name ? `, ${name}` : ''}!`,
+    btnApp: '📱 Открыть приложение',
+    appHint: 'SaudaPulse прямо в Telegram: заказы, магазины, сканер упаковки. Нажмите кнопку ниже.',
+    hello: (name, part = 'morning') => `${{ morning: '☀️ Доброе утро', day: '🌤 Добрый день', evening: '🌙 Добрый вечер' }[part]}${name ? `, ${name}` : ''}!`,
     summary: (dm) => `📊 Сводка по вашим магазинам за вчера (${dm}):`,
     ordered: (n, sum) => `📦 Заказов оформлено: ${n} (на сумму ${sum})`,
     shipped: (n) => `🚚 Успешно отправлено: ${n}`,
@@ -54,12 +66,42 @@ export const TEXTS = {
     linked: (shops) => `✅ Уведомления успешно подключены${shops.length ? ` для ${shops.length > 1 ? 'магазинов' : 'магазина'} ${shops.join(', ')}` : ''}!\n\nКаждое утро в 09:00 — сводка за вчера, а если заказ под угрозой просрочки — сразу сообщение. Отключить: /stop`,
     unlinked: 'Уведомления отключены. Подключить снова: SaudaPulse → Настройки → «Подключить Telegram».',
     help: 'Это бот уведомлений SaudaPulse. Чтобы подключить его, откройте SaudaPulse → Настройки → «Подключить Telegram».',
-    linkedHelp: '✅ Уведомления подключены: каждое утро в 09:00 — сводка за вчера, а если заказ под угрозой просрочки — сразу сообщение. Отключить: /stop',
+    linkedHelp: '✅ Уведомления подключены: каждое утро в 09:00 — сводка за вчера, а если заказ под угрозой просрочки — сразу сообщение. Подтвердить номер для оплаты: /phone. Отключить: /stop',
+    btnSharePhone: '📱 Поделиться номером',
+    askPhone: 'Подтвердите номер телефона, с которого платите за SaudaPulse: нажмите кнопку «📱 Поделиться номером» внизу. Тогда оплата по этому номеру будет засчитываться автоматически, без ожидания.',
+    phoneOk: (ph) => `✅ Номер ${ph} подтверждён. Оплата с него будет засчитываться автоматически.`,
+    phoneNotOwn: 'Можно подтвердить только свой номер — нажмите кнопку «📱 Поделиться номером», а не отправляйте чужой контакт.',
+    phoneBad: 'Этот номер не похож на казахстанский мобильный. Платить можно и так — счёт подтвердят вручную.',
+    phoneNotLinked: 'Сначала подключите бота: SaudaPulse → Настройки → «Подключить Telegram».',
+    // support in the bot (032_support_bot.sql): menu of topics, answers from the base, «Написать в поддержку»
+    topics: { connect: '🔌 Подключение', orders: '📦 Заказы и сводка', print: '🖨 Печать', payment: '💳 Оплата', goods: '🏷 Товары и склад', bot: '🤖 Telegram-бот' },
+    btnWrite: '✍️ Написать в поддержку',
+    btnMenu: '📋 Меню',
+    btnBack: '⬅️ Назад',
+    btnYes: '👍 Помогло',
+    btnNo: '👎 Не помогло',
+    btnCancel: '❌ Отмена',
+    menuIntro: 'Чем помочь? Выберите тему или напишите вопрос своими словами.',
+    hi: 'Здравствуйте! 👋',
+    pickQuestion: 'Выберите вопрос:',
+    wasHelpful: 'Помог ответ?',
+    noAnswer: 'Не нашёл готового ответа 🤔 Выберите тему ниже или нажмите «✍️ Написать в поддержку» — ответим здесь.',
+    thanks: 'Отлично, рад помочь! 🙌 Если будут вопросы — пишите.',
+    welcome: 'Пожалуйста! Если будут вопросы — пишите 🙌',
+    sorry: 'Жаль, что не помогло. Нажмите «✍️ Написать в поддержку» — ответим лично.',
+    askTicket: 'Опишите вопрос одним сообщением — передам в поддержку. Ответ придёт сюда и в SaudaPulse («Помощь»).',
+    ticketOk: (id) => `✅ Вопрос №${id} передан в поддержку. Ответим здесь, обычно в течение пары часов в рабочее время.`,
+    ticketLimit: 'Слишком много обращений за короткое время. Попробуйте позже.',
+    ticketNotLinked: (url) => `Чтобы написать в поддержку отсюда, подключите бота: SaudaPulse → Настройки → «Подключить Telegram».${url ? `\n\nИли напишите нам: ${url}` : ''}`,
+    ticketCancelled: 'Хорошо, отменил.',
+    ticketReply: (id, reply) => `💬 Ответ поддержки на вопрос №${id}:\n\n${reply}`,
   },
   kk: {
     btnOrders: '📦 Тапсырыстарды көру',
     btnSupport: '💬 Қолдау',
-    hello: (name) => `☀️ Қайырлы таң${name ? `, ${name}` : ''}!`,
+    btnApp: '📱 Қолданбаны ашу',
+    appHint: 'SaudaPulse тікелей Telegram ішінде: тапсырыстар, дүкендер, қаптау сканері. Төмендегі батырманы басыңыз.',
+    hello: (name, part = 'morning') => `${{ morning: '☀️ Қайырлы таң', day: '🌤 Қайырлы күн', evening: '🌙 Қайырлы кеш' }[part]}${name ? `, ${name}` : ''}!`,
     summary: (dm) => `📊 Дүкендеріңіз бойынша кешегі қорытынды (${dm}):`,
     ordered: (n, sum) => `📦 Рәсімделген тапсырыстар: ${n} (сомасы ${sum})`,
     shipped: (n) => `🚚 Сәтті жөнелтілді: ${n}`,
@@ -82,22 +124,58 @@ export const TEXTS = {
     linked: (shops) => `✅ Хабарламалар сәтті қосылды${shops.length ? ` (${shops.length > 1 ? 'дүкендер' : 'дүкен'}: ${shops.join(', ')})` : ''}!\n\nКүн сайын таңғы 09:00-де — кешегі қорытынды, ал тапсырыс мерзімі өтіп кету қаупінде болса — бірден хабарлама. Өшіру: /stop`,
     unlinked: 'Хабарламалар өшірілді. Қайта қосу: SaudaPulse → Баптаулар → «Telegram қосу».',
     help: 'Бұл — SaudaPulse хабарламалар боты. Қосу үшін SaudaPulse → Баптаулар → «Telegram қосу» ашыңыз.',
-    linkedHelp: '✅ Хабарламалар қосулы: күн сайын таңғы 09:00-де — кешегі қорытынды, ал тапсырыс мерзімі өтіп кету қаупінде болса — бірден хабарлама. Өшіру: /stop',
+    linkedHelp: '✅ Хабарламалар қосулы: күн сайын таңғы 09:00-де — кешегі қорытынды, ал тапсырыс мерзімі өтіп кету қаупінде болса — бірден хабарлама. Төлем нөмірін растау: /phone. Өшіру: /stop',
+    btnSharePhone: '📱 Нөмірмен бөлісу',
+    askPhone: 'SaudaPulse үшін төлейтін телефон нөміріңізді растаңыз: төмендегі «📱 Нөмірмен бөлісу» батырмасын басыңыз. Сонда осы нөмірден төлем күтпестен автоматты түрде есептеледі.',
+    phoneOk: (ph) => `✅ ${ph} нөмірі расталды. Осы нөмірден төлем автоматты түрде есептеледі.`,
+    phoneNotOwn: 'Тек өз нөміріңізді растай аласыз — басқа біреудің контактісін жібермей, «📱 Нөмірмен бөлісу» батырмасын басыңыз.',
+    phoneBad: 'Бұл нөмір қазақстандық ұялы нөмірге ұқсамайды. Бәрібір төлей беруге болады — шотты қолмен растайды.',
+    phoneNotLinked: 'Алдымен ботты қосыңыз: SaudaPulse → Баптаулар → «Telegram қосу».',
+    topics: { connect: '🔌 Қосу', orders: '📦 Тапсырыстар мен қорытынды', print: '🖨 Басып шығару', payment: '💳 Төлем', goods: '🏷 Тауарлар мен қойма', bot: '🤖 Telegram-бот' },
+    btnWrite: '✍️ Қолдауға жазу',
+    btnMenu: '📋 Мәзір',
+    btnBack: '⬅️ Артқа',
+    btnYes: '👍 Көмектесті',
+    btnNo: '👎 Көмектеспеді',
+    btnCancel: '❌ Болдырмау',
+    menuIntro: 'Немен көмектесейін? Тақырыпты таңдаңыз немесе сұрағыңызды өз сөзіңізбен жазыңыз.',
+    hi: 'Сәлеметсіз бе! 👋',
+    pickQuestion: 'Сұрақты таңдаңыз:',
+    wasHelpful: 'Жауап көмектесті ме?',
+    noAnswer: 'Дайын жауап таппадым 🤔 Төменнен тақырыпты таңдаңыз немесе «✍️ Қолдауға жазу» батырмасын басыңыз — осында жауап береміз.',
+    thanks: 'Тамаша, көмектескеніме қуаныштымын! 🙌 Сұрақ болса — жазыңыз.',
+    welcome: 'Оқасы жоқ! Сұрақ болса — жазыңыз 🙌',
+    sorry: 'Көмектеспегені өкінішті. «✍️ Қолдауға жазу» батырмасын басыңыз — жеке жауап береміз.',
+    askTicket: 'Сұрағыңызды бір хабарламамен сипаттаңыз — қолдауға жіберемін. Жауап осында және SaudaPulse-ке («Көмек») келеді.',
+    ticketOk: (id) => `✅ №${id} сұрақ қолдауға жіберілді. Осында жауап береміз, әдетте жұмыс уақытында бірнеше сағат ішінде.`,
+    ticketLimit: 'Қысқа уақытта өтініш тым көп. Кейінірек қайталаңыз.',
+    ticketNotLinked: (url) => `Осы жерден қолдауға жазу үшін ботты қосыңыз: SaudaPulse → Баптаулар → «Telegram қосу».${url ? `\n\nНемесе бізге жазыңыз: ${url}` : ''}`,
+    ticketCancelled: 'Жарайды, болдырмадым.',
+    ticketReply: (id, reply) => `💬 №${id} сұраққа қолдау жауабы:\n\n${reply}`,
   },
 };
 export const langOf = (l) => (l === 'kk' ? 'kk' : 'ru');
 const T = (lang) => TEXTS[langOf(lang)];
 
 /** Inline buttons: [📦 Посмотреть заказы] [💬 Поддержка] — only those with an https link. */
-export function buttons({ app_url, support_url }, route = 'orders', lang = 'ru') {
+export function buttons({ app_url, support_url }, route = 'orders', lang = 'ru', miniapp = '') {
   const row = [];
-  if (app_url) row.push({ text: T(lang).btnOrders, url: `${app_url.replace(/\/$/, '')}/open#${route}` });
+  // Mini App (MINIAPP_URL, https only): the button opens the phone app inside Telegram; otherwise the /open help page
+  if (miniapp) row.push({ text: T(lang).btnOrders, web_app: { url: miniapp } });
+  else if (app_url) row.push({ text: T(lang).btnOrders, url: `${app_url.replace(/\/$/, '')}/open#${route}` });
   if (support_url) row.push({ text: T(lang).btnSupport, url: support_url });
   return row.length ? { inline_keyboard: [row] } : undefined;
 }
 
+/** The Mini App address from the environment, only if it is a plain https URL; otherwise '' (the bot behaves as before). */
+export const miniAppUrl = (env) => { try { const u = new URL(String(env?.MINIAPP_URL || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; } };
+
+/** Reply keyboard with Telegram's own «share my number» button (request_contact: the user's number, verified by Telegram). */
+export const phoneKeyboard = (lang = 'ru') => ({ keyboard: [[{ text: T(lang).btnSharePhone, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true });
+const fmtPhone = (p) => { const d = String(p || ''); return /^77\d{9}$/.test(d) ? `+7 ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : d; };
+
 /** Text of each message kind, in `lang` ('ru' | 'kk'). */
-export function format(item, lang = 'ru') {
+export function format(item, lang = 'ru', now = new Date()) {
   const t = T(lang);
   const d = item.data || {};
   if (item.kind === 'morning') {
@@ -105,7 +183,7 @@ export function format(item, lang = 'ru') {
     const risk = Array.isArray(s.at_risk) ? s.at_risk : [];
     const list = `${risk.slice(0, 5).map((r) => `№${r.code}${r.shop ? ` (${r.shop})` : ''}`).join(', ')}${risk.length > 5 ? '…' : ''}`;
     const lines = [
-      t.hello(d.name),
+      t.hello(d.name, dayPart(now)),
       t.summary(ddmm(d.day)),
       '',
       t.ordered(s.orders || 0, money(s.sum)),
@@ -181,7 +259,106 @@ async function rpc(env, fn, args, token, f = fetch) {
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
 const sameSecret = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && a.length >= 16 && [...a].reduce((x, ch, i) => x | (ch.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
 
-/** Telegram update → link / unlink / help. */
+
+/* ---------- support in the bot: the answer base (032_support_bot.sql) ---------- */
+export const TOPICS = ['connect', 'orders', 'print', 'payment', 'goods', 'bot'];
+/** Lower case, ё → е, letters and digits only, single spaces. */
+export const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const GREETING = new Set(('салем сәлем салам салем алейкум ассалаумағалейкум ассалаумалейкум ассалаумуалейкум сәлеметсіз сәлеметсиз салеметсиз '
+  + 'бе привет приветствую здравствуйте здраствуйте здрасте здравствуй добрый доброе утро день вечер қайырлы таң кеш күн hello hi hey ау').split(' '));
+const THANKS = new Set('спасибо спс благодарю рахмет рақмет ракмет рахмет рахмеет thanks thank you понятно ясно хорошо ок ok жарайды түсінікті'.split(' '));
+/** Only a greeting («Салем», «Добрый день!») / only thanks — not a question. */
+export const isGreeting = (text) => { const w = norm(text).split(' ').filter(Boolean); return w.length > 0 && w.length <= 4 && w.every((x) => GREETING.has(x)); };
+export const isThanks = (text) => { const w = norm(text).split(' ').filter(Boolean); return w.length > 0 && w.length <= 4 && w.every((x) => THANKS.has(x)); };
+
+/**
+ * The best answer for a free-text question, or null. A keyword is the START of a word: «токен» matches «токена».
+ * A keyword of several words matches when every one of them starts some word of the message, in any order
+ * («неверн токен» ← «пишет, что токен неверный»), and weighs as many points as it has words. The answer with the
+ * most points wins; ties → the first in the base order (sort, id).
+ */
+export function matchFaq(text, items) {
+  const words = norm(text).split(' ').filter(Boolean);
+  if (!words.length) return null;
+  const has = (w) => words.some((x) => x.startsWith(w));
+  let best = null;
+  let score = 0;
+  for (const it of items || []) {
+    let sc = 0;
+    for (const k of String(it.kw || '').split(',')) {
+      const kw = norm(k).split(' ').filter(Boolean);
+      if (kw.length && kw.every(has)) sc += kw.length;
+    }
+    if (sc > score) { best = it; score = sc; }
+  }
+  return best;
+}
+
+const kb = (rows) => ({ keyboard: rows.filter((r) => r.length).map((r) => r.map((b) => (typeof b === 'string' ? { text: b } : b))), resize_keyboard: true, is_persistent: true });
+const menuKb = (lang, app = '') => { const t = T(lang).topics; return kb([...(app ? [[{ text: T(lang).btnApp, web_app: { url: app } }]] : []), [t.connect, t.orders], [t.print, t.payment], [t.goods, t.bot], [T(lang).btnWrite]]); };
+const answerKb = (lang) => kb([[T(lang).btnYes, T(lang).btnNo], [T(lang).btnWrite, T(lang).btnMenu]]);
+/** Which button was pressed (in either language: the keyboard may be older than a language change). */
+const pressed = (text, key) => text === TEXTS.ru[key] || text === TEXTS.kk[key];
+const topicOf = (text) => TOPICS.find((k) => text === TEXTS.ru.topics[k] || text === TEXTS.kk.topics[k]);
+const q = (it, lang) => (lang === 'kk' ? it.q_kk : it.q_ru);
+const a = (it, lang) => (lang === 'kk' ? it.a_kk : it.a_ru);
+
+/** A message that is not a command: menu buttons, «Написать в поддержку», a question for the base. */
+async function support(env, f, { chat, text, lang, linked }) {
+  const t = T(lang);
+  const app = linked ? miniAppUrl(env) : ''; // the Mini App button only for linked sellers
+  const say = (body, reply_markup) => tg(env, 'sendMessage', { chat_id: chat, text: body, reply_markup, disable_web_page_preview: true }, f);
+  const call = (fn, args) => rpc(env, fn, { p_key: env.BOT_KEY, p_chat_id: chat, ...args }, null, f);
+  if (pressed(text, 'btnCancel')) {
+    if (linked) await call('bot_ticket_wait', { p_on: false }).catch(() => {});
+    return say(t.ticketCancelled, menuKb(lang, app));
+  }
+  // waiting for the question to support: this message is it (buttons above are not)
+  const isButton = pressed(text, 'btnWrite') || pressed(text, 'btnMenu') || pressed(text, 'btnBack') || pressed(text, 'btnYes') || pressed(text, 'btnNo') || topicOf(text);
+  if (linked && text && !isButton && !text.startsWith('/')) {
+    const r = await call('bot_ticket', { p_text: text }).catch((e) => console.warn('[telegram-bot] bot_ticket failed', String(e?.message || e).slice(0, 100)));
+    if (r?.ok) return say(t.ticketOk(r.id), menuKb(lang, app));
+    if (r?.error === 'ticket_limit') return say(t.ticketLimit, menuKb(lang, app));
+  }
+  // bot_faq(p_key) takes no chat: PostgREST matches functions by their argument names
+  const base = await rpc(env, 'bot_faq', { p_key: env.BOT_KEY }, null, f).catch((e) => {
+    console.warn('[telegram-bot] bot_faq failed', String(e?.message || e).slice(0, 100));
+    return null;
+  });
+  // the base is not there (migration 032 not applied, database down): the old short answer
+  if (!base) return say(linked ? t.linkedHelp : t.help);
+  const items = base.items || [];
+  if (pressed(text, 'btnWrite')) {
+    if (!linked) return say(t.ticketNotLinked(base.support_url), menuKb(lang, app));
+    await call('bot_ticket_wait', { p_on: true });
+    return say(t.askTicket, kb([[t.btnCancel]]));
+  }
+  if (pressed(text, 'btnYes') || pressed(text, 'btnNo')) {
+    const yes = pressed(text, 'btnYes');
+    await call('bot_feedback', { p_helped: yes }).catch(() => {});
+    return say(yes ? t.thanks : t.sorry, yes ? menuKb(lang, app) : kb([[t.btnWrite], [t.btnMenu]]));
+  }
+  const topic = topicOf(text);
+  if (topic) {
+    const list = items.filter((it) => it.topic === topic);
+    if (!list.length) return say(t.menuIntro, menuKb(lang, app));
+    return say(t.pickQuestion, kb([...list.map((it) => [q(it, lang)]), [t.btnBack]]));
+  }
+  if (!text || pressed(text, 'btnMenu') || pressed(text, 'btnBack') || /^\/(start|help|menu)(@\w+)?$/.test(text)) {
+    return say(text.startsWith('/') ? `${linked ? t.linkedHelp : t.help}\n\n${t.menuIntro}` : t.menuIntro, menuKb(lang, app));
+  }
+  if (isGreeting(text)) return say(`${t.hi} ${linked ? '' : `${t.help}\n\n`}${t.menuIntro}`, menuKb(lang, app));
+  if (isThanks(text)) return say(t.welcome, menuKb(lang, app));
+  // a question from the menu (exact text in either language) or in the seller's own words
+  const picked = items.find((it) => text === it.q_ru || text === it.q_kk);
+  const hit = picked || matchFaq(text, items);
+  await call('bot_ask', { p_lang: lang, p_text: text.slice(0, 500), p_faq: hit ? hit.id : null, p_source: picked ? 'menu' : 'text' })
+    .catch((e) => console.warn('[telegram-bot] bot_ask failed', String(e?.message || e).slice(0, 100)));
+  if (!hit) return say(t.noAnswer, menuKb(lang, app));
+  return say(`${a(hit, lang)}\n\n${t.wasHelpful}`, answerKb(lang));
+}
+
+/** Telegram update → link / unlink / phone / support. */
 async function webhook(update, env, f) {
   const msg = update.message;
   // the seller blocked the bot (or removed the chat)
@@ -200,17 +377,34 @@ async function webhook(update, env, f) {
     const shops = (r.shops || []).filter(Boolean);
     // linked now: the account's interface language
     const lang = (await langs(env, f, { chats: [chat] })).chats[String(chat)] || tgLang(msg);
-    return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).linked(shops), reply_markup: buttons(r, 'orders', lang) }, f);
+    await tg(env, 'sendMessage', { chat_id: chat, text: T(lang).linked(shops), reply_markup: buttons(r, 'orders', lang, miniAppUrl(env)) }, f);
+    return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).askPhone, reply_markup: phoneKeyboard(lang) }, f);
   }
   // still linked before /stop: the account's language; otherwise the Telegram app's
   const linkedLang = (await langs(env, f, { chats: [chat] })).chats[String(chat)];
   const lang = linkedLang || tgLang(msg);
+  // «Поделиться номером»: only the sender's OWN contact counts (a forwarded or picked contact has another user_id)
+  if (msg.contact) {
+    if (!linkedLang) return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).phoneNotLinked, reply_markup: { remove_keyboard: true } }, f);
+    if (!msg.from?.id || msg.contact.user_id !== msg.from.id) return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).phoneNotOwn, reply_markup: phoneKeyboard(lang) }, f);
+    const v = await rpc(env, 'bot_verify_phone', { p_key: env.BOT_KEY, p_chat_id: chat, p_phone: String(msg.contact.phone_number || '').slice(0, 32) }, null, f);
+    const out = v?.ok ? T(lang).phoneOk(fmtPhone(v.phone)) : v?.error === 'not_linked' ? T(lang).phoneNotLinked : T(lang).phoneBad;
+    return tg(env, 'sendMessage', { chat_id: chat, text: out, reply_markup: { remove_keyboard: true } }, f);
+  }
+  if (/^\/phone/.test(text)) {
+    if (!linkedLang) return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).phoneNotLinked }, f);
+    return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).askPhone, reply_markup: phoneKeyboard(lang) }, f);
+  }
+  if (/^\/app(@\w+)?$/.test(text) && miniAppUrl(env)) {
+    if (!linkedLang) return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).phoneNotLinked }, f);
+    return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).appHint, reply_markup: { inline_keyboard: [[{ text: T(lang).btnApp, web_app: { url: miniAppUrl(env) } }]] } }, f);
+  }
   if (/^\/stop/.test(text)) {
     await rpc(env, 'bot_unlink', { p_key: env.BOT_KEY, p_chat_id: chat, p_blocked: false }, null, f);
     return tg(env, 'sendMessage', { chat_id: chat, text: T(lang).unlinked }, f);
   }
-  // an already linked chat is told it works (not asked to connect again)
-  return tg(env, 'sendMessage', { chat_id: chat, text: linkedLang ? T(lang).linkedHelp : T(lang).help }, f);
+  // menu, answers from the base, «Написать в поддержку»
+  return support(env, f, { chat, text, lang, linked: !!linkedLang });
 }
 
 /**
@@ -272,7 +466,7 @@ async function send(env, f, pause, { chunk, budgetMs, now }) {
         continue;
       }
       const route = item.kind === 'morning' ? 'orders' : item.kind === 'care' ? 'home' : 'account';
-      const r = await tg(env, 'sendMessage', { chat_id: item.chat_id, text, reply_markup: buttons(jobs, route, lang), disable_web_page_preview: true }, f);
+      const r = await tg(env, 'sendMessage', { chat_id: item.chat_id, text, reply_markup: buttons(jobs, route, lang, miniAppUrl(env)), disable_web_page_preview: true }, f);
       if (!r.ok) console.warn('[telegram-bot] not sent', item.kind, r.error); // the error is kept in tg_sent too
       pending.push({ user_id: item.user_id, kind: item.kind, key: item.key, ok: r.ok, error: r.error || null, blocked: !!r.blocked });
       progressed = true;
@@ -311,9 +505,29 @@ export async function handle(req, env, f = fetch) {
       const a = await rpc(env, 'alert_create', { p_code: String(b.code || ''), p_shop: String(b.shop || ''), p_minutes: Number(b.minutes) || 0, p_kind: b.kind === 'cancelled' ? 'cancelled' : 'deadline' }, token, f);
       if (!a) return json({ sent: false });
       const lang = langOf((await langs(env, f, { chats: [a.chat_id] })).chats[String(a.chat_id)]);
-      const r = await tg(env, 'sendMessage', { chat_id: a.chat_id, text: format({ kind: 'alert', data: a }, lang), reply_markup: buttons(a, 'orders', lang) }, f);
+      const r = await tg(env, 'sendMessage', { chat_id: a.chat_id, text: format({ kind: 'alert', data: a }, lang), reply_markup: buttons(a, 'orders', lang, miniAppUrl(env)) }, f);
       if (r.blocked) await rpc(env, 'bot_unlink', { p_key: env.BOT_KEY, p_chat_id: a.chat_id, p_blocked: true }, null, f).catch(() => {});
       return json({ sent: r.ok, error: r.ok ? undefined : r.error });
+    }
+    if (path.endsWith('/ticket-reply')) {
+      // the admin page, right after the owner answered a ticket: the answer also goes to the client's Telegram
+      const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+      if (!token || token === env.SUPABASE_ANON_KEY) return json({ error: 'auth' }, 401);
+      const b = await req.json();
+      const r = await rpc(env, 'admin_ticket_tg', { p_id: Number(b.id) || 0 }, token, f); // checks is_admin()
+      if (!r?.chat_id) return json({ sent: false, reason: 'no_telegram' });
+      const lang = langOf(r.lang);
+      const s = await tg(env, 'sendMessage', { chat_id: r.chat_id, text: T(lang).ticketReply(r.id, String(r.reply).slice(0, 3500)), reply_markup: menuKb(lang, miniAppUrl(env)) }, f);
+      if (s.blocked) await rpc(env, 'bot_unlink', { p_key: env.BOT_KEY, p_chat_id: r.chat_id, p_blocked: true }, null, f).catch(() => {});
+      return json({ sent: s.ok, error: s.ok ? undefined : s.error });
+    }
+    if (path.endsWith('/setup')) {
+      // owner, once after MINIAPP_URL is set (or removed): the chat menu button next to the input field opens the Mini App
+      if (!sameSecret(req.headers.get('x-bot-key'), env.BOT_KEY)) return json({ error: 'forbidden' }, 401);
+      const url = miniAppUrl(env);
+      const body = url ? { menu_button: { type: 'web_app', text: 'SaudaPulse', web_app: { url } } } : { menu_button: { type: 'default' } };
+      const r = await tg(env, 'setChatMenuButton', body, f);
+      return json({ ok: r.ok, miniapp: !!url, error: r.ok ? undefined : r.error });
     }
     if (path.endsWith('/run')) {
       if (!sameSecret(req.headers.get('x-bot-key'), env.BOT_KEY)) return json({ error: 'forbidden' }, 401);

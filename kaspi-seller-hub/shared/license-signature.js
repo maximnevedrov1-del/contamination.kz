@@ -3,7 +3,7 @@
  *
  * The subscription state is read ONLY from an access token signed by the auth server's private
  * key, so editing browser storage or replaying fake server answers cannot grant access.
- * Shared with saas-core-template/extension-core/license-signature.js (keep the two identical).
+ * Shared copies of this file exist in the relay and the phone app (keep them identical).
  * background/billing.js wires it to shared/billing-config.js.
  *
  *   const v = createLicenseVerifier({ keys: [jwk, …], issuer: 'https://<project>.supabase.co/auth/v1' });

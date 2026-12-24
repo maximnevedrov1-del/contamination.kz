@@ -1,0 +1,1965 @@
+{
+  "app": {
+    "name": "SaudaPulse",
+    "tagline": "All your stores in one window"
+  },
+  "common": {
+    "allStores": "All stores",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "remove": "Remove",
+    "open": "Open",
+    "openInStore": "Open in store",
+    "openStoreTab": "Open store tab",
+    "clearSelection": "Clear selection",
+    "selectAll": "Select all",
+    "selectRow": "Select order {id}",
+    "selected": {
+      "one": "{count} selected",
+      "other": "{count} selected"
+    },
+    "updated": "Updated {time}",
+    "neverUpdated": "Not updated yet",
+    "search": "Search",
+    "searchPlaceholder": "Order number, customer…",
+    "language": "Language",
+    "theme": "Theme",
+    "notAvailable": "n/a",
+    "loading": "Loading…",
+    "showTable": "Table",
+    "showChart": "Chart",
+    "stale": "from cache",
+    "derived": "calculated from loaded orders",
+    "menu": "Menu",
+    "back": "Back"
+  },
+  "nav": {
+    "orders": "Orders",
+    "returns": "Returns",
+    "refusals": "Refusals",
+    "payments": "Payments",
+    "analytics": "Analytics",
+    "chat": "Chat",
+    "settings": "Settings",
+    "stores": "Stores",
+    "products": "Cost price",
+    "account": "Subscription",
+    "catalog": "Product export",
+    "home": "Home",
+    "group": {
+      "work": "Work",
+      "money": "Money",
+      "goods": "Products",
+      "other": "Account"
+    },
+    "help": "Help"
+  },
+  "pay": {
+    "renewTitle": {
+      "one": "Your subscription ends in {count} day",
+      "other": "Your subscription ends in {count} days"
+    },
+    "renewText": "One payment covers next month for all connected stores ({stores}).",
+    "expiredTitle": "Subscription expired",
+    "expiredText": "Your account is locked until payment. Pay by QR — everything turns back on right after confirmation.",
+    "addonTitle": {
+      "one": "Pay to connect {count} store",
+      "other": "Pay to connect {count} stores"
+    },
+    "addonText": "You only pay for the days until {date} — after that all stores renew on a single invoice. The store turns on after payment.",
+    "details": "Invoice # {id} · stores: {stores}",
+    "noQr": "QR code is not set up yet. Pay with a remote Kaspi invoice — enter the number below.",
+    "defaultInstr": "Open Kaspi → QR → scan the code and pay {amount}.",
+    "phoneLabel": "Kaspi invoice to number:",
+    "phoneSaved": "Number saved",
+    "check": "I've paid — check",
+    "later": "Later",
+    "logout": "Log out",
+    "openQr": "Pay by QR",
+    "preparing": "Preparing invoice…",
+    "waiting": "This window will close on its own as soon as the payment is confirmed.",
+    "paidToast": "Payment received — everything is on. Thank you!"
+  },
+  "connect": {
+    "button": "+ Connect store",
+    "title": "Connect a store",
+    "text": "Enter the store name and its Kaspi API token. Data starts loading right after the check.",
+    "name": "Store name",
+    "token": "Kaspi API token",
+    "howTo": "Token: Kaspi merchant account → Settings → API token → “Generate” (managers only).",
+    "price": "Beyond {base} stores — {extra} per month for each one. A new store turns on after payment.",
+    "submit": "Connect",
+    "checking": "Checking token…",
+    "done": "Store connected",
+    "whereToken": "▶ Where to get the token — show step by step"
+  },
+  "account": {
+    "title": "Subscription",
+    "subtitle": "Plan, payment via Kaspi and invoices",
+    "loginTitle": "Log in to SaudaPulse",
+    "loginText": "Log in with your email — a new account gets 14 days free. No password needed: we'll email you a code.",
+    "email": "Email",
+    "sendCode": "Get code",
+    "sending": "Sending…",
+    "codeSent": "Code sent to {email}. Check your inbox (and the Spam folder).",
+    "code": "Code from the email",
+    "verify": "Log in",
+    "verifying": "Checking…",
+    "changeEmail": "Use another email",
+    "logout": "Log out",
+    "loggedInAs": "Account: {email}",
+    "status": {
+      "trial": "Trial until {date}",
+      "active": "Paid until {date}",
+      "expired": "Subscription expired",
+      "offline": "No connection to the subscription server",
+      "loggedOut": "You are not logged in",
+      "unconfigured": "Developer mode: payment is not configured",
+      "invalid": "Subscription not confirmed",
+      "clock": "Incorrect computer time",
+      "grace": "Grace period until {date}",
+      "frozen": "Frozen until {date}"
+    },
+    "daysLeft": {
+      "one": "{count} day left",
+      "other": "{count} days left"
+    },
+    "storeUsage": "Stores: {used} of {limit}",
+    "unconfiguredText": "Set the Supabase address and key in shared/billing-config.js — then login, trial and payment will be enabled.",
+    "planTitle": "Plan",
+    "planText": "{base} per month — up to {baseStores} stores, +{extra} for each additional store",
+    "storesLabel": "Stores",
+    "monthsLabel": "Months",
+    "phoneLabel": "Kaspi number for the invoice",
+    "phonePlaceholder": "+7 7XX XXX XX XX",
+    "phoneVerified": "✓ Number verified in Telegram — payments from it are credited automatically.",
+    "phoneVerifyHint": "To have payments credited right away, verify your number in our Telegram bot: connect it in settings and tap “📱 Share number”. Without this, the invoice is confirmed manually.",
+    "priceLine": "{base} for {baseStores} stores + {extraCount} × {extra}",
+    "priceLineBase": "{base} for up to {baseStores} stores",
+    "total": "Total: {amount}",
+    "perMonth": "{amount} per month",
+    "createInvoice": "Create invoice",
+    "creating": "Creating invoice…",
+    "pendingTitle": "Invoice # {id} for {amount} awaiting payment",
+    "pendingText": "Pay via Kaspi: with the QR code below, or wait for the invoice in the Kaspi app on number {phone}. The subscription turns on after payment is confirmed — usually within a business day.",
+    "pendingDetails": "{stores} stores · {months} mo. · created {date}",
+    "checkStatus": "Check payment",
+    "cancelInvoice": "Cancel invoice",
+    "qrAlt": "Kaspi QR code for payment",
+    "historyTitle": "Invoices",
+    "invoiceStatus": {
+      "pending": "awaiting payment",
+      "paid": "paid",
+      "cancelled": "cancelled"
+    },
+    "paidPeriod": "period {from} — {to}",
+    "noInvoices": "No invoices yet",
+    "freeAccess": "Free",
+    "supporter": {
+      "title": "Support the project",
+      "sub": "{price} per month — no ads. All features are the same for everyone.",
+      "free": "You currently have free access: all features are available, ads are shown. Supporting for {price}/mo turns ads off.",
+      "expired": "Your support period has ended: all features are still available, ads are shown. Renew — {price}/mo.",
+      "same": "The subscription only changes whether ads are shown. Features, stores and data do not depend on it.",
+      "active": "Ad-free",
+      "until": "Paid until {date}. Renewal is not automatic.",
+      "endsCancelled": "Paid until {date}. Renewal cancelled, ads will return after this date.",
+      "subscribe": "Turn off ads",
+      "extend": "Renew",
+      "months": "Term",
+      "monthsOpt": "{count} mo. — {amount}",
+      "invoice": "Invoice for {amount} for {months} mo. Pay by QR; ads turn off right after the payment is confirmed.",
+      "cancelInvoice": "Cancel invoice",
+      "cancel": "Don't renew",
+      "resume": "Resume renewal",
+      "unavailable": "Payments are not enabled yet. The app is fully free to use.",
+      "err": {
+        "payments_disabled": "Payments are not enabled yet.",
+        "terms_required": "Please accept the offer first.",
+        "invalid_months": "Invalid term.",
+        "rate_limited": "Too many invoices in 24 hours, please try later."
+      }
+    },
+    "paywallTitle": "Subscription required",
+    "paywallLoggedOut": "Log in to start using the app — the first 14 days are free.",
+    "paywallExpired": "Your trial or paid period has ended. Renew your subscription — your store data is saved.",
+    "paywallOffline": "Can't verify the subscription: no connection to the server. Check your internet and click “Refresh”.",
+    "paywallButton": "Go to subscription",
+    "overLimitBanner": "Store “{store}” is over the plan limit ({limit}) — data is not updating",
+    "overLimitBadge": "over limit",
+    "addStores": "Add stores to subscription",
+    "paywallInvalid": "Could not confirm the subscription. Click “Refresh”; if that doesn't help, log out and log in again.",
+    "paywallClock": "Your computer's clock is behind real time. Turn on automatic time setting in your system settings and click “Refresh”.",
+    "trialUsed": "The trial for the connected store has already been used in another account — pay for a subscription to continue.",
+    "referral": {
+      "title": "Invite a friend — get +14 days free",
+      "sub": "Your friend gets +7 days of trial, and you get +14 days of subscription after their first payment.",
+      "linkLabel": "Your invitation link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "stats": "Friends invited: {count} · days earned: {days}",
+      "haveCode": "Were you invited?",
+      "codeLabel": "Invitation code",
+      "apply": "Apply",
+      "applied": "Done! Your trial was extended by {days} days.",
+      "err": {
+        "invalid_code": "Code not found. Check it and try again.",
+        "self_referral": "You can't use your own code.",
+        "already_referred": "An invitation code has already been applied.",
+        "too_late": "The code can only be applied within the first 7 days after registration.",
+        "not_authenticated": "Log in to your account.",
+        "device_used": "This code can't be applied from this computer or account.",
+        "same_device": "This code can't be applied from this computer or account.",
+        "same_phone": "This code can't be applied from this account.",
+        "referrer_limit": "This code is unavailable right now. Ask your friend to send a code later.",
+        "rate_limited": "Too many attempts. Try again in an hour.",
+        "invalid_device": "Could not verify the device. Refresh the page and try again."
+      },
+      "progress": "Awaiting first payment: {pending} · reward received: {rewarded}"
+    }
+  },
+  "topbar": {
+    "storeFilter": "Store",
+    "dateRange": "Period",
+    "last7": "7 days",
+    "last30": "30 days",
+    "last90": "90 days",
+    "custom": "Custom period",
+    "from": "From",
+    "to": "To",
+    "themeToggle": "Switch theme"
+  },
+  "status": {
+    "new": "New",
+    "accepted": "Accepted",
+    "packed": "Packed",
+    "delivering": "Delivering",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "returned": "Returned",
+    "refused": "Refused",
+    "unknown": "Unknown",
+    "all": "All statuses"
+  },
+  "payment": {
+    "paid": "Paid",
+    "pending": "Awaiting confirmation",
+    "failed": "Payment error",
+    "unknown": "No data",
+    "all": "All payments",
+    "refunded": "Payment cancelled"
+  },
+  "table": {
+    "orderId": "Order",
+    "store": "Store",
+    "date": "Date",
+    "status": "Status",
+    "amount": "Amount",
+    "payment": "Payment",
+    "customer": "Customer",
+    "reason": "Reason",
+    "sortBy": "Sort by: {column}",
+    "rows": {
+      "one": "{count} row",
+      "other": "{count} rows"
+    },
+    "keyboardHint": "↑↓ — move, Space — select, Enter — open in store, Esc — clear selection",
+    "emptyTitle": "Nothing found",
+    "emptyFiltered": "Try changing the filters or the period.",
+    "emptyNoDataApi": "Nothing here yet. Data comes from Kaspi via the API token — click “Refresh” or check the store in “Settings”.",
+    "emptyNoData": "Open the Kaspi account tab for the section you need and click “Refresh”.",
+    "deadline": "Deadline",
+    "profit": "Profit",
+    "pages": "Table pages",
+    "prev": "Back",
+    "next": "Next",
+    "range": "{from}–{to} of {total}",
+    "order": "Order"
+  },
+  "store": {
+    "online": "Connected",
+    "noTab": "Tab closed",
+    "overLimit": "Over plan limit",
+    "notAuth": "Not logged in",
+    "error": "Error",
+    "unavailable": "Store “{store}” is unavailable: {reason}",
+    "unauthTabs": {
+      "one": "{count} Kaspi tab not logged in",
+      "other": "{count} Kaspi tabs not logged in"
+    },
+    "lastData": "last data: {time}",
+    "noStoresTitle": "No stores connected",
+    "noStoresTextApi": "Click “Connect store” and paste the API token from your Kaspi account (Settings → API token).",
+    "noStoresText": "Click “Connect store” and paste the API token from your Kaspi account — or just open the Kaspi merchant account in another tab.",
+    "sectionNotVisible": "The “{section}” section is not open in any tab of store “{store}”.",
+    "kaspiDown": "{store}: Kaspi API is temporarily unavailable, showing the latest data from {time}. We'll check again in a few minutes."
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "All orders from all stores",
+    "pack": "Pack selected",
+    "generateInvoices": "Generate waybills",
+    "printInvoices": "Print waybills",
+    "confirmPackTitle": "Pack orders?",
+    "confirmPack": {
+      "one": "The “Pack” button will be clicked in your Kaspi account for {count} order in {stores}.",
+      "other": "The “Pack” button will be clicked in your Kaspi account for {count} orders in {stores}."
+    },
+    "packing": "Packing {done} of {total}…",
+    "collecting": "Collecting waybills {done} of {total}…",
+    "packDone": "Packed: {ok} of {total}",
+    "invoicesDone": "Waybills collected: {ok} of {total}",
+    "accept": "Accept selected",
+    "confirmAcceptTitle": "Accept orders in Kaspi?",
+    "confirmAccept": {
+      "one": "{count} order will be accepted in Kaspi on your behalf. Acceptance cannot be undone.",
+      "other": "{count} orders will be accepted in Kaspi on your behalf. Acceptance cannot be undone."
+    },
+    "accepting": "Accepting {done} of {total}…",
+    "acceptDone": "Accepted: {ok} of {total}",
+    "packApiNote": "For stores connected via API: an order with Kaspi Delivery gets the status “Assembled” (1 package), and Kaspi generates the waybill. This cannot be undone.",
+    "tabsLabel": "Order filter",
+    "tab": {
+      "urgent": "Urgent",
+      "new": "New",
+      "work": "In progress",
+      "all": "All"
+    }
+  },
+  "returns": {
+    "title": "Returns",
+    "subtitle": "Returns from all stores",
+    "process": "Process selected",
+    "confirmProcessTitle": "Open returns in your account?",
+    "confirmProcess": {
+      "one": "{count} Kaspi account tab will be opened.",
+      "other": "{count} Kaspi account tabs will be opened."
+    }
+  },
+  "refusals": {
+    "title": "Refusals",
+    "subtitle": "Refusals and cancellations from all stores",
+    "process": "Process selected"
+  },
+  "payments": {
+    "title": "Payments",
+    "subtitle": "Orders by payment status",
+    "refresh": "Refresh payment status",
+    "refreshDone": "Status updated: {ok} of {total}",
+    "groupTotal": "totaling {amount}"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Sales and returns across all stores",
+    "revenue": "Revenue",
+    "orders": "Orders",
+    "aov": "Average order value",
+    "returnRate": "Return rate",
+    "refusalRate": "Refusal rate",
+    "conversion": "Conversion",
+    "conversionHint": "orders / views",
+    "conversionNA": "no view data",
+    "revenueOverTime": "Revenue by day",
+    "ordersOverTime": "Orders by day",
+    "revenueByStore": "Revenue by store",
+    "returnRateByStore": "Return rate by store",
+    "topByRevenue": "Top products by revenue",
+    "topByReturns": "Top products by return rate",
+    "product": "Product",
+    "sku": "SKU",
+    "units": "Sold",
+    "returnsCount": "Returns",
+    "noProducts": "Kaspi does not show a product list on the open analytics page.",
+    "noData": "No data for the selected period",
+    "sourceKaspi": "from Kaspi analytics",
+    "sourceOrders": "calculated from the order list",
+    "chartLabel": "{title}: chart",
+    "profit": "Profit",
+    "margin": "Margin",
+    "profitCoverage": "based on {complete} of {total} orders with cost price",
+    "profitNA": "API and cost price required",
+    "profitByStore": "Profit by store",
+    "clickDay": "Click — orders for this day",
+    "clickStore": "Click — show only this store",
+    "fc": {
+      "title": "Revenue forecast to end of month",
+      "sub": "Average revenue of past days × remaining days. This is an estimate, not a promise.",
+      "notEnough": "Not enough data: days elapsed — {days}. The forecast appears from the 3rd day of the month.",
+      "mtd": "Month to date",
+      "days": "{done} of {total} days",
+      "daily": "Daily average",
+      "projected": "End-of-month forecast",
+      "range": "from {low} to {high}"
+    },
+    "po": {
+      "title": "Payout calendar",
+      "sub": "Expected Kaspi payouts: revenue − commission − delivery, 3 business days after delivery (estimate).",
+      "orders": "Orders",
+      "amount": "Payout",
+      "total": "{sum} expected in total from {n} orders.",
+      "estimated": "“≈” — for {n} orders the commission or items are missing, so the full amount is used.",
+      "empty": "No orders awaiting payout."
+    },
+    "hm": {
+      "title": "Sales by hour",
+      "sub": "Orders by weekday and hour (Kazakhstan time, UTC+5).",
+      "cell": "{n} orders, {sum}",
+      "peak": "Peak: {day}, {hour}:00 — {n} orders"
+    },
+    "wd": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "city": {
+      "title": "Sales by city",
+      "sub": "Revenue and orders by delivery city.",
+      "city": "City",
+      "share": "Share",
+      "empty": "Delivery city is not loaded yet — it will appear after the next order sync.",
+      "unknown": "No city: {n} orders totaling {sum}."
+    },
+    "be": {
+      "title": "Break-even point",
+      "sub": "How many units to sell to cover fixed costs.",
+      "fixed": "Fixed costs, ₸",
+      "price": "Price, ₸",
+      "cost": "Cost price, ₸",
+      "commission": "Commission, %",
+      "delivery": "Delivery per unit, ₸",
+      "planned": "Planned sales, units (optional)",
+      "cm": "Contribution per unit",
+      "units": "Units to break even",
+      "revenue": "Revenue to break even",
+      "safety": "Margin of safety",
+      "invalid": "Check the values: price > 0, commission < 100%, everything else ≥ 0.",
+      "never": "Break-even is unreachable: contribution per unit {cm} ≤ 0."
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "One inbox for all stores",
+    "conversations": "Conversations",
+    "unreadOnly": "Unread only",
+    "unread": {
+      "one": "{count} unread",
+      "other": "{count} unread"
+    },
+    "noConversations": "No conversations",
+    "noConversationsText": "Open the chat section in each store's account — or open the background chat tabs with one button.",
+    "openChatTabs": "Open chat tabs",
+    "chatTabsOpened": {
+      "one": "{count} chat tab opened",
+      "other": "{count} chat tabs opened"
+    },
+    "selectConversation": "Select a conversation on the left",
+    "loadingThread": "Loading conversation…",
+    "threadError": "Could not load the conversation: {error}",
+    "placeholder": "Reply to customer…",
+    "send": "Send",
+    "sending": "Sending…",
+    "sendHint": "Ctrl + Enter — send",
+    "sent": "Sent",
+    "sentUnverified": "Sent, but the message hasn't appeared in the account yet",
+    "sendFailed": "Not sent: {error}",
+    "you": "You",
+    "customer": "Customer",
+    "order": "Order {id}",
+    "pollEvery": "Refreshes every {sec} s"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Stores, language and notifications",
+    "stores": "Stores",
+    "storesHint": "Stores are added automatically when you open their Kaspi account.",
+    "storeName": "Name in Kaspi",
+    "alias": "Custom name",
+    "color": "Color",
+    "enabled": "Enabled",
+    "status": "Status",
+    "lastSeen": "Last seen",
+    "removeStoreConfirm": "Remove store “{store}” and its cache? It will reappear if you open its account.",
+    "appearance": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "chat": "Chat",
+    "pollInterval": "Chat polling interval, seconds",
+    "pollIntervalHint": "Minimum 30 seconds (Chrome limitation).",
+    "notifications": "Notifications",
+    "notifyNewOrders": "New orders",
+    "notifyNewMessages": "New chat messages",
+    "notifyReturns": "New returns",
+    "data": "Data",
+    "clearCache": "Clear data cache",
+    "clearInvoices": "Delete saved waybills",
+    "invoicesStored": {
+      "one": "{count} waybill saved",
+      "other": "{count} waybills saved"
+    },
+    "cleared": "Done",
+    "diagnostics": "Selector diagnostics",
+    "diagnosticsHint": "Elements that could not be found on Kaspi pages. Fix them in shared/selectors.js.",
+    "selectorsVersion": "Selectors version: {version}",
+    "noMissing": "All selectors found",
+    "saved": "Settings saved",
+    "api": {
+      "title": "Kaspi API connection",
+      "hint": "Orders, statuses, payments and waybills come directly from Kaspi — no open account tab needed.",
+      "store": "Store",
+      "newStore": "New store",
+      "storeName": "Store name",
+      "tokenLabel": "API token",
+      "connect": "Verify and connect",
+      "connecting": "Checking…",
+      "connected": "Connected via API · token …{last4}",
+      "notConnected": "Not connected via API",
+      "disconnect": "Disconnect API",
+      "reconnect": "Reconnect token",
+      "connectedToast": "Store connected via API. Loading orders for 90 days — this takes up to a minute.",
+      "lastError": "API error: {error}",
+      "howTo": "Where to get the token: Kaspi account → Settings → API token → “Generate” (managers only).",
+      "securityNote": "The token is stored only in this browser and is sent only to kaspi.kz. Don't connect a store on someone else's computer.",
+      "market": {
+        "kaspi": "Kaspi.kz",
+        "custom": "Other marketplace (REST API)",
+        "preset": "Ready-made platform",
+        "presetNone": "Other (fill in manually)",
+        "presetHint": "Presets follow the public API documentation and were not tested with a real account: if no data arrives, choose “Other” and adjust the fields.",
+        "clientId": "Client-Id (seller identifier)",
+        "shop": "Shopify store (name or myshopify.com address)",
+        "site": "WooCommerce site address (https://…)",
+        "campaignId": "Yandex Market Campaign ID",
+        "tokenBasic": "Enter the token as key:secret (consumer_key:consumer_secret)",
+        "oauthHint": "This platform needs an app registered in its developer console: enter its Client ID, Client Secret and your Refresh token. Access is renewed automatically.",
+        "oauthClientId": "App Client ID",
+        "oauthClientSecret": "App Client Secret",
+        "oauthRefresh": "Seller Refresh token",
+        "diag": "Orders read: {orders}. Unrecognised statuses: {unknown}. No amount: {noAmount}, no date: {noDate}, no lines: {noLines}. Fix the field mapping under “Other marketplace”.",
+        "sellerId": "Seller ID",
+        "region": "Region: na, eu or fe",
+        "marketplaceIds": "Marketplace IDs, comma-separated (e.g. A1PA6795UKMFR9)",
+        "hint": "Any marketplace with a JSON orders API: set the address and fields once. Read-only; the token is sent only to the specified address.",
+        "name": "Marketplace name",
+        "baseUrl": "API address (https://…)",
+        "authHeader": "Token header",
+        "authPrefix": "Prefix (e.g. Bearer )",
+        "ordersPath": "Orders list path (/orders)",
+        "listPath": "Path to the array in the response (data.orders)",
+        "fromParam": "“From” date parameter",
+        "toParam": "“To” date parameter",
+        "pageParam": "Page parameter",
+        "pageSizeParam": "Page size parameter",
+        "fieldId": "Order number field",
+        "fieldDate": "Date field",
+        "fieldStatus": "Status field",
+        "fieldAmount": "Amount field",
+        "items": "Order lines: path to the array inside the order (e.g. items)",
+        "entries": "Or the lines address of one order, with {id} (optional)",
+        "itemSku": "Line: SKU field",
+        "itemName": "Line: name field",
+        "itemQty": "Line: quantity field",
+        "itemPrice": "Line: unit price field",
+        "itemTotal": "Line: total field (optional)",
+        "statusMap": "Statuses: one per line “MARKETPLACE_STATUS=new|accepted|packed|delivering|delivered|cancelled|returned”",
+        "permission": "Browser permission is required to access the marketplace address."
+      }
+    },
+    "deadlines": "Deadlines",
+    "deadlinesHint": "The courier handover deadline comes from Kaspi. The acceptance deadline is your internal target: Kaspi does not publish a fixed limit.",
+    "acceptHours": "Accept a new order within, hours",
+    "warnHours": "Warn in advance, hours",
+    "notifyDeadlines": "Order deadline is close or overdue",
+    "printTitle": "Waybill printing",
+    "printHint": "Everyone has their own printer — choose yours once. The setting is stored on this computer. The waybill always stays the Kaspi original (number and barcode) and prints at 300 dpi.",
+    "printPaper": "Paper size",
+    "paper": {
+      "original": "As in the Kaspi waybill",
+      "label": "Thermal printer (label)",
+      "a4": "A4 — 1 per sheet",
+      "a4x4": "A4 — 4 per sheet"
+    },
+    "labelSize": "Label size, mm",
+    "labelW": "Width",
+    "labelH": "Height",
+    "printTest": "Test print",
+    "printTips": {
+      "original": "Each waybill prints on the paper size set by Kaspi. Suitable if your printer picks the size automatically.",
+      "label": "For thermal printers (Xprinter, Godex, TSC, etc.). The waybill is fitted to the label and rotated if needed. In the print dialog, choose this printer, the paper size matching the label, margins “None”, scale 100%.",
+      "a4": "A regular office printer: one waybill per A4 sheet. In the print dialog: margins “Default”, scale 100%.",
+      "a4x4": "A regular printer, saves paper: four waybills per A4 sheet, cut along the dotted line. Suitable when Kaspi waybills are label-sized."
+    },
+    "storesHintApi": "Stores are connected with an API token: “+ Connect store” at the bottom of the menu. Here you set the color, custom name and enable each store."
+  },
+  "popup": {
+    "newOrders": "New",
+    "returns": "Returns",
+    "refusals": "Refusals",
+    "unpaid": "Unpaid",
+    "openDashboard": "Open dashboard",
+    "storesTitle": "Stores",
+    "noStoresApi": "Connect a store with an API token — open the dashboard and click “Connect store”.",
+    "noStores": "Open your Kaspi account and log in — the store will appear here."
+  },
+  "print": {
+    "title": "Print waybills",
+    "count": {
+      "one": "{count} waybill",
+      "other": "{count} waybills"
+    },
+    "print": "Print",
+    "missing": {
+      "one": "The waybill for {count} order has not been generated yet — click “Generate waybills”.",
+      "other": "Waybills for {count} orders have not been generated yet — click “Generate waybills”."
+    },
+    "empty": "No waybills to print",
+    "rendering": "Preparing pages…",
+    "pdfFallback": "PDF waybills can't be merged into a single print job without pdf.js. Open them one by one or install pdf.js (see README).",
+    "openPdf": "Open PDF",
+    "orderLabel": "Order {id} · {store}",
+    "openOriginal": "Open original PDF for order {id}",
+    "originalsTitle": "Original PDFs from Kaspi:"
+  },
+  "notifications": {
+    "newOrdersTitle": "New orders",
+    "newOrders": {
+      "one": "{count} new order in “{store}”",
+      "other": "{count} new orders in “{store}”"
+    },
+    "returnsTitle": "New returns",
+    "returns": {
+      "one": "{count} new return in “{store}”",
+      "other": "{count} new returns in “{store}”"
+    },
+    "newMessagesTitle": "New messages",
+    "newMessages": {
+      "one": "{count} new message: {store}",
+      "other": "{count} new messages: {store}"
+    },
+    "feedDropTitle": "Price list “{store}” not updated",
+    "feedDropText": "Only {to} of {from} products would remain on sale. Open “Product export” and check the catalog.",
+    "payTitle": "SaudaPulse payment: {amount}",
+    "payRenewal": "Subscription until {date} ({stores} stores). Scan the QR in the Kaspi app.",
+    "payExpired": "Subscription expired — account locked. Pay {amount} by QR and everything turns back on.",
+    "payAddon": "The new store turns on after payment of {amount}. Scan the QR in the Kaspi app.",
+    "deadlinesTitle": "Order deadlines are close",
+    "deadlines": {
+      "one": "{count} order ({overdue} overdue). First: {order}, {store}",
+      "other": "{count} orders ({overdue} overdue). First: {order}, {store}"
+    },
+    "qualityWarnTitle": "Quality: close to the “Excellent seller” threshold",
+    "qualityBreachTitle": "Quality: threshold exceeded",
+    "qualityWarn": "“{store}”: {metric} {rate}% against a {limit}% threshold. {left} more units until the threshold.",
+    "qualityBreach": "“{store}”: {metric} {rate}% — the {limit}% threshold is exceeded, “Excellent seller” status is at risk",
+    "chatWarnTitle": "Chat unanswered for almost 2 hours",
+    "chatOverdueTitle": "Chat unanswered for over 2 hours",
+    "chatGuard": "“{store}”: unanswered chats — {count}, the longest — {minutes} min of working time"
+  },
+  "errors": {
+    "payments_disabled": "Payments are disabled: the app is free to use.",
+    "subscriptionRequired": "log in and accept the current offer — open the “Subscription” section",
+    "storeOverLimit": "store is over the plan limit — add the store to your subscription",
+    "storeShared": "this login is already used with other stores on another computer — the plan limit is shared; add the store to your subscription or wait up to 2 hours after disconnecting",
+    "billingNetwork": "no connection to the subscription server",
+    "billingHttp": "subscription server error",
+    "billingAuth": "session expired — log in again",
+    "billingLoggedOut": "log in to your account",
+    "billingBadEmail": "check the email",
+    "billingBadCode": "invalid or expired code",
+    "billingRateLimit": "too many attempts — wait a couple of minutes",
+    "billingCaptcha": "“I'm not a robot” check failed — try again",
+    "billing_invalid_phone": "enter the Kaspi number in the format +7 7XX XXX XX XX",
+    "billing_invalid_months": "invalid number of months",
+    "billing_invalid_stores": "invalid number of stores",
+    "billing_not_authenticated": "log in to your account",
+    "billing_forbidden": "no access",
+    "storeUnavailable": "store unavailable (tab closed or not logged in)",
+    "tabTimeout": "store tab did not respond",
+    "tabClosed": "store tab is closed",
+    "navigationTimeout": "Kaspi page did not load",
+    "packButtonNotFound": "“Pack” button not found",
+    "packDisabled": "the order can't be packed right now",
+    "invoiceNotFound": "waybill not found",
+    "invoiceOriginNotAllowed": "waybill from an untrusted address",
+    "orderNotVisible": "order not found on the page",
+    "ordersNotVisible": "order list is not open",
+    "conversationNotVisible": "conversation not found",
+    "threadNotFound": "conversation history not found",
+    "chatInputNotFound": "input field not found",
+    "chatSendNotFound": "send button not found",
+    "emptyMessage": "empty message",
+    "noResponse": "no response",
+    "generic": "error: {error}",
+    "partial": "Failed for {count}: {details}",
+    "packNotConfirmed": "Kaspi did not confirm packing (the button remained, the status did not change)",
+    "conversationIdUnstable": "could not reliably identify the conversation — reply not sent (configure chat.conversationFields.id and chat.threadId)",
+    "marketConfig": "invalid marketplace settings (https address, path, fields)",
+    "marketPermission": "no browser permission to access the marketplace address",
+    "apiUnauthorized": "Kaspi rejected the token (invalid or reissued)",
+    "apiHttp": "Kaspi API error",
+    "apiRateLimit": "Kaspi has temporarily limited requests — try again in a minute",
+    "apiNetwork": "no connection to the Kaspi API",
+    "apiTimeout": "Kaspi API did not respond in time — try again in a minute",
+    "notApiStore": "store is not connected via API — accept the order in your Kaspi account",
+    "notAcceptable": "order is not awaiting acceptance (already accepted or cancelled)",
+    "signatureRequired": "the customer has not yet signed the credit documents",
+    "acceptFirst": "accept the order first",
+    "notKaspiDelivery": "the order is not with Kaspi Delivery — pack it in your account",
+    "waybillNotReady": "Kaspi is still preparing the waybill — click “Generate waybills” in a couple of minutes",
+    "tokenEmpty": "enter the token",
+    "storeNameEmpty": "enter the store name",
+    "billing_terms_required": "accept the terms of the offer first",
+    "licenseInvalid": "subscription not confirmed — log in to your account again",
+    "licenseClock": "the computer's time is incorrect",
+    "billing_rate_limited": "too many invoices in 24 hours — try tomorrow or contact us",
+    "catalogInvalid": "check the fields",
+    "cardIncomplete": "a card needs a category and a photo",
+    "cardNeedsApi": "a card needs this store's API token",
+    "skuExists": "a product with this SKU already exists",
+    "noStoresChosen": "no store selected",
+    "feedNotReady": "fill in the store ID, company name and warehouse codes",
+    "badWarehouse": "warehouse code: Latin letters, digits, “-” and “_”",
+    "feedForbidden": "the server rejected the price list — check your subscription",
+    "feedTooLarge": "price list is larger than 5 MB",
+    "feedDrop": "price list not exported: it suddenly has far fewer products — check the catalog",
+    "feedUpload": "could not upload the price list",
+    "badFile": "could not read the file — a Kaspi price list in XML or Excel (.xlsx) is required",
+    "noSkuColumn": "no SKU column found in the file",
+    "noPriceColumn": "no price column found in the file",
+    "billing_subscription_required": "you need to accept the current offer",
+    "billing_store_limit": "more stores than in the subscription",
+    "billing_invalid_shop": "invalid store",
+    "xlsxUnsupported": "this browser can't read Excel — upload the price list in XML format or update your browser",
+    "backupInvalid": "this is not a SaudaPulse backup file",
+    "backupTooBig": "the backup file is too large (over 100 MB)",
+    "quota": "not enough space in the browser — the backup was restored only partially. Clear the cache and photos in settings and try again",
+    "photoNotAllowed": "a link to a Kaspi photo (kaspi.kz or cdn-kaspi.kz) is required — or choose a file",
+    "photoLimit": "the total photo file limit (40 MB) is used up — delete old photos or enter a link to a Kaspi photo",
+    "photoNotImage": "choose an image file (JPG, PNG, WebP)",
+    "photoTooBig": "the image is too large — choose another one",
+    "readOnly": "“Read-only” mode is on — nothing was sent to Kaspi",
+    "warehouseLocked": "the warehouse computer is locked — log in",
+    "staffNotAllowed": "not available to staff",
+    "staffBadPin": "incorrect PIN",
+    "staffPinMismatch": "PINs do not match",
+    "staffLocked": "too many attempts — login is locked for 15 minutes",
+    "staffUnknown": "staff member not found — do the first login",
+    "staffNoOwner": "the owner has not logged in on this computer",
+    "staffSignedOut": "the staff session has ended",
+    "billingNotConfigured": "subscription server is not configured",
+    "billing_not_invited": "there is no invitation from the owner for this email",
+    "billing_access_disabled": "the owner has disabled your access",
+    "billing_owner_subscription_required": "the owner has not accepted the current offer",
+    "billing_invite_self": "you can't invite yourself",
+    "billing_team_limit": "no more than 20 staff members",
+    "billing_not_found": "record not found",
+    "badBarcode": "invalid barcode",
+    "ticketTooShort": "Describe the problem in more detail — at least a couple of words.",
+    "billing_ticket_limit": "Too many questions in a row. Wait an hour or add to the one you already sent.",
+    "apiFormat": "Kaspi sent an unexpected response. We've already been alerted — try again later.",
+    "billing_boost_used": "The free trial of 3 stores has already been used.",
+    "billing_boost_not_needed": "Your plan already includes 3 stores.",
+    "billing_offer_used": "This offer has already been used in the past six months.",
+    "billing_invalid_choice": "Choose an option.",
+    "billing_bot_not_configured": "The Telegram bot has not been set up by the service owner yet.",
+    "backupWrongPassphrase": "the file password is incorrect",
+    "backupWeakPassphrase": "the file password must be at least 12 characters",
+    "backupNoStores": "no stores connected via API token",
+    "backupNoOwner": "log in to SaudaPulse to create a file for the packer",
+    "backupIsStaff": "this is a packer file — open it in the app on the packer's phone",
+    "backupIsOwner": "this is the owner's file",
+    "qrTooBig": "too many stores for a single QR code — transfer them as a file",
+    "photoBadLink": "this is not a product link kaspi.kz/shop/p/…",
+    "photoNotFound": "no photo found on the product page — paste an image link or choose a file",
+    "packLocked": "the order is already being packed by another staff member",
+    "packAlready": "the order is already packed"
+  },
+  "format": {
+    "monthsShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "weekdaysShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "now": "now",
+    "relative": {
+      "second": {
+        "one": "{count} second ago",
+        "other": "{count} seconds ago"
+      },
+      "minute": {
+        "one": "{count} minute ago",
+        "other": "{count} minutes ago"
+      },
+      "hour": {
+        "one": "{count} hour ago",
+        "other": "{count} hours ago"
+      },
+      "day": {
+        "one": "{count} day ago",
+        "other": "{count} days ago"
+      }
+    },
+    "thousand": "K",
+    "million": "M",
+    "billion": "B",
+    "d": "d",
+    "h": "h",
+    "min": "min"
+  },
+  "cancelReason": {
+    "BUYER_CANCELLATION_BY_MERCHANT": "Customer refusal",
+    "BUYER_NOT_REACHABLE": "Could not reach the customer",
+    "MERCHANT_OUT_OF_STOCK": "Out of stock",
+    "BUYER_CANCELLATION": "Customer cancelled the order"
+  },
+  "products": {
+    "title": "Cost price and profit",
+    "subtitle": "Cost price, Kaspi commission and profit by product",
+    "commissionTitle": "Kaspi commission, %",
+    "commissionHint": "Enter the commission percentage by category (or one for all). It depends on the category and your contract with Kaspi.",
+    "defaultCommission": "For all categories",
+    "category": "Category",
+    "cost": "Cost price, ₸",
+    "commission": "Commission",
+    "profit": "Profit",
+    "margin": "Margin",
+    "search": "Product or SKU…",
+    "hint": "Cost price is per 1 unit, shared across all stores with this SKU",
+    "emptyTitle": "No product data",
+    "emptyText": "Order contents come via the Kaspi API. Connect a store with a token in Settings and choose a period that has orders."
+  },
+  "deadline": {
+    "accept": "accept within {time}",
+    "ship": "hand over within {time}",
+    "overdue": "overdue by {time}",
+    "acceptTitle": "Accept by",
+    "shipTitle": "Hand over to courier by",
+    "source": {
+      "target": "your target from Settings",
+      "kaspi": "Kaspi date"
+    },
+    "onlyUrgent": "Urgent only",
+    "sidebar": {
+      "one": "{count} order: deadline close or overdue",
+      "other": "{count} orders: deadline close or overdue"
+    },
+    "popup": {
+      "one": "{count} order is urgent — open",
+      "other": "{count} orders are urgent — open"
+    }
+  },
+  "profit": {
+    "incomplete": "Cost price or commission not set — enter it in the “Cost price” section",
+    "breakdown": "Revenue {revenue} − cost price {cogs} − commission {commission} − delivery {delivery}"
+  },
+  "pick": {
+    "button": "Picking list",
+    "title": "Picking list",
+    "empty": "No orders to pick (select orders or wait for new ones)",
+    "summary": "Orders: {orders} · units: {units} · items: {products}",
+    "product": "Product",
+    "sku": "SKU",
+    "qty": "Qty",
+    "orders": "Orders",
+    "unknownTitle": "Contents unknown:",
+    "unknownText": "these orders are from stores without API — check the products in your Kaspi account."
+  },
+  "terms": {
+    "title": "Accept the terms of service",
+    "text": "To use SaudaPulse, review the offer and the privacy policy and confirm your agreement.",
+    "updatedTitle": "The terms of service have been updated",
+    "updatedText": "We have published a new version of the offer and the privacy policy. To continue, confirm your agreement.",
+    "before": "I accept the terms of the ",
+    "offer": "Public Offer",
+    "middle": " and consent to the processing of my personal data in accordance with the ",
+    "privacy": "Privacy Policy",
+    "after": ".",
+    "accept": "Accept",
+    "saving": "Saving…",
+    "accepted": "Agreement saved",
+    "open": "Open terms",
+    "popup": "Accept the terms of service",
+    "payBefore": "By paying the invoice, you confirm your agreement to the terms of the ",
+    "offerShort": "Public Offer",
+    "payAfter": "."
+  },
+  "catalog": {
+    "add": "+ Add product",
+    "allStores": "All stores",
+    "search": "Search: SKU, name, brand",
+    "selectAll": "Select all",
+    "selected": {
+      "one": "{count} product selected",
+      "other": "{count} products selected"
+    },
+    "putOnSale": "List in stores",
+    "takeOff": "Take off sale",
+    "checkCards": "Check cards ({count})",
+    "onSale": "on sale",
+    "noApi": "no API token — price list only",
+    "emptyTitle": "No products yet",
+    "emptyText": "Add a product or upload the store's current price list from your Kaspi account (below, in the “Store price lists” block).",
+    "newTitle": "New product",
+    "editTitle": "Product",
+    "skuHint": "Latin letters and digits, up to 20 characters. As in your records.",
+    "priceHint": "In tenge, VAT included, no tiyn.",
+    "preOrderHint": "Days until the item arrives, if out of stock (0–30). Optional.",
+    "preOrderDays": {
+      "one": "pre-order {count} day",
+      "other": "pre-order {count} days"
+    },
+    "whereTitle": "Where to sell",
+    "overridesHint": "You can set your own price and stock for a specific store (empty — same as above).",
+    "pickStores": "Select at least one store",
+    "cardTitle": "Product card in Kaspi",
+    "createCard": "Create a product card in Kaspi (if this product is not in the Kaspi catalog yet)",
+    "cardHint": "The card is sent to Kaspi separately for each selected store using its API token. Kaspi will review it — the status will appear in the table.",
+    "cardNeedsApi": "To create cards, connect at least one store with an API token (Settings → Kaspi API).",
+    "categoryPh": "Start typing a category…",
+    "categoryNoApi": "A store with an API token is required",
+    "loadingAttrs": "Loading category attributes…",
+    "multiHint": "several allowed, comma-separated",
+    "yes": "yes",
+    "no": "no",
+    "imagesHint": "Photo links (https), one per line. Kaspi downloads the photos itself.",
+    "saveOnly": "Save",
+    "savePublish": "List in selected stores",
+    "saved": "Saved",
+    "inPriceLists": {
+      "one": "Product added to the price list of {count} store",
+      "other": "Product added to the price lists of {count} stores"
+    },
+    "cardsSent": {
+      "one": "Card sent to Kaspi ({count} store) — under review",
+      "other": "Card sent to Kaspi ({count} stores) — under review"
+    },
+    "delete": "Delete product",
+    "deleteTitle": "Delete product?",
+    "deleteText": "Product {sku} will be deleted from the catalog and from the price lists of all stores — Kaspi will take it off sale on the next upload.",
+    "bulkOnTitle": {
+      "one": "List {count} product",
+      "other": "List {count} products"
+    },
+    "bulkOffTitle": {
+      "one": "Take {count} product off sale",
+      "other": "Take {count} products off sale"
+    },
+    "bulkOnText": "The selected products will be added to the price lists of the checked stores.",
+    "bulkOffText": "The selected products will be removed from the price lists of the checked stores — Kaspi will take them off sale.",
+    "takenOff": {
+      "one": "{count} product taken off sale",
+      "other": "{count} products taken off sale"
+    },
+    "card": {
+      "checking": "card under review",
+      "done": "card ready",
+      "error": "card error"
+    },
+    "importTitle": "Upload product range",
+    "importConfirm": "The file contains {count} products. Add them to the catalog and to the price list of store “{store}”? This store's prices and stock will be updated from the file.",
+    "importEmpty": "No products found in the file",
+    "imported": "Done: {added} new products, {updated} updated",
+    "field": {
+      "sku": "SKU",
+      "title": "Name",
+      "brand": "Brand",
+      "price": "Price, ₸",
+      "stock": "Stock",
+      "preOrder": "Pre-order, days",
+      "category": "Kaspi category",
+      "description": "Description",
+      "images": "Photos"
+    },
+    "feed": {
+      "dropText": "The price list was not updated. Kaspi currently has {from} products on sale, and after the update {to} would remain. Kaspi will take the rest off sale. If products were deleted by mistake, restore them (or restore a backup) and the price list will update on its own.",
+      "dropTitle": "Take products off sale?",
+      "dropConfirm": "Store “{store}”: {to} of {from} products will remain on sale. Kaspi will take the rest off sale within an hour. Continue?",
+      "dropAllow": "Yes, export as is",
+      "title": "Store price lists",
+      "sub": "Prices and availability reach Kaspi through the price list. The extension updates it automatically via a link — Kaspi picks up changes once an hour.",
+      "subNoServer": "The subscription server is not configured — you can download the price list as a file and upload it in your Kaspi account manually.",
+      "warning": "Important: Kaspi takes off sale any products missing from the price list. First click “Upload product range” and choose the price list from your Kaspi account (Product management → Price list → Download as Excel or XML), so the catalog contains the store's full range.",
+      "merchantId": "Store ID in Kaspi (merchantid)",
+      "company": "Company name",
+      "warehouses": "Warehouse codes (PP1, PP2…)",
+      "confirm": "The catalog contains this store's full range — enable the price list",
+      "save": "Save",
+      "import": "Upload product range (XML/Excel)",
+      "download": "Download XML",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "saved": "Saved",
+      "howTo": "Paste this link once in your Kaspi account: Products → Upload price list → Automatic upload.",
+      "offers": {
+        "one": "{count} product in the price list",
+        "other": "{count} products in the price list"
+      },
+      "needsSetup": "settings need to be filled in",
+      "notConfirmed": "price list not enabled",
+      "waiting": "preparing…",
+      "live": {
+        "one": "active: {count} product, updated {when}",
+        "other": "active: {count} products, updated {when}"
+      }
+    },
+    "title": "Product export",
+    "subtitle": "List products in all stores or only selected ones",
+    "moves": {
+      "title": "Stock movements",
+      "sub": "When an order ships (packed, with the courier or delivered), stock decreases automatically, and Kaspi receives it with the price list within an hour. If an order is cancelled after packing, the item returns to stock. Add customer returns manually after inspecting the item.",
+      "when": "When",
+      "store": "Store",
+      "order": "Order",
+      "sku": "SKU",
+      "qty": "Change",
+      "left": "Remaining",
+      "empty": "was 0",
+      "none": "No deductions yet. They will appear after the first shipment of an order created after the price list was uploaded."
+    },
+    "photos": {
+      "title": "Products without photos: {count}",
+      "sub": "Photos are pulled from Kaspi automatically after a product's first sale (a few products per minute). For the rest, click 📦 and paste the link to the product page on kaspi.kz — the photo will be found automatically. Best sellers come first.",
+      "sold": "sold: {count}",
+      "none": "All products have photos."
+    }
+  },
+  "home": {
+    "title": "Home",
+    "subtitle": "What to do now and how sales are going",
+    "todoTitle": "What to do now",
+    "allDone": "All done — no new tasks.",
+    "open": "Open",
+    "pay": "Pay",
+    "todo": {
+      "urgent": {
+        "one": "{count} order is urgent — accept it on time",
+        "other": "{count} orders are urgent — accept them on time"
+      },
+      "new": {
+        "one": "{count} new order",
+        "other": "{count} new orders"
+      },
+      "chat": {
+        "one": "{count} unread customer message",
+        "other": "{count} unread customer messages"
+      },
+      "invoice": "Subscription invoice: {amount}",
+      "trial": {
+        "one": "Your trial ends in {count} day",
+        "other": "Your trial ends in {count} days"
+      },
+      "unpaid": {
+        "one": "{count} order is awaiting payment confirmation",
+        "other": "{count} orders are awaiting payment confirmation"
+      },
+      "packProblems": {
+        "one": "{count} issue from packers in the last 24 hours",
+        "other": "{count} issues from packers in the last 24 hours"
+      },
+      "support": {
+        "one": "Support answered {count} question",
+        "other": "Support answered {count} questions"
+      }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "7 days",
+    "month": "30 days",
+    "orders": {
+      "one": "{count} order",
+      "other": "{count} orders"
+    },
+    "storesTitle": "Stores",
+    "newShort": "new",
+    "showOrders": "Show orders",
+    "priceList": {
+      "title": "Orders loaded. Now — product range and stock",
+      "text": "To see your full product range and stock ({stores}), upload the price list from your Kaspi account — it takes 1 minute. After that, stock will decrease automatically with every shipment: −1, −2… both in SaudaPulse and in Kaspi.",
+      "step1": "In the web version of your Kaspi account: Product management → Price list → Download (Excel, or XML if you have more than 5 warehouses or different prices by city).",
+      "step2": "Here: “Product export” → “Upload product range (XML/Excel)” → choose the downloaded file.",
+      "step3": "Done: products, prices and stock by warehouse are in SaudaPulse.",
+      "action": "Upload price list",
+      "photos": "Product photos are pulled from Kaspi automatically after each product's first sale. For products that haven't sold in the last 90 days, paste the Kaspi product link manually: “Product export” → “Products without photos”."
+    }
+  },
+  "access": {
+    "text": "The extension is not allowed to access kaspi.kz — without it, orders won't load.",
+    "button": "Allow access"
+  },
+  "order": {
+    "title": "Order {id}",
+    "open": "Open order",
+    "items": "Items in the order",
+    "product": "Product",
+    "qty": "Qty",
+    "price": "Amount",
+    "noItems": "Order contents are available for stores connected with an API token.",
+    "openKaspi": "Open in Kaspi",
+    "accept": "Accept",
+    "pack": "Pack",
+    "print": "Print waybill",
+    "noCost": "set cost price"
+  },
+  "backup": {
+    "title": "Backup",
+    "text": "Orders, cost prices, the product catalog and settings are stored only in this browser. Save a backup so you don't lose them when reinstalling or switching computers.",
+    "save": "Export data (JSON)",
+    "restore": "Import from file",
+    "saved": "Backup saved to the downloads folder",
+    "restoreTitle": "Restore data?",
+    "restoreConfirm": "Backup from {date}: products — {products}, cost prices — {costs}. Data from the file will be added to the current data; if a SKU matches, the value from the file is used.",
+    "restored": "Restored: {products} products, {costs} cost prices",
+    "storesSkipped": {
+      "one": "{count} store from the backup was not found — connect it first with the same name and repeat the restore",
+      "other": "{count} stores from the backup were not found — connect them first with the same names and repeat the restore"
+    },
+    "note": "API tokens are not included in the backup — so the file is safe to store and send. After reinstalling, connect the stores again, then restore the backup."
+  },
+  "export": {
+    "button": "Download Excel",
+    "hint": "The table on screen (or selected rows) as a file for Excel",
+    "done": {
+      "one": "{count} row exported",
+      "other": "{count} rows exported"
+    }
+  },
+  "help": {
+    "report": {
+      "title": "Report a problem",
+      "text": "If something isn't working right, click “Copy report” and paste it into the support chat. The report contains the version, browser and recent errors; it does not contain tokens, customer names or phone numbers.",
+      "copy": "Copy report",
+      "copied": "Report copied (errors: {count}). Paste it into the support chat.",
+      "clear": "Clear log",
+      "cleared": "Error log cleared"
+    },
+    "title": "Help",
+    "subtitle": "Answers to common questions and contact with support",
+    "contactTitle": "Contact support",
+    "contactText": "Write to us — we'll help you set up.",
+    "noContacts": "Support contacts have not been specified yet.",
+    "faqTitle": "Frequently asked questions",
+    "q": {
+      "connect": "How do I connect a store?",
+      "token": "Where do I get the API token?",
+      "accept": "How do I accept and pack an order?",
+      "profit": "Why can't I see profit?",
+      "upload": "How do I list a product in several stores?",
+      "backup": "What happens to my data if I reinstall the browser?",
+      "pay": "How do I pay for the subscription?",
+      "phone": "Can I work from my phone?",
+      "telegram": "How do I connect the Telegram bot?",
+      "printer": "How do I set up waybill printing for my printer?"
+    },
+    "a": {
+      "connect": "Click “+ Connect store” at the bottom of the menu, enter the store name and its API token. Orders will appear in a few seconds.",
+      "token": "Kaspi merchant account → Settings → API token → “Generate”. Only the store manager can do this. The token is stored only in your browser.",
+      "accept": "Open “Orders” → the “New” tab. Click the order number — a card opens with the items and the “Accept” and “Pack” buttons. You can tick several orders and process them at once.",
+      "profit": "Profit is calculated when the product's cost price and the Kaspi commission are set. Fill them in under “Cost price”.",
+      "upload": "“Product export” section: first upload the store's current price list from your Kaspi account, then add a product and tick the stores. Kaspi picks up prices and stock from the price list once an hour.",
+      "backup": "Cost prices, the catalog and settings are stored in the browser. Save a backup: Settings → “Backup”. After reinstalling, connect your stores and restore the backup from the file.",
+      "pay": "“Subscription” section: choose the number of stores, click “Pay by QR” and pay in the Kaspi app. The subscription turns on after the payment is confirmed.",
+      "phone": "The extension works in a desktop browser: Chrome, Yandex Browser, Edge, Opera. A phone version is in the works.",
+      "telegram": "Open “Settings” → the “Telegram notifications” card → “Connect Telegram”. Our bot @SaudaPulseBot will open — tap “Start” (START BOT). If nothing happens (Telegram isn't installed on your computer), click “OPEN IN WEB” and then “Start” in the web version, or open the link on your phone. In a few seconds the extension will show “Connected”. The bot sends a morning summary at 09:00 and urgent order messages — you can turn them off in the same place. The link is valid for 15 minutes: if you missed it, click the button again.",
+      "printer": "“Settings” → “Waybill printing”: choose your printer — thermal printer (and label size), A4 one per sheet, or A4 four per sheet. Click “Test print”: if all 4 corners printed, the line is exactly 5 cm and the stripes are sharp — everything is set up. If not, in the print dialog set scale 100% and margins “None”. The setting is remembered separately on each computer."
+    },
+    "guidesTitle": "Guides by section",
+    "guidesText": "Short steps: what to click and where.",
+    "startTour": "Take the tour",
+    "openSection": "Open section"
+  },
+  "guide": {
+    "button": "How it works",
+    "badge": "Tip",
+    "gotIt": "Got it",
+    "all": "All guides",
+    "home": {
+      "title": "Home: where to start your day",
+      "s1": "The “What to do now” block shows what's urgent: urgent and new orders, messages, invoice.",
+      "s2": "Click “Open” on a task — you go straight to the right list.",
+      "s3": "The tiles below show revenue for today, yesterday, 7 and 30 days across all stores.",
+      "s4": "Data updates automatically; the “Refresh” button at the top is for when you need it right now."
+    },
+    "orders": {
+      "title": "Orders: accept and pack",
+      "s1": "The “Urgent” tab shows orders whose deadline is running out. Start there.",
+      "s2": "Click the order number — a card opens with the items and the “Accept” and “Pack” buttons.",
+      "s3": "Several orders at once: tick them and choose an action above the table.",
+      "s4": "“Picking list” — the list of items to take from the warehouse. “Download Excel” — a table for your accountant."
+    },
+    "returns": {
+      "title": "Returns",
+      "s1": "Here are the returns of all stores with the reason and amount.",
+      "s2": "Tick returns and click “Process selected” — the relevant pages of your Kaspi account will open.",
+      "s3": "Status filter and order number search are above the table."
+    },
+    "refusals": {
+      "title": "Refusals",
+      "s1": "Here are the cancelled orders of all stores and the reason for refusal.",
+      "s2": "The reason “out of stock” lowers your store rating — keep an eye on stock.",
+      "s3": "Tick refusals and click “Process selected” to open them in your Kaspi account."
+    },
+    "payments": {
+      "title": "Payments",
+      "s1": "The cards at the top split orders by payment: pending, paid, error, refund.",
+      "s2": "Click a card — only those orders remain in the table.",
+      "s3": "“Awaiting confirmation” — the customer hasn't signed the loan or installment yet; it's too early to accept the order."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "s1": "Choose a store and period at the top of the page.",
+      "s2": "Tiles — revenue, number of orders, average order value, return and refusal rates.",
+      "s3": "To see profit and margin, set the cost price in the “Cost price” section.",
+      "s4": "The “Table” button next to a chart shows the same data as numbers."
+    },
+    "products": {
+      "title": "Cost price and profit",
+      "s1": "Set the Kaspi commission: one for all or by category.",
+      "s2": "Enter the cost price of one unit for each product — it is shared across all stores.",
+      "s3": "After that, profit appears in orders, in the order card and in analytics."
+    },
+    "catalog": {
+      "title": "Exporting products to stores",
+      "s1": "First click “Upload product range” for the store and choose the price list downloaded from your Kaspi account — otherwise Kaspi will take your other products off sale.",
+      "s2": "Fill in the store ID and warehouse codes, tick the box and click “Save” — a price list link will appear.",
+      "s3": "Paste the link once in your Kaspi account: Products → Upload price list → Automatic upload.",
+      "s4": "“+ Add product”: fill in the price and stock, tick the stores and click “List”.",
+      "s5": "Kaspi picks up price and stock changes once an hour."
+    },
+    "chat": {
+      "title": "Chat with customers",
+      "s1": "Chat works while this store's Kaspi account is open in another tab.",
+      "s2": "On the left — conversations from all stores, unread ones on top.",
+      "s3": "A reply is sent only with the “Send” button — nothing is sent automatically."
+    },
+    "settings": {
+      "title": "Settings",
+      "s1": "“Stores”: a custom name and color for each store, temporary disabling.",
+      "s2": "“Kaspi API connection”: paste the token from your Kaspi account — orders will arrive without an open tab.",
+      "s3": "“Deadlines”: how many hours you promise to accept an order within — the “Urgent” list depends on it.",
+      "s4": "“Backup”: save cost prices and the catalog to a file."
+    },
+    "account": {
+      "title": "Subscription and payment",
+      "s1": "The first 14 days are free. After that — payment once a month for all stores on a single invoice.",
+      "s2": "Choose the number of stores and click “Pay by QR”.",
+      "s3": "Scan the QR in the Kaspi app and enter the amount from the invoice.",
+      "s4": "The subscription turns on after the payment is confirmed — the window closes on its own."
+    },
+    "watch": "Show an example",
+    "gif": {
+      "connect": "How to connect a store",
+      "orders": "How to accept an order",
+      "products": "How to set cost price and see profit",
+      "catalog": "How to list a product in several stores",
+      "settings": "How to save a backup",
+      "token": "Where to get the Kaspi API token"
+    },
+    "token": {
+      "title": "Where to get the Kaspi API token",
+      "s1": "Open your Kaspi merchant account: kaspi.kz/mc. Log in as the store manager.",
+      "s2": "In the menu on the left, scroll down and open “Settings”.",
+      "s3": "At the top, open the “API token” tab.",
+      "s4": "Click “Copy”. If there is no token yet, click “Generate” (only the manager can do this).",
+      "s5": "In SaudaPulse click “+ Connect store”, enter the name, paste the token into the “Kaspi API token” field (Ctrl+V) and click “Connect”."
+    }
+  },
+  "tour": {
+    "title": "Getting to know SaudaPulse",
+    "step": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Done",
+    "connect": {
+      "title": "Start here",
+      "text": "Connect a store: name and API token from your Kaspi account. You can connect several stores."
+    },
+    "home": {
+      "title": "Home",
+      "text": "Start every day here: what to do now and how much has sold."
+    },
+    "orders": {
+      "title": "Orders",
+      "text": "All orders from all stores in one table. The red counter shows orders whose deadline is running out."
+    },
+    "catalog": {
+      "title": "Product export",
+      "text": "Add products and list them in all stores at once or in selected ones."
+    },
+    "guide": {
+      "title": "A tip on every page",
+      "text": "The “?” button shows a short guide for the section you're in."
+    },
+    "help": {
+      "title": "Help",
+      "text": "All guides, answers to common questions and contact with support. You can also take this tour again here."
+    }
+  },
+  "photo": {
+    "title": "Photo",
+    "add": "Add photo",
+    "change": "Change photo",
+    "save": "Save",
+    "remove": "Remove photo",
+    "file": "Choose file…",
+    "urlLabel": "Link to a Kaspi product or photo",
+    "urlHint": "Easiest way: open the product on kaspi.kz, copy the page address from the browser's address bar and paste it here — the photo will be found automatically. A link to the image itself also works, or choose a file from your computer.",
+    "none": "No photo — it will be harder for the packer to find the product",
+    "fromCatalog": "Photo from “Product export”",
+    "saved": "Photo saved — it will appear in all orders with this SKU",
+    "removed": "Photo removed",
+    "looking": "Looking for a photo on the product page…"
+  },
+  "printTest": {
+    "title": "Test print",
+    "mm": "mm",
+    "ruler": "The line should be exactly 5 cm. If it's shorter or longer, set the scale to 100% in the print dialog.",
+    "stripes": "The stripes should be sharp and separate — then the Kaspi barcodes can be read by a scanner.",
+    "frame": "All four corners should print. If part is cut off, check the paper size and margins in the print dialog."
+  },
+  "readOnly": {
+    "title": "Read-only",
+    "banner": "the extension only reads Kaspi data: accepting, packing, and exporting products and price lists are unavailable right now",
+    "change": "Change",
+    "hint": "For testing on live stores. Orders, statuses, payments and waybills load as usual, but the extension changes nothing in Kaspi: it does not accept or pack orders, and does not export products or price lists.",
+    "toggle": "Turn on “Read-only” mode"
+  },
+  "staff": {
+    "warehouseTitle": "Warehouse computer",
+    "warehouseSub": "Log in to start working",
+    "tabStaff": "Staff",
+    "tabOwner": "Owner",
+    "who": "Who are you",
+    "pin": "PIN",
+    "signIn": "Log in",
+    "signOut": "Log out",
+    "firstTime": "First login on this computer",
+    "firstHint": "Enter the email the owner sent the invitation to. We'll send you a confirmation code.",
+    "email": "Email",
+    "getCode": "Get code",
+    "code": "Code from the email",
+    "codeSent": "Code sent to {email}.",
+    "newPin": "Create a PIN (4–8 digits)",
+    "newPin2": "Repeat PIN",
+    "ownerPin": "Owner PIN",
+    "ownerPinNew": "Owner PIN for this computer",
+    "unlock": "Unlock",
+    "warehouseHint": "Packers log in with their own login and see only packing. Your dashboard is protected by a PIN.",
+    "warehouseHow": "Turn this on at the computer packers work on. To open your own dashboard, you enter your PIN; it locks itself after 8 hours.",
+    "warehouseEnable": "Turn on “Warehouse computer”",
+    "warehouseOn": "On",
+    "warehouseOnText": "Packers log in with their own login. The owner dashboard stays open until the browser is closed or for 8 hours.",
+    "lockNow": "Lock owner dashboard",
+    "warehouseOff": "Turn off",
+    "warehouseSaved": "Warehouse computer is on. The dashboard is protected by a PIN."
+  },
+  "pack": {
+    "title": "Packing",
+    "scanOrder": "Scan the waybill barcode or enter the order number",
+    "scanItem": "Scan the item",
+    "scanLabel": "Scanner or number",
+    "queue": "Packing queue",
+    "queueCount": {
+      "one": "{count} order to pack",
+      "other": "{count} orders to pack"
+    },
+    "queueEmpty": "No orders to pack",
+    "idleTitle": "Scan a waybill",
+    "idleText": "or choose an order on the left. Urgent orders are at the top.",
+    "order": "Order {id}",
+    "until": "by {time}",
+    "noOrder": "Order “{code}” not found in the queue",
+    "sameOrder": "This order is already open",
+    "tooMany": "Extra item: “{name}” is already packed",
+    "wrongItem": "Wrong item — it's not in this order",
+    "bindTitle": "New barcode. Which item is this?",
+    "bindNone": "None — remove",
+    "manual": "No scanner",
+    "manualHint": "Confirm manually — it will be noted in the log",
+    "allChecked": "All checked",
+    "checkAll": "Scan all items",
+    "packAndPrint": "Pack and print",
+    "acceptAndPack": "Accept, pack and print",
+    "done": "Order {id} packed, waybill sent to print",
+    "problem": "Problem with the order",
+    "problemSent": "The owner will see the problem on Home",
+    "reasonNote": "Comment (optional)",
+    "send": "Send",
+    "reason": {
+      "noStock": "Item not in stock",
+      "damaged": "Defective or damaged",
+      "wrongItem": "A different item on the shelf",
+      "other": "Other"
+    },
+    "lockedBy": "Busy: {name}",
+    "alreadyPacked": "Order already packed — repacking is for the owner only",
+    "onlyUnprinted": "Unprinted only",
+    "printSelected": "Print selected ({count})",
+    "select": "Select for printing",
+    "printed": "Printed",
+    "photoTake": "Packing photo",
+    "photoRetake": "Retake photo",
+    "photoSaved": "Photo saved on this computer",
+    "photoFail": "Could not save the photo (up to 400 KB, JPEG/PNG/WebP)",
+    "photoLocal": "The photo is stored only on this computer and is not sent to the cloud"
+  },
+  "team": {
+    "title": "Staff",
+    "hint": "Packers log in with their own login on the warehouse computer. They see only packing: no money, profit or settings. You can disable access at any time.",
+    "name": "Name",
+    "email": "Email",
+    "shops": "Stores",
+    "allShops": "all stores",
+    "canAccept": "Can accept new orders",
+    "canAcceptShort": "can accept orders",
+    "invite": "Invite",
+    "inviteReady": "The invitation is ready — send it to the staff member:",
+    "inviteText": "{name}, you've been invited to pack orders in SaudaPulse.\nOn the warehouse computer, open SaudaPulse → “Staff” → “First login”, enter the email {email} and the code from the email, then create a PIN.",
+    "copy": "Copy",
+    "copied": "Invitation text copied",
+    "byMail": "By email",
+    "mailSubject": "Invitation to SaudaPulse",
+    "empty": "No staff yet",
+    "status": "Status",
+    "lastSeen": "Last seen",
+    "st": {
+      "invited": "invited",
+      "active": "active",
+      "disabled": "disabled"
+    },
+    "enable": "Enable",
+    "disable": "Disable",
+    "disableTitle": "Disable staff member?",
+    "disableText": "{name} will be logged out within a couple of minutes and will no longer be able to log in. Work history is kept.",
+    "removeTitle": "Remove staff member?",
+    "removeText": "The invitation for {name} will be deleted. The packing log is kept. They still hold the file you issued: if you sent them a packer file, generate a new API token in your Kaspi account (Settings → API token) and update it in SaudaPulse."
+  },
+  "journal": {
+    "title": "Packing log",
+    "hint": "Who packed which orders, when and how, on this computer. Problems reported by packers are highlighted.",
+    "empty": "No entries yet",
+    "when": "When",
+    "who": "Who",
+    "what": "Action",
+    "check": "Check",
+    "note": "Comment",
+    "owner": "owner",
+    "wrong": {
+      "one": "{count} scan error",
+      "other": "{count} scan errors"
+    },
+    "min": "min",
+    "a": {
+      "packed": "packed",
+      "accepted": "accepted",
+      "problem": "problem",
+      "barcode": "item barcode"
+    },
+    "c": {
+      "scan": "by scanner",
+      "manual": "manually"
+    }
+  },
+  "support": {
+    "title": "Contact support",
+    "text": "Describe what happened. A technical report (version, browser, recent errors) is attached automatically — without tokens or customer data. The reply will arrive here and as a notification.",
+    "needLogin": "Log in to your account to contact support and get a reply here.",
+    "login": "Log in",
+    "topic": "Topic",
+    "topics": {
+      "connect": "Connecting a store",
+      "orders": "Orders",
+      "print": "Waybill printing",
+      "payment": "Subscription payment",
+      "warehouse": "Warehouse and packers",
+      "idea": "Suggestion",
+      "other": "Other"
+    },
+    "placeholder": "What were you doing and what went wrong? For example: “I click “Pack” — error, order 123456789”",
+    "withReport": "Attach technical report (recommended)",
+    "send": "Send",
+    "sent": "Question sent. The reply will appear here — we'll send a notification.",
+    "mine": "My questions",
+    "answer": "Answer:",
+    "waiting": "Awaiting a reply. We usually reply within a business day.",
+    "solved": "Question resolved",
+    "st": {
+      "new": "New reply",
+      "open": "Awaiting reply",
+      "answered": "Answered",
+      "closed": "Resolved"
+    },
+    "status": {
+      "info": "Message",
+      "warn": "Possible disruptions",
+      "down": "Outage"
+    }
+  },
+  "onboard": {
+    "title": "First steps",
+    "progress": "{done} of {total} done — after that the extension saves you time every day",
+    "doneTitle": "All set up",
+    "doneText": "Store connected, printing checked, profit calculated, backup saved.",
+    "hide": "Hide",
+    "close": "Close",
+    "doneMark": "done",
+    "steps": {
+      "store": {
+        "title": "Connect a store",
+        "why": "You need the API token from your Kaspi account — 2 minutes.",
+        "action": "Connect"
+      },
+      "orders": {
+        "title": "Load orders",
+        "why": "Orders from all stores will appear in one list.",
+        "action": "Refresh"
+      },
+      "print": {
+        "title": "Check waybill printing",
+        "why": "Choose your printer and print a test page — so the first real waybill comes out right.",
+        "action": "Set up"
+      },
+      "costs": {
+        "title": "Set cost prices",
+        "why": "Without them you can't see profit by order or product.",
+        "action": "Set"
+      },
+      "backup": {
+        "title": "Save a backup",
+        "why": "Cost prices and settings are stored in the browser — a backup saves them when you switch computers.",
+        "action": "Save"
+      }
+    },
+    "safeTitle": "Why it's safe to share the token",
+    "safeText": "The token is stored only in this browser and is sent only to Kaspi's server — it never reaches us. The token can't be used to withdraw money, change bank details or log in to your account: it only lets you work with the store's orders and products via the Kaspi API. You can revoke the token at any time in your Kaspi account, and it stops working immediately.",
+    "notOwner": "Only the store manager can create the token. Not the manager? Send them these instructions:",
+    "ownerMessage": "Hello! The order tracking software needs the API token of our Kaspi store. How to get it (1 minute): Kaspi merchant account (kaspi.kz/mc) → Settings → API token → “Generate”, then copy the token and send it to me. The token only gives access to orders and products: it can't be used to withdraw money or log in to the account, and it can be revoked at any time.",
+    "copy": "Copy",
+    "copied": "Instructions copied — send them to the manager"
+  },
+  "feedback": {
+    "nps": {
+      "question": "How likely are you to recommend SaudaPulse to a fellow seller?",
+      "sub": "One click — it helps us understand what to improve first.",
+      "low": "0 — definitely not",
+      "high": "10 — definitely yes",
+      "improve": "What should we improve first?",
+      "like": "What do you like most?",
+      "improvePlaceholder": "For example: no price-dumping bot, inconvenient on the phone…",
+      "likePlaceholder": "For example: all stores in one place, batch waybill printing…"
+    },
+    "exit": {
+      "title": "Why aren't you renewing?",
+      "sub": "One answer — and we'll know what to fix. Your store data is saved, and you can come back at any time.",
+      "reasons": {
+        "price": "Too expensive",
+        "notUsing": "Not using it — didn't have time to figure it out or don't need it",
+        "missing": "Missing a feature I need",
+        "bugs": "Bugs, it didn't work well",
+        "closed": "Closed my store / taking a break",
+        "competitor": "Switched to another service",
+        "other": "Other"
+      },
+      "placeholder": "If you like, a few words: which feature was missing, what didn't work well…",
+      "pick": "Choose a reason",
+      "thanks": "Thank you! We read every answer.",
+      "notRenewing": "Not planning to renew? Tell us why"
+    },
+    "csat": {
+      "question": "Did the answer help?",
+      "yes": "Yes",
+      "no": "No",
+      "thanksGood": "Thanks for your feedback!",
+      "thanksBad": "Sorry about that. Tell us what is still unclear — we'll answer again."
+    },
+    "later": "Not now",
+    "send": "Send",
+    "thanks": "Thanks for your answer! We read every one."
+  },
+  "plan": {
+    "meter": "Store: {store} ({used}/{limit})",
+    "addStore": "+ Add store",
+    "boostBadge": "3 stores · 24 h",
+    "boostUntil": "Free until {date}",
+    "upsell": {
+      "title": "You're on the “Start” plan — 1 store",
+      "offer": "Add {count} more stores for just +{diff}/mo (“Multi” plan, up to {stores} stores).",
+      "now": "Due now: {amount} — only for the remaining {days} days of the current period. After that, all stores renew on a single invoice.",
+      "boost": "Try {stores} stores free for {hours} hours",
+      "upgrade": "Upgrade plan now",
+      "later": "Not now",
+      "boosted": "Done: you can work with 3 stores for {hours} hours. Connect your second store.",
+      "note": "The free trial is available once. After it, extra stores simply stop updating; your data is kept."
+    },
+    "title": "Plan",
+    "start": "“Start” — 1 store, {price}/mo",
+    "multi": "“Multi” — up to {stores} stores for {price}/mo, +{extra} for each additional one",
+    "discount": "Your {pct}% discount — for the next {count} invoice(s).",
+    "downgradeNext": "From the next period — the “Start” plan (1 store).",
+    "cancelBtn": "Cancel subscription",
+    "cancelled": "Subscription cancelled: access until {date}, it will not renew.",
+    "resume": "Resume subscription",
+    "resumed": "Done — the subscription is active again",
+    "grace": "The paid period has ended, but your account works until {date}. Pay for renewal so you don't lose access to your orders and history.",
+    "payNow": "Pay",
+    "frozen": "Account frozen until {date}. Stores, settings and paid days are kept.",
+    "unfreeze": "Unfreeze now",
+    "paywallFrozen": "Account frozen — data and paid days are kept. You can unfreeze at any time.",
+    "cancel": {
+      "title": "Cancel subscription",
+      "why": "Tell us why you want to cancel — so we can help or fix it.",
+      "reasons": {
+        "price": "Too expensive",
+        "closed": "Closed my store",
+        "missing": "Missing features",
+        "other": "Other"
+      },
+      "next": "Next",
+      "stay": "Stay",
+      "anyway": "Cancel anyway",
+      "anywayNote": "After cancellation, access remains until {date}; there will be no renewals or reminders. Your store data stays on your computer.",
+      "offerIntro": {
+        "price": "We understand. Here's what we can offer:",
+        "closed": "Instead of cancelling — freeze: you won't lose anything.",
+        "missing": "Tell us what's missing — we read every message and build the most requested things first.",
+        "other": "If you like, a few words about the reason."
+      },
+      "discountTitle": "30% off the next 2 months",
+      "discountText": "A personal offer: the next two invoices are 30% cheaper.",
+      "discountBtn": "Get the discount",
+      "downgradeTitle": "Switch to “Start” — {price}/mo",
+      "downgradeText": "From the new period — 1 store. The others stop updating; your data is kept.",
+      "downgradeBtn": "Switch to “Start”",
+      "freezeTitle": "Free freeze for {days} days",
+      "freezeText": "Your account is paused, paid days carry over to after the freeze, stores and settings are kept. You can unfreeze earlier.",
+      "freezeBtn": "Freeze for {days} days",
+      "missingTitle": "What's missing?",
+      "missingText": "We'll reply personally and let you know when it's available.",
+      "missingBtn": "Send and stay",
+      "missingEmpty": "Write at least a couple of words",
+      "placeholder": {
+        "price": "",
+        "closed": "",
+        "missing": "For example: price-dumping bot, phone version…",
+        "other": "What happened?"
+      },
+      "done": {
+        "discount": "Done! The 30% discount will apply to the next two invoices. Thanks for staying.",
+        "downgrade": "Done! From the next period — the “Start” plan.",
+        "freeze": "Account frozen for {days} days. Paid days are kept — you can unfreeze at any time.",
+        "feedback": "Thank you! We'll reply personally and write when it's available.",
+        "cancelled": "Subscription cancelled. Access remains until {date}. You can come back at any time — your data will be kept."
+      }
+    }
+  },
+  "tg": {
+    "title": "Telegram notifications",
+    "text": "A summary of your stores every morning and urgent order messages — in Telegram.",
+    "points": {
+      "digest": "☀️ At 09:00 — yesterday's orders and revenue, what needs attention",
+      "alerts": "🚨 Instantly — if an order is at risk of being overdue (while Chrome with the extension is open)",
+      "care": "💬 “View orders” and “Support” buttons in every message"
+    },
+    "link": "Connect Telegram",
+    "waiting": "Tap “Start” in Telegram…",
+    "done": "Telegram connected",
+    "linked": "Connected: {name}",
+    "digest": "Morning summary at 09:00",
+    "alerts": "Urgent order messages",
+    "daily": "Daily summary for yesterday",
+    "weekly": "Weekly summary (coming soon — server update required)",
+    "stores": "Stores in the summary and urgent messages",
+    "storeSummary": "In summary",
+    "storeAlerts": "Urgent",
+    "unlink": "Disconnect Telegram",
+    "blocked": "The bot was blocked in Telegram — connect it again."
+  },
+  "notices": {
+    "expiryTrial": "Your trial expires in {days} days. Renew in advance so you don't lose access",
+    "expiryPaid": "Your subscription expires in {days} days. Renew in advance so you don't lose access",
+    "renew": "Renew",
+    "invoiceNo": "Invoice number: # {id}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "payHint": "Pay the invoice via Kaspi Pay by QR or by invoice to a phone number. You can pay from any Kaspi Gold. If Kaspi has a comment field — enter the invoice number; if not — send the invoice number and receipt to support (Telegram @SaudaPulse) so we can confirm the payment faster."
+  },
+  "captcha": {
+    "title": "Checking that you're not a robot",
+    "text": "It usually passes on its own in a couple of seconds. If a checkbox appears, tick it.",
+    "error": "The check failed to load. Check your internet or close the window and try again.",
+    "expired": "The check has expired — tick the checkbox again."
+  },
+  "phone": {
+    "title": "Move to phone",
+    "text": "The SaudaPulse phone app: saudapulse.kz/app. Stores are moved to the phone via QR code — nothing passes through our server.",
+    "exportOwner": "File for my phone",
+    "exportStaff": "File for the packer",
+    "import": "Open a file from the phone",
+    "note": "The file contains API tokens, so it is always encrypted with a password. Send the password separately from the file. The packer file has no cost prices or profit settings; first invite the packer in “Team”.",
+    "passTitle": "File password",
+    "passText": "At least {min} characters. The password is not saved anywhere — without it the file can't be opened.",
+    "pass": "Password",
+    "passAgain": "Repeat",
+    "passOk": "Done",
+    "passMismatch": "Passwords do not match",
+    "saved": "The encrypted .spbackup file is saved to the downloads folder. Open it on your phone at saudapulse.kz/app",
+    "restored": "Moved: {stores} stores, {costs} cost prices",
+    "qrButton": "Show QR code for phone",
+    "qrTitle": "Move stores to phone",
+    "qrStep1": "On your phone, open",
+    "qrStep1hint": "or point the camera at this small code",
+    "qrStep2": "Log in by email and tap “Scan QR from computer”.",
+    "qrStep3": "Point the camera at the large code on the right — the stores will appear on their own.",
+    "qrLeft": "The code is valid for {sec} more s",
+    "qrGone": "The code is hidden. Click “Show QR code” again.",
+    "qrNoCosts": "Cost prices didn't fit in the code — they can be moved as a file (Other methods).",
+    "qrSafety": "The code contains your stores' API tokens. Don't show it to others and don't photograph it.",
+    "qrDone": "Done",
+    "other": "Other methods: file, packer file",
+    "staffWarn": "The packer file contains your stores' Kaspi API token. With it, Kaspi data can be read directly, including amounts and customer data: the “no finances” restriction only applies inside the app. Give the file and password only to a trusted person. When the staff member leaves, generate a new token in your Kaspi account (Settings → API token): the old one will stop working. Create the file?"
+  },
+  "ads": {
+    "region": "Advertising",
+    "label": "Ad",
+    "internal": "SaudaPulse",
+    "slide": "Announcement {n} of {total}",
+    "position": "{n} / {total}",
+    "prev": "Previous announcement",
+    "next": "Next announcement",
+    "pause": "Pause announcement rotation",
+    "play": "Resume announcement rotation",
+    "opensNew": "Opens in a new tab"
+  },
+  "donate": {
+    "button": "Support the project",
+    "buttonHint": "A voluntary contribution — optional, it doesn't unlock or lock anything",
+    "title": "Support SaudaPulse",
+    "why1": "SaudaPulse is free: all features are available at no cost.",
+    "why2": "The server, support and development cost money. If the service is useful to you, you can support it with any amount — it is entirely voluntary. A contribution unlocks nothing, and not contributing disables nothing.",
+    "scanTitle": "Support via Kaspi QR",
+    "scanNote": "Scan the code in the Kaspi.kz app. You enter the amount yourself when paying.",
+    "qrAlt": "Kaspi QR code for a voluntary contribution",
+    "merchant": "Recipient: {name}",
+    "openKaspi": "Open Kaspi to pay",
+    "mobileNote": "The link opens the Kaspi.kz app. You enter the amount yourself when paying.",
+    "amountNote": "Any amount. This payment method doesn't allow pre-filling the amount, so no amount choice is offered here.",
+    "verifyNote": "We don't track payments on this page and don't mark a payment as received ourselves. A contribution appears here only after we have confirmed that the money arrived.",
+    "verified": "Thank you! Last confirmed contribution: {date}.",
+    "unavailable": "Contributions are not enabled right now. You don't need to do anything: SaudaPulse works as usual.",
+    "optOut": "Don't show automatic reminders",
+    "optOutHint": "This button stays in place. You can change the setting at any time.",
+    "close": "Close",
+    "promptTitle": "Support SaudaPulse?",
+    "promptBody": "SaudaPulse is free. If it's useful to you, you can support the project if you wish. Nothing will change if you don't.",
+    "promptOpen": "How to support",
+    "promptLater": "Remind me in 7 days",
+    "promptClose": "Close",
+    "promptNever": "Don't remind me again",
+    "promptRegion": "Offer to support the project"
+  },
+  "finance": {
+    "title": "Finance and profit",
+    "sub": "Period {from} — {to} ({tz}). Calculation is done on your device; no data is sent anywhere.",
+    "export": "Export to CSV",
+    "byStore": "By store",
+    "allStores": "All stores",
+    "topTitle": "Most profitable products",
+    "topNone": "No products with known profit",
+    "lossTitle": "Loss-making products",
+    "lossNone": "No loss-making products with known cost price",
+    "unknownProducts": "Profit is not calculated for {count} products: data is missing (cost price, commission or delivery).",
+    "completed": "Completed sales",
+    "units": "{count} pcs",
+    "revenue": "Revenue from completed sales",
+    "openRevenue": "Still in progress: {amount} ({count} orders)",
+    "aov": "Average order value (completed)",
+    "cancelled": "Cancelled orders",
+    "returned": "Returns",
+    "cogs": "Cost of goods sold",
+    "commission": "Marketplace commission",
+    "commissionNote": "based on your commission rates",
+    "delivery": "Delivery paid by seller",
+    "ads": "Advertising",
+    "adsNone": "expenses not entered",
+    "other": "Other expenses",
+    "otherNone": "not entered",
+    "tax": "Tax",
+    "taxNone": "rate not set — tax is not calculated",
+    "taxRate": "rate {pct}% of revenue",
+    "gross": "Gross profit",
+    "grossMargin": "margin {pct}",
+    "net": "Net profit (estimated)",
+    "netMargin": "margin {pct}",
+    "margin": "Margin",
+    "contribution": "Profit by orders",
+    "costed": "Orders calculated",
+    "coverage": "based on {complete} of {total} orders",
+    "noSales": "No completed sales in the period",
+    "vsPrev": "Compared to previous period {from} — {to}",
+    "netSubset": "only for {complete} of {total} fully calculated orders: {amount}",
+    "cmpNote": "Profit comparison is unavailable: in one of the periods, not all completed orders have a known cost price, commission and delivery.",
+    "unassignedHidden": "Expenses not assigned to a store ({amount}) are not counted in single-store mode; choose “All stores”.",
+    "basis": {
+      "actual": "actual",
+      "estimated": "estimated",
+      "recorded": "entered by you"
+    },
+    "status": {
+      "partial": "for some orders",
+      "complete": "for all orders",
+      "noAds": "excluding advertising"
+    },
+    "missing": {
+      "title": "Data is missing.",
+      "lead": "These orders are not included in profit; missing data is not treated as zero.",
+      "cost": "No cost price ({count} orders):",
+      "enter": "Enter cost price",
+      "rate": "Commission not set for categories ({count} orders).",
+      "setRate": "Set commission",
+      "delivery": "Delivery cost unknown for {count} orders: set a default below or refresh data via API.",
+      "entries": "{count} orders have no item details.",
+      "ads": "Advertising expenses not entered: net profit may be overstated."
+    },
+    "abc": {
+      "title": "ABC analysis",
+      "sub": "Class by cumulative share: A — up to 80%, B — up to 95%, C — the rest",
+      "share": "Share",
+      "cum": "Cumulative",
+      "byRevenue": "By revenue",
+      "byProfit": "By profit",
+      "noProfit": "Profit is unknown or not positive",
+      "more": "Showing the first 50, {count} more."
+    },
+    "in": {
+      "title": "Expenses, tax and settings",
+      "sub": "Data that Kaspi doesn't have: enter it yourself. Stored only in this browser.",
+      "date": "Expense date",
+      "kind": "Expense type",
+      "amount": "Amount, ₸",
+      "shop": "Store",
+      "allShops": "All stores",
+      "note": "Note (up to 60 characters)",
+      "add": "Add",
+      "none": "No expenses for the period.",
+      "remove": "Delete expense",
+      "tax": "Tax, % of revenue",
+      "taxPlaceholder": "don't calculate",
+      "delivery": "Default delivery",
+      "deliveryPlaceholder": "unknown",
+      "tz": "Time zone",
+      "save": "Save",
+      "privacy": "Don't enter customers' or suppliers' personal data in notes."
+    },
+    "kind": {
+      "ads": "Advertising",
+      "other": "Other"
+    },
+    "formulas": {
+      "title": "How it's calculated",
+      "revenue": {
+        "name": "Revenue",
+        "text": "the sum of lines of completed (delivered) orders for the period in your time zone; cancelled, returned and in-progress orders are not counted as revenue; returned units are subtracted if known."
+      },
+      "cogs": {
+        "name": "Cost price",
+        "text": "cost price × quantity for each line (entered by you; 0 is a known cost price, an empty field is unknown)."
+      },
+      "commission": {
+        "name": "Commission",
+        "text": "line revenue × category percentage (or the general percentage), rounded to the tiyn per line. This is an estimate: the actual Kaspi commission is not included in the data."
+      },
+      "delivery": {
+        "name": "Delivery",
+        "text": "from API data (0 is a known zero) or the default value (estimate); unknown delivery makes an order incomplete."
+      },
+      "gross": {
+        "name": "Gross profit",
+        "text": "revenue − cost price, for orders where everything is known."
+      },
+      "net": {
+        "name": "Net profit (estimated)",
+        "text": "revenue − cost price − commission − delivery − advertising − other expenses − tax. Marked as estimated while commission and tax are estimates; with incomplete data “for some orders” is shown."
+      },
+      "margin": {
+        "name": "Margin",
+        "text": "profit / revenue for the same orders; with no revenue, margin is undefined (“—”)."
+      },
+      "aov": {
+        "name": "Average order value",
+        "text": "revenue of completed orders / number of completed orders."
+      },
+      "abc": {
+        "name": "ABC",
+        "text": "products in descending order of revenue (or profit), class by the cumulative share before the product: <80% — A, <95% — B, the rest — C."
+      },
+      "days": {
+        "name": "Dates and money",
+        "text": "the order day is by time zone; boundaries are inclusive; all amounts are in tenge, calculated in whole tiyn with no rounding errors."
+      }
+    }
+  },
+  "quality": {
+    "title": "Quality index (30-day estimate)",
+    "metric": {
+      "delay": "Delivery delays",
+      "returns": "Quality returns",
+      "cancel": "Cancellations"
+    },
+    "total": "All stores",
+    "noData": "not enough data (need {n}+ orders)",
+    "limit": "threshold {limit}%",
+    "info": "no threshold",
+    "left": "{left} more until the threshold",
+    "chats": "Chats unanswered for over {limit} min",
+    "chatsOk": "No unanswered chats",
+    "chatRow": "{store}: {minutes} min",
+    "hint": "An estimate based on extension data; Kaspi does not publish its formula. Delay = the order was overdue for courier handover.",
+    "level": {
+      "ok": "normal",
+      "warn": "close to threshold",
+      "breach": "threshold exceeded",
+      "nodata": "not enough data",
+      "info": ""
+    }
+  },
+  "myData": {
+    "title": "My data",
+    "text": "What we store about you on the server can be downloaded or deleted by you. Data that stays only in your browser is not affected.",
+    "export": "Download my data (JSON)",
+    "feeds": "Delete price list copies",
+    "feedsConfirm": "Delete price list links and schedule the files for deletion? Kaspi will stop receiving updates until you publish the price list again (the link will be new).",
+    "feedsDone": "Price list links deleted: {n}. The files will be deleted by the administrator.",
+    "delete": "Delete account",
+    "deleteTitle": "Delete account",
+    "deleteText": "The account, price list links, support requests, settings and Telegram link will be deleted. Invoices and offer consents remain in anonymized form (email hash) for record-keeping. This action is irreversible. Enter the account email.",
+    "deleteEmail": "Account email",
+    "deleteGo": "Delete permanently",
+    "deleted": "Account deleted."
+  }
+}

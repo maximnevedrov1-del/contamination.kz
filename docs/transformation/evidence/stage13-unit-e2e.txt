@@ -1,0 +1,164 @@
+# Stage 13 T-056/T-057/T-058 at 9db3767, Node v22.23.4, Playwright 1.63.0 (Chromium bundled), 2026-11-29
+== kaspi-relay
+ok URL allowlist: only https://kaspi.kz/shop/api/v2|products/…
+ok any other target → 403, and nothing is fetched
+ok signed-in users only: no token, anon key, wrong signature, expired, other issuer → 401
+ok forwarded once with only X-Auth-Token / Accept / Content-Type; no redirect following
+ok answer passed back: status, body, Content-Type, Retry-After; Set-Cookie and others dropped; no-store; CORS for our site only
+ok redirect from upstream → 502 (token never follows a 3xx)
+ok foreign page origin → 403; preflight answers our origin only
+ok bad envelopes: not JSON, bad token, GET with body, body not a string, too big
+ok rate limit per user → 429 with Retry-After; other users unaffected
+ok zero logging at run time: no console call on any path (success, refusal, upstream failure)
+ok zero persistence by construction: no console, database, storage or cache APIs in the relay source
+ok JWKS read from the project when not configured (public keys only), refused while unavailable
+ok kaspi-api.js through the relay: token only inside the POST body, never in URL or headers
+ok transport: non-Kaspi requests untouched; logged out → no request at all
+
+14 checks passed
+== payment-webhook
+ok valid signed payment → payment_received with service role, 200 confirmed
+ok review outcome is passed through
+ok wrong secret / tampered body / missing signature → 401, database not called
+ok timestamp older or newer than 5 minutes → 401 (replay)
+ok bad payloads → 400
+ok other events are acknowledged and ignored
+ok payment.failed → payment_failed (no phone, no confirmation), 200; duplicates are the database's job
+ok ids: 'failed:' prefix reserved, > 120 chars refused (400), database not called
+ok payment.failed needs a valid signature too
+ok unknown provider → 404; aipay not connected yet → 501; GET → 405
+ok secret missing or short → 500, nothing accepted
+ok database down → 500 (provider retries); our validation refusal → 400
+ok body over 64 KB → 413
+ok safeEqual
+skip real SQL part (set PGHOST and PAYDB)
+
+14 passed
+== license-signature
+ok valid ES256 token is accepted
+ok edited payload (paid_until moved) is rejected
+ok token signed by another key is rejected
+ok alg "none" is rejected
+ok HS256 is rejected
+ok wrong issuer / user / audience rejected
+ok DER/oversized signature rejected
+ok licenseKeys cannot be extended at runtime
+ok DevTools: editing cached licence cannot rewrite the (historic) status; access is free anyway
+ok DevTools: forged token in storage → invalid
+ok genuine paid token → active
+
+11 passed
+== license-flow
+ok refresh answers 503, token still valid → licence fetched, still signed in
+ok refresh 503, token expired → cached licence (1 day old), still signed in
+ok refresh 429, token expired → cached licence (1 day old), still signed in
+ok refresh no network, token expired → cached licence (1 day old), still signed in
+ok refresh down and cache older than offlineGraceDays → error, still signed in
+ok refresh refused (400) → logged out
+ok refresh refused (401) → logged out
+ok refresh refused (403) → logged out
+ok get_license 401 → token refreshed once → retry succeeds
+ok get_license 401 again after a fresh token → logged out
+ok get_license 401 while Auth is down → cached licence, still signed in
+ok get_license 500 → cached licence within offlineGraceDays
+ok get_license 500 and no usable cache → error
+ok recent cache → no request at all
+ok cache «from the future» (edited by hand) is not trusted
+ok store keys are sent with the licence call
+ok trial → canUse, no store limit
+ok paid period over, grace until in the future → grace, full access
+ok frozen (history) → full access, no limit, paid days still reported
+ok nothing left → status expired (history) but canUse, no limit, no renewal
+ok never paid, trial long over, 1-store legacy limit → all business features open
+ok identity/legal/integrity gates still close access even when free
+ok no automatic billing: reconcileInvoice never calls the server
+ok new offer version not accepted → needsConsent, no access
+ok clock turned back far behind the token → clock
+ok token expired more than offlineGraceDays ago → offline
+ok token expired 1 day ago (offline) → still works
+ok stores in use on another computer no longer reduce anything (still reported)
+ok server down and no cache → offline view, still signed in
+ok code request with a captcha token → sent as gotrue_meta_security.captcha_token
+ok code request without a token (captcha off / page down) → plain body
+ok Supabase refuses the captcha → billingCaptcha
+ok oversized or non-string token is not sent
+ok UX batch → one track_ux_events request, invalid events dropped, n capped at 5
+ok UX batch: more than 50 events → first 50 in one request
+ok UX batch: server without track_ux_events (404) → dropped silently, no per-event fallback
+ok language sent once per user and value: set_my_lang + user metadata
+ok language: signed out → nothing sent; server error → retried next time
+
+38 passed
+== token-crypto
+ok tokens are stored encrypted, read back plain
+ok each write uses a fresh IV
+[ksh] API token of store B cannot be decrypted — reconnect the store
+ok ciphertext moved to another store does not decrypt
+[ksh] API token of store X cannot be decrypted — reconnect the store
+ok damaged value → store skipped, others still work
+ok plain tokens from an older version keep working and get encrypted
+ok migration does not overwrite a token written at the same time
+ok removing a store removes its token
+
+7 passed
+== spbackup-ext
+ok owner file from the worker opens with the phone app code: stores, tokens, costs, profit
+ok staff file needs the signed-in owner and carries no cost prices
+ok weak passphrase refused; no stores → clear error
+ok phone → computer: owner file connects stores through the normal connect, merges costs, keeps a set commission
+ok import refuses a packer file and a wrong passphrase
+ok one-tap QR from the worker: matrix only (no token text), readable by the phone reader
+
+6 checks passed
+== bot-run
+ok results are recorded every chunk, all batches are fetched
+[telegram-bot] enqueue_retention_nudges failed boom
+ok enqueue failure does not break the run
+ok old database without batch: one pass, as before
+[telegram-bot] skipped, no text for kind mystery
+ok unknown kind / hostile text: acknowledged as skipped, never starves the queue, no crash
+ok time budget: stops with more:true, what was sent is recorded
+ok two runs at once: the second is busy, every message goes once
+ok lock is freed when the run fails
+ok webhook: wrong secret stays 401
+ok webhook: invalid JSON and malformed update → 200 ok
+ok webhook: RPC failure → 200 ok
+[telegram-bot] bot_faq failed function not found
+[telegram-bot] bot_ticket failed function not found
+[telegram-bot] bot_faq failed function not found
+[telegram-bot] bot_ticket failed function not found
+[telegram-bot] bot_faq failed function not found
+[telegram-bot] bot_faq failed function not found
+ok bot replies: /start, /stop, help and order alerts in the client's language
+ok each message in the language the client chose (every 3rd user: Kazakh)
+[telegram-bot] bot_langs failed, Russian used down
+ok language lookup fails → Russian, messages still sent
+ok every kind has Kazakh text, no Russian words leak into it
+ok Kazakh «what's new» replaces the Russian one for Kazakh users
+ok phone confirmation: only the sender's own contact, only in a linked chat
+
+16 passed
+== seo-trust
+ok sitemap lists every tool, hub and trust page in RU and KZ (64 URLs), no duplicates
+ok every sitemap URL resolves to a built page; lastmod is a valid date
+ok hreflang pairs: ru-KZ + kk-KZ + x-default (=RU), self-referencing and reciprocal
+ok each page: title, description, canonical = own URL, same hreflang set as the sitemap, robots index
+ok JSON-LD parses on every page; types, URLs, breadcrumbs and language are consistent
+ok no executable inline script or inline style on any page (CSP script-src/style-src self)
+ok related map: exactly the 30 registered tools, 4 unique non-self targets each, no orphans
+ok static HTML of all 60 tool pages carries the 4 related links, same language, existing targets; trust link present
+ok trust: no secrets / internal identifiers on any public page (all 64); scanner has negative controls
+ok trust: no prohibited claims on any public page (limits section may negate them); scanner has negative controls
+ok trust: every claim is backed by a registry row (flow status, valid test, matched result); output shows them
+ok trust: build gate rejects unverified flows, unknown/stale tests and non-matching results (negative controls)
+ok robots.txt files point at the tools sitemap and do not block the tools or trust pages
+seo-trust: 13 checks
+== build-tools + seo-trust + isolation
+built /home/user/contamination.kz/kaspi-seller-hub/dist/tools-site (30 tool(s) × 2 languages)
+build_exit=0
+ok robots.txt files point at the tools sitemap and do not block the tools or trust pages
+seo-trust: 13 checks
+  site-tools/core/trade-templates.js
+isolation OK
+== tests/e2e/site-tools.mjs
+site-tools e2e: 640 passed, 0 failed

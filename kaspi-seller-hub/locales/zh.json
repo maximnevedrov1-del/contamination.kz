@@ -1,0 +1,1920 @@
+{
+  "app": {
+    "name": "SaudaPulse",
+    "tagline": "所有店铺，一个窗口"
+  },
+  "common": {
+    "allStores": "所有店铺",
+    "refresh": "刷新",
+    "refreshing": "刷新中…",
+    "cancel": "取消",
+    "confirm": "确认",
+    "close": "关闭",
+    "save": "保存",
+    "remove": "删除",
+    "open": "打开",
+    "openInStore": "在店铺中打开",
+    "openStoreTab": "打开店铺标签页",
+    "clearSelection": "取消选择",
+    "selectAll": "全选",
+    "selectRow": "选择订单 {id}",
+    "selected": {
+      "other": "已选 {count} 项"
+    },
+    "updated": "更新于 {time}",
+    "neverUpdated": "尚未更新",
+    "search": "搜索",
+    "searchPlaceholder": "订单号、客户…",
+    "language": "语言",
+    "theme": "主题",
+    "notAvailable": "暂无",
+    "loading": "加载中…",
+    "showTable": "表格",
+    "showChart": "图表",
+    "stale": "来自缓存",
+    "derived": "根据已加载的订单计算",
+    "menu": "菜单",
+    "back": "返回"
+  },
+  "nav": {
+    "orders": "订单",
+    "returns": "退货",
+    "refusals": "拒单",
+    "payments": "付款",
+    "analytics": "数据分析",
+    "chat": "聊天",
+    "settings": "设置",
+    "stores": "店铺",
+    "products": "成本价",
+    "account": "订阅",
+    "catalog": "商品导出",
+    "home": "首页",
+    "group": {
+      "work": "工作",
+      "money": "资金",
+      "goods": "商品",
+      "other": "账户"
+    },
+    "help": "帮助"
+  },
+  "pay": {
+    "renewTitle": {
+      "other": "订阅将在 {count} 天后到期"
+    },
+    "renewText": "所有已连接店铺（{stores}）下个月的账单——合并为一笔付款。",
+    "expiredTitle": "订阅已到期",
+    "expiredText": "付款前后台已被锁定。请扫码支付，确认后将立即恢复使用。",
+    "addonTitle": {
+      "other": "请支付 {count} 个店铺的接入费用"
+    },
+    "addonText": "仅补缴至 {date} 的天数费用，之后所有店铺将合并为一张账单续费。付款后店铺即会启用。",
+    "details": "账单 № {id} · 店铺数：{stores}",
+    "noQr": "尚未配置二维码。请通过 Kaspi 远程账单付款——填写下方的号码。",
+    "defaultInstr": "打开 Kaspi → 二维码 → 扫描二维码并支付 {amount}。",
+    "phoneLabel": "Kaspi 账单手机号：",
+    "phoneSaved": "号码已保存",
+    "check": "我已付款——检查",
+    "later": "稍后",
+    "logout": "退出账户",
+    "openQr": "扫码支付",
+    "preparing": "正在生成账单…",
+    "waiting": "付款确认后，此窗口将自动关闭。",
+    "paidToast": "已收到付款——全部功能已开启。谢谢！"
+  },
+  "connect": {
+    "button": "+ 连接店铺",
+    "title": "连接店铺",
+    "text": "请填写店铺名称和 Kaspi 店铺的 API 令牌。验证通过后将立即开始加载数据。",
+    "name": "店铺名称",
+    "token": "Kaspi API 令牌",
+    "howTo": "令牌获取：Kaspi 后台 → 设置 → API 令牌 →「生成」（仅负责人可操作）。",
+    "price": "超出 {base} 个店铺后，每个店铺每月 {extra}。新店铺将在付款后启用。",
+    "submit": "连接",
+    "checking": "正在验证令牌…",
+    "done": "店铺已连接",
+    "whereToken": "▶ 在哪里获取令牌——查看分步说明"
+  },
+  "account": {
+    "title": "订阅",
+    "subtitle": "套餐、Kaspi 付款和账单",
+    "loginTitle": "登录 SaudaPulse",
+    "loginText": "使用邮箱登录——新账户可免费试用 14 天。无需密码：我们会把验证码发到您的邮箱。",
+    "email": "邮箱",
+    "sendCode": "获取验证码",
+    "sending": "发送中…",
+    "codeSent": "验证码已发送至 {email}。请查收邮件（也请检查「垃圾邮件」文件夹）。",
+    "code": "邮件中的验证码",
+    "verify": "登录",
+    "verifying": "验证中…",
+    "changeEmail": "更换邮箱",
+    "logout": "退出",
+    "loggedInAs": "账户：{email}",
+    "status": {
+      "trial": "试用期至 {date}",
+      "active": "已付费至 {date}",
+      "expired": "订阅已到期",
+      "offline": "无法连接订阅服务器",
+      "loggedOut": "您尚未登录",
+      "unconfigured": "开发者模式：未配置付款",
+      "invalid": "订阅未通过验证",
+      "clock": "电脑时间不正确",
+      "grace": "宽限期至 {date}",
+      "frozen": "已冻结至 {date}"
+    },
+    "daysLeft": {
+      "other": "剩余 {count} 天"
+    },
+    "storeUsage": "店铺：{used}/{limit}",
+    "unconfiguredText": "请在 shared/billing-config.js 中填写 Supabase 的地址和密钥——这样登录、试用期和付款功能才会启用。",
+    "planTitle": "套餐",
+    "planText": "每月 {base}——最多 {baseStores} 个店铺，之后每增加一个店铺 +{extra}",
+    "storesLabel": "店铺数",
+    "monthsLabel": "月数",
+    "phoneLabel": "用于账单的 Kaspi 手机号",
+    "phonePlaceholder": "+7 7XX XXX XX XX",
+    "phoneVerified": "✓ 号码已在 Telegram 中验证——使用该号码付款将自动入账。",
+    "phoneVerifyHint": "要让付款立即入账，请在我们的 Telegram 机器人中验证号码：在设置中连接机器人，然后点击「📱 分享号码」。否则账单需人工确认。",
+    "priceLine": "{baseStores} 个店铺 {base} + {extraCount} × {extra}",
+    "priceLineBase": "最多 {baseStores} 个店铺 {base}",
+    "total": "合计：{amount}",
+    "perMonth": "每月 {amount}",
+    "createInvoice": "开具账单",
+    "creating": "正在创建账单…",
+    "pendingTitle": "账单 № {id}（{amount}）待付款",
+    "pendingText": "请通过 Kaspi 付款：扫描下方二维码，或等待 Kaspi 应用向号码 {phone} 发送账单。付款确认后订阅将开通——通常在一个工作日内。",
+    "pendingDetails": "{stores} 个店铺 · {months} 个月 · 创建于 {date}",
+    "checkStatus": "检查付款",
+    "cancelInvoice": "取消账单",
+    "qrAlt": "Kaspi 付款二维码",
+    "historyTitle": "账单",
+    "invoiceStatus": {
+      "pending": "待付款",
+      "paid": "已付款",
+      "cancelled": "已取消"
+    },
+    "paidPeriod": "期间 {from} — {to}",
+    "noInvoices": "暂无账单",
+    "freeAccess": "免费",
+    "supporter": {
+      "title": "支持本项目",
+      "sub": "每月 {price}——无广告。所有用户的功能完全相同。",
+      "free": "您目前是免费使用：所有功能可用，会显示广告。每月支付 {price} 支持项目即可关闭广告。",
+      "expired": "支持期已结束：所有功能仍可使用，但会显示广告。续订——每月 {price}。",
+      "same": "订阅只影响广告显示。功能、店铺和数据均不受其影响。",
+      "active": "无广告",
+      "until": "已付费至 {date}。不会自动续订。",
+      "endsCancelled": "已付费至 {date}。已取消续订，此日期后将恢复显示广告。",
+      "subscribe": "关闭广告",
+      "extend": "续订",
+      "months": "期限",
+      "monthsOpt": "{count} 个月 — {amount}",
+      "invoice": "{months} 个月的账单，共 {amount}。请扫码支付；付款确认后广告将立即关闭。",
+      "cancelInvoice": "取消账单",
+      "cancel": "不再续订",
+      "resume": "恢复续订",
+      "unavailable": "付款功能暂未开启。应用目前完全免费使用。",
+      "err": {
+        "payments_disabled": "付款功能暂未开启。",
+        "terms_required": "请先接受公开要约。",
+        "invalid_months": "期限无效。",
+        "rate_limited": "一天内账单过多，请稍后再试。"
+      }
+    },
+    "paywallTitle": "需要订阅",
+    "paywallLoggedOut": "请登录账户后开始使用——前 14 天免费。",
+    "paywallExpired": "试用期或已付费期限已结束。请续订——店铺数据已保留。",
+    "paywallOffline": "无法验证订阅：无法连接服务器。请检查网络并点击「刷新」。",
+    "paywallButton": "前往订阅",
+    "overLimitBanner": "店铺「{store}」超出套餐上限（{limit}）——数据不再更新",
+    "overLimitBadge": "超出上限",
+    "addStores": "将店铺加入订阅",
+    "paywallInvalid": "无法验证订阅。请点击「刷新」；如无效，请退出账户后重新登录。",
+    "paywallClock": "电脑时钟落后于实际时间。请在系统设置中开启自动设置时间，然后点击「刷新」。",
+    "trialUsed": "已连接店铺的试用期已在另一个账户中使用过——请付费订阅后继续使用。",
+    "referral": {
+      "title": "邀请好友——免费获得 +14 天",
+      "sub": "好友将获得 +7 天试用期，您在好友首次付款后获得 +14 天订阅。",
+      "linkLabel": "您的邀请链接",
+      "copy": "复制",
+      "copied": "已复制",
+      "stats": "已邀请好友：{count} · 已获得天数：{days}",
+      "haveCode": "有人邀请您？",
+      "codeLabel": "邀请码",
+      "apply": "使用",
+      "applied": "完成！试用期已延长 {days} 天。",
+      "err": {
+        "invalid_code": "未找到该邀请码。请检查后重试。",
+        "self_referral": "不能使用自己的邀请码。",
+        "already_referred": "已使用过邀请码。",
+        "too_late": "邀请码只能在注册后的前 7 天内使用。",
+        "not_authenticated": "请登录账户。",
+        "device_used": "此邀请码无法在该电脑或账户上使用。",
+        "same_device": "此邀请码无法在该电脑或账户上使用。",
+        "same_phone": "此邀请码无法在该账户上使用。",
+        "referrer_limit": "该邀请码目前不可用。请让好友稍后再发给您。",
+        "rate_limited": "尝试次数过多。请一小时后再试。",
+        "invalid_device": "无法验证设备。请刷新页面后重试。"
+      },
+      "progress": "等待首次付款：{pending} · 已获奖励：{rewarded}"
+    }
+  },
+  "topbar": {
+    "storeFilter": "店铺",
+    "dateRange": "时间段",
+    "last7": "7 天",
+    "last30": "30 天",
+    "last90": "90 天",
+    "custom": "自定义时间段",
+    "from": "从",
+    "to": "至",
+    "themeToggle": "切换主题"
+  },
+  "status": {
+    "new": "新订单",
+    "accepted": "已接单",
+    "packed": "已打包",
+    "delivering": "配送中",
+    "delivered": "已签收",
+    "cancelled": "已取消",
+    "returned": "已退货",
+    "refused": "已拒单",
+    "unknown": "未知",
+    "all": "所有状态"
+  },
+  "payment": {
+    "paid": "已付款",
+    "pending": "等待确认",
+    "failed": "付款失败",
+    "unknown": "无数据",
+    "all": "所有付款",
+    "refunded": "付款已撤销"
+  },
+  "table": {
+    "orderId": "订单",
+    "store": "店铺",
+    "date": "日期",
+    "status": "状态",
+    "amount": "金额",
+    "payment": "付款",
+    "customer": "客户",
+    "reason": "原因",
+    "sortBy": "排序依据：{column}",
+    "rows": {
+      "other": "{count} 行"
+    },
+    "keyboardHint": "↑↓ — 移动，空格 — 选择，Enter — 在店铺中打开，Esc — 取消选择",
+    "emptyTitle": "未找到任何内容",
+    "emptyFiltered": "请尝试更改筛选条件或时间段。",
+    "emptyNoDataApi": "这里暂时没有数据。数据通过 API 令牌从 Kaspi 获取——请点击「刷新」，或在「设置」中检查店铺。",
+    "emptyNoData": "请打开 Kaspi 后台对应栏目的标签页，然后点击「刷新」。",
+    "deadline": "期限",
+    "profit": "利润",
+    "pages": "表格分页",
+    "prev": "上一页",
+    "next": "下一页",
+    "range": "{from}–{to} / 共 {total}",
+    "order": "订单"
+  },
+  "store": {
+    "online": "已连接",
+    "noTab": "标签页已关闭",
+    "overLimit": "超出套餐上限",
+    "notAuth": "未登录",
+    "error": "错误",
+    "unavailable": "店铺「{store}」不可用：{reason}",
+    "unauthTabs": {
+      "other": "{count} 个 Kaspi 标签页未登录后台"
+    },
+    "lastData": "最新数据：{time}",
+    "noStoresTitle": "尚未连接店铺",
+    "noStoresTextApi": "点击「连接店铺」，粘贴 Kaspi 后台的 API 令牌（设置 → API 令牌）。",
+    "noStoresText": "点击「连接店铺」，粘贴 Kaspi 后台的 API 令牌——或者直接在相邻标签页中打开 Kaspi 卖家后台。",
+    "sectionNotVisible": "店铺「{store}」的任何标签页中都没有打开「{section}」栏目。",
+    "kaspiDown": "{store}：Kaspi API 暂时不可用，显示的是 {time} 的最新数据。几分钟后将重新检查。"
+  },
+  "orders": {
+    "title": "订单",
+    "subtitle": "所有店铺的全部订单",
+    "pack": "打包所选订单",
+    "generateInvoices": "生成运单",
+    "printInvoices": "打印运单",
+    "confirmPackTitle": "打包订单？",
+    "confirmPack": {
+      "other": "将在 Kaspi 后台为 {stores} 中的 {count} 个订单点击「打包」按钮。"
+    },
+    "packing": "打包中 {done}/{total}…",
+    "collecting": "生成运单 {done}/{total}…",
+    "packDone": "已打包：{ok}/{total}",
+    "invoicesDone": "已生成运单：{ok}/{total}",
+    "accept": "接受所选订单",
+    "confirmAcceptTitle": "在 Kaspi 中接单？",
+    "confirmAccept": {
+      "other": "将以您的名义在 Kaspi 中接受 {count} 个订单。接单后无法撤销。"
+    },
+    "accepting": "接单中 {done}/{total}…",
+    "acceptDone": "已接单：{ok}/{total}",
+    "packApiNote": "适用于通过 API 连接的店铺：Kaspi 配送订单将变为「已备齐」状态（1 件），Kaspi 会生成运单。此操作无法撤销。",
+    "tabsLabel": "订单筛选",
+    "tab": {
+      "urgent": "紧急",
+      "new": "新订单",
+      "work": "处理中",
+      "all": "全部"
+    }
+  },
+  "returns": {
+    "title": "退货",
+    "subtitle": "所有店铺的退货",
+    "process": "处理所选项",
+    "confirmProcessTitle": "在后台打开退货？",
+    "confirmProcess": {
+      "other": "将打开 {count} 个 Kaspi 后台标签页。"
+    }
+  },
+  "refusals": {
+    "title": "拒单",
+    "subtitle": "所有店铺的拒单和取消",
+    "process": "处理所选项"
+  },
+  "payments": {
+    "title": "付款",
+    "subtitle": "按付款状态查看订单",
+    "refresh": "刷新付款状态",
+    "refreshDone": "状态已更新：{ok}/{total}",
+    "groupTotal": "合计 {amount}"
+  },
+  "analytics": {
+    "title": "数据分析",
+    "subtitle": "所有店铺的销售和退货",
+    "revenue": "销售额",
+    "orders": "订单",
+    "aov": "客单价",
+    "returnRate": "退货率",
+    "refusalRate": "拒单率",
+    "conversion": "转化率",
+    "conversionHint": "订单 / 浏览量",
+    "conversionNA": "无浏览量数据",
+    "revenueOverTime": "每日销售额",
+    "ordersOverTime": "每日订单",
+    "revenueByStore": "各店铺销售额",
+    "returnRateByStore": "各店铺退货率",
+    "topByRevenue": "销售额最高的商品",
+    "topByReturns": "退货率最高的商品",
+    "product": "商品",
+    "sku": "货号",
+    "units": "销量",
+    "returnsCount": "退货",
+    "noProducts": "Kaspi 在当前打开的分析页面不显示商品列表。",
+    "noData": "所选时间段内无数据",
+    "sourceKaspi": "来自 Kaspi 分析",
+    "sourceOrders": "根据订单列表计算",
+    "chartLabel": "{title}：图表",
+    "profit": "利润",
+    "margin": "利润率",
+    "profitCoverage": "基于 {total} 个订单中已填成本价的 {complete} 个",
+    "profitNA": "需要 API 和成本价",
+    "profitByStore": "各店铺利润",
+    "clickDay": "点击查看当天订单",
+    "clickStore": "点击仅显示该店铺",
+    "fc": {
+      "title": "本月销售额预测",
+      "sub": "已过天数的日均销售额 × 剩余天数。这是估算，不是承诺。",
+      "notEnough": "数据不足：已过 {days} 天。每月第 3 天起将显示预测。",
+      "mtd": "本月至今",
+      "days": "{done}/{total} 天",
+      "daily": "日均",
+      "projected": "月末预测",
+      "range": "{low} 至 {high}"
+    },
+    "po": {
+      "title": "回款日历",
+      "sub": "Kaspi 预计回款：销售额 − 佣金 − 配送费，签收后 3 个工作日到账（估算）。",
+      "orders": "订单数",
+      "amount": "回款",
+      "total": "预计共 {sum}，涉及 {n} 个订单。",
+      "estimated": "「≈」——{n} 个订单缺少佣金或商品明细，按全额计算。",
+      "empty": "没有待回款的订单。"
+    },
+    "hm": {
+      "title": "分时段销售",
+      "sub": "按星期和小时统计的订单（哈萨克斯坦时间，UTC+5）。",
+      "cell": "{n} 单，{sum}",
+      "peak": "高峰：{day} {hour}:00 — {n} 单"
+    },
+    "wd": {
+      "0": "周一",
+      "1": "周二",
+      "2": "周三",
+      "3": "周四",
+      "4": "周五",
+      "5": "周六",
+      "6": "周日"
+    },
+    "city": {
+      "title": "各城市销售",
+      "sub": "按配送城市统计的销售额和订单。",
+      "city": "城市",
+      "share": "占比",
+      "empty": "尚未加载配送城市——下次同步订单后将显示。",
+      "unknown": "未知城市：{n} 单，共 {sum}。"
+    },
+    "be": {
+      "title": "盈亏平衡点",
+      "sub": "需要卖出多少件才能覆盖固定成本。",
+      "fixed": "固定成本，₸",
+      "price": "售价，₸",
+      "cost": "成本价，₸",
+      "commission": "佣金，%",
+      "delivery": "每件配送费，₸",
+      "planned": "计划销量，件（选填）",
+      "cm": "单件贡献",
+      "units": "盈亏平衡所需件数",
+      "revenue": "盈亏平衡所需销售额",
+      "safety": "安全边际",
+      "invalid": "请检查数值：售价 > 0，佣金 < 100 %，其余 ≥ 0。",
+      "never": "无法达到盈亏平衡：单件贡献 {cm} ≤ 0。"
+    }
+  },
+  "chat": {
+    "title": "聊天",
+    "subtitle": "所有店铺的统一收件箱",
+    "conversations": "对话",
+    "unreadOnly": "仅未读",
+    "unread": {
+      "other": "{count} 条未读"
+    },
+    "noConversations": "没有对话",
+    "noConversationsText": "请在各店铺后台打开聊天栏目——或一键打开后台聊天标签页。",
+    "openChatTabs": "打开聊天标签页",
+    "chatTabsOpened": {
+      "other": "已打开 {count} 个聊天标签页"
+    },
+    "selectConversation": "请在左侧选择对话",
+    "loadingThread": "正在加载聊天记录…",
+    "threadError": "无法加载聊天记录：{error}",
+    "placeholder": "回复客户…",
+    "send": "发送",
+    "sending": "发送中…",
+    "sendHint": "Ctrl + Enter — 发送",
+    "sent": "已发送",
+    "sentUnverified": "已发送，但消息暂未出现在后台",
+    "sendFailed": "发送失败：{error}",
+    "you": "您",
+    "customer": "客户",
+    "order": "订单 {id}",
+    "pollEvery": "每 {sec} 秒刷新"
+  },
+  "settings": {
+    "title": "设置",
+    "subtitle": "店铺、语言和通知",
+    "stores": "店铺",
+    "storesHint": "打开 Kaspi 后台时，店铺会自动添加。",
+    "storeName": "Kaspi 中的名称",
+    "alias": "自定义名称",
+    "color": "颜色",
+    "enabled": "已启用",
+    "status": "状态",
+    "lastSeen": "最近一次",
+    "removeStoreConfirm": "删除店铺「{store}」及其缓存？再次打开其后台时，它会重新出现。",
+    "appearance": "外观",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色",
+    "themeDark": "深色",
+    "chat": "聊天",
+    "pollInterval": "聊天轮询间隔，秒",
+    "pollIntervalHint": "最少 30 秒（Chrome 限制）。",
+    "notifications": "通知",
+    "notifyNewOrders": "新订单",
+    "notifyNewMessages": "聊天新消息",
+    "notifyReturns": "新退货",
+    "data": "数据",
+    "clearCache": "清除数据缓存",
+    "clearInvoices": "删除已保存的运单",
+    "invoicesStored": {
+      "other": "已保存 {count} 张运单"
+    },
+    "cleared": "完成",
+    "diagnostics": "选择器诊断",
+    "diagnosticsHint": "在 Kaspi 页面上未能找到的元素。请在 shared/selectors.js 中修复。",
+    "selectorsVersion": "选择器版本：{version}",
+    "noMissing": "所有选择器均已找到",
+    "saved": "设置已保存",
+    "api": {
+      "title": "通过 Kaspi API 连接",
+      "hint": "订单、状态、付款和运单直接从 Kaspi 获取——无需打开后台标签页。",
+      "store": "店铺",
+      "newStore": "新店铺",
+      "storeName": "店铺名称",
+      "tokenLabel": "API 令牌",
+      "connect": "验证并连接",
+      "connecting": "验证中…",
+      "connected": "已通过 API 连接 · 令牌 …{last4}",
+      "notConnected": "未通过 API 连接",
+      "disconnect": "断开 API",
+      "reconnect": "重新连接令牌",
+      "connectedToast": "店铺已通过 API 连接。正在加载 90 天内的订单——最多需要一分钟。",
+      "lastError": "API 错误：{error}",
+      "howTo": "令牌获取：Kaspi 后台 → 设置 → API 令牌 →「生成」（仅负责人可操作）。",
+      "securityNote": "令牌仅保存在此浏览器中，且只会发送到 kaspi.kz。请勿在他人的电脑上连接店铺。",
+      "market": {
+        "kaspi": "Kaspi.kz",
+        "custom": "其他平台（REST API）",
+        "preset": "预设平台",
+        "presetNone": "其他（手动填写）",
+        "presetHint": "预设依据公开的 API 文档编写，未在真实账户上测试：若没有数据，请选择“其他”并调整字段。",
+        "clientId": "Client-Id（卖家标识）",
+        "shop": "Shopify 店铺（名称或 myshopify.com 地址）",
+        "site": "WooCommerce 网站地址（https://…）",
+        "campaignId": "Yandex Market 的 Campaign ID",
+        "tokenBasic": "令牌按 key:secret 填写（consumer_key:consumer_secret）",
+        "oauthHint": "此平台需要在其开发者后台注册的应用：请填写其 Client ID、Client Secret 和您的 Refresh 令牌。访问权限会自动续期。",
+        "oauthClientId": "应用 Client ID",
+        "oauthClientSecret": "应用 Client Secret",
+        "oauthRefresh": "卖家 Refresh 令牌",
+        "diag": "已读取订单：{orders}。未识别的状态：{unknown}。无金额：{noAmount}，无日期：{noDate}，无明细：{noLines}。请在“其他平台”中修正字段映射。",
+        "sellerId": "卖家 ID（Seller ID）",
+        "region": "区域：na、eu 或 fe",
+        "marketplaceIds": "市场 ID，逗号分隔（如 A1PA6795UKMFR9）",
+        "hint": "任何提供订单 JSON API 的平台：只需设置一次地址和字段。仅读取数据，令牌只会发送到您指定的地址。",
+        "name": "平台名称",
+        "baseUrl": "API 地址（https://…）",
+        "authHeader": "令牌请求头",
+        "authPrefix": "前缀（例如 Bearer ）",
+        "ordersPath": "订单列表路径（/orders）",
+        "listPath": "响应中数组的路径（data.orders）",
+        "fromParam": "起始日期参数",
+        "toParam": "结束日期参数",
+        "pageParam": "页码参数",
+        "pageSizeParam": "每页数量参数",
+        "fieldId": "订单号字段",
+        "fieldDate": "日期字段",
+        "fieldStatus": "状态字段",
+        "fieldAmount": "金额字段",
+        "items": "订单明细：订单内数组的路径（如 items）",
+        "entries": "或单个订单的明细地址，含 {id}（可选）",
+        "itemSku": "明细：SKU 字段",
+        "itemName": "明细：名称字段",
+        "itemQty": "明细：数量字段",
+        "itemPrice": "明细：单价字段",
+        "itemTotal": "明细：合计字段（可选）",
+        "statusMap": "状态映射：每行一条「平台状态=new|accepted|packed|delivering|delivered|cancelled|returned」",
+        "permission": "需要浏览器授权访问该平台的地址。"
+      }
+    },
+    "deadlines": "期限",
+    "deadlinesHint": "交给快递员的期限取自 Kaspi。接单期限是您自己的内部标准：Kaspi 不公布固定限制。",
+    "acceptHours": "新订单接单时限，小时",
+    "warnHours": "提前提醒，小时",
+    "notifyDeadlines": "订单期限临近或已逾期",
+    "printTitle": "运单打印",
+    "printHint": "每个人的打印机不同——请选择一次自己的打印机。设置保存在本机。运单始终保持 Kaspi 原件（单号和条形码），并以 300 dpi 清晰度打印。",
+    "printPaper": "纸张尺寸",
+    "paper": {
+      "original": "与 Kaspi 运单一致",
+      "label": "热敏打印机（标签）",
+      "a4": "A4 — 每页 1 张",
+      "a4x4": "A4 — 每页 4 张"
+    },
+    "labelSize": "标签尺寸，毫米",
+    "labelW": "宽度",
+    "labelH": "高度",
+    "printTest": "测试打印",
+    "printTips": {
+      "original": "每张运单按 Kaspi 设定的纸张尺寸打印。适合能自动匹配尺寸的打印机。",
+      "label": "适用于热敏打印机（Xprinter、Godex、TSC 等）。运单会适配标签大小，必要时旋转。在打印窗口中选择此打印机，纸张尺寸与标签一致，边距选「无」，缩放 100 %。",
+      "a4": "普通办公打印机：每张 A4 纸打印一张运单。在打印窗口中：边距选「默认」，缩放 100 %。",
+      "a4x4": "普通打印机，节省纸张：每张 A4 纸打印四张运单，沿虚线裁剪。适用于 Kaspi 运单为标签大小的情况。"
+    },
+    "storesHintApi": "店铺通过 API 令牌连接：菜单底部的「+ 连接店铺」。在这里可设置每个店铺的颜色、自定义名称和启用状态。"
+  },
+  "popup": {
+    "newOrders": "新订单",
+    "returns": "退货",
+    "refusals": "拒单",
+    "unpaid": "未付款",
+    "openDashboard": "打开面板",
+    "storesTitle": "店铺",
+    "noStoresApi": "通过 API 令牌连接店铺——打开面板并点击「连接店铺」。",
+    "noStores": "请打开 Kaspi 后台并登录——店铺将显示在这里。"
+  },
+  "print": {
+    "title": "运单打印",
+    "count": {
+      "other": "{count} 张运单"
+    },
+    "print": "打印",
+    "missing": {
+      "other": "{count} 个订单的运单尚未生成——请点击「生成运单」。"
+    },
+    "empty": "没有可打印的运单",
+    "rendering": "正在准备页面…",
+    "pdfFallback": "没有 pdf.js 时，PDF 运单无法合并为一次打印。请逐个打开，或接入 pdf.js（见 README）。",
+    "openPdf": "打开 PDF",
+    "orderLabel": "订单 {id} · {store}",
+    "openOriginal": "打开订单 {id} 的 PDF 原件",
+    "originalsTitle": "Kaspi 的 PDF 原件："
+  },
+  "notifications": {
+    "newOrdersTitle": "新订单",
+    "newOrders": {
+      "other": "「{store}」有 {count} 个新订单"
+    },
+    "returnsTitle": "新退货",
+    "returns": {
+      "other": "「{store}」有 {count} 个新退货"
+    },
+    "newMessagesTitle": "新消息",
+    "newMessages": {
+      "other": "{count} 条新消息：{store}"
+    },
+    "feedDropTitle": "「{store}」的价格表未更新",
+    "feedDropText": "在售商品将只剩 {to}/{from} 件。请打开「商品导出」检查商品目录。",
+    "payTitle": "SaudaPulse 付款：{amount}",
+    "payRenewal": "订阅至 {date}（{stores} 个店铺）。请在 Kaspi 应用中扫描二维码。",
+    "payExpired": "订阅已到期——后台已被锁定。请扫码支付 {amount}，即可恢复使用。",
+    "payAddon": "新店铺将在支付 {amount} 后启用。请在 Kaspi 应用中扫描二维码。",
+    "deadlinesTitle": "订单期限紧迫",
+    "deadlines": {
+      "other": "{count} 个订单（{overdue} 个已逾期）。第一个：{order}，{store}"
+    },
+    "qualityWarnTitle": "质量：接近「优秀卖家」阈值",
+    "qualityBreachTitle": "质量：已超过阈值",
+    "qualityWarn": "「{store}」：{metric} {rate}%，阈值 {limit}%。距阈值还剩 {left} 件。",
+    "qualityBreach": "「{store}」：{metric} {rate}%——已超过 {limit}% 的阈值，「优秀卖家」状态面临风险",
+    "chatWarnTitle": "聊天已近 2 小时未回复",
+    "chatOverdueTitle": "聊天已超过 2 小时未回复",
+    "chatGuard": "「{store}」：未回复的聊天有 {count} 个，最久的已等待 {minutes} 分钟工作时间"
+  },
+  "errors": {
+    "payments_disabled": "付款已关闭：应用目前免费使用。",
+    "subscriptionRequired": "需要登录并接受最新的公开要约——请打开「订阅」栏目",
+    "storeOverLimit": "店铺超出套餐上限——请在订阅中添加店铺",
+    "storeShared": "此登录账号已在另一台电脑上用于其他店铺——套餐上限为共用；请在订阅中添加店铺，或在断开后等待最多 2 小时",
+    "billingNetwork": "无法连接订阅服务器",
+    "billingHttp": "订阅服务器错误",
+    "billingAuth": "会话已过期——请重新登录",
+    "billingLoggedOut": "请登录账户",
+    "billingBadEmail": "请检查邮箱",
+    "billingBadCode": "验证码错误或已过期",
+    "billingRateLimit": "尝试次数过多——请等待几分钟",
+    "billingCaptcha": "「我不是机器人」验证未通过——请重试",
+    "billing_invalid_phone": "请按 +7 7XX XXX XX XX 格式填写 Kaspi 号码",
+    "billing_invalid_months": "月数无效",
+    "billing_invalid_stores": "店铺数无效",
+    "billing_not_authenticated": "请登录账户",
+    "billing_forbidden": "无权访问",
+    "storeUnavailable": "店铺不可用（标签页已关闭或未登录）",
+    "tabTimeout": "店铺标签页无响应",
+    "tabClosed": "店铺标签页已关闭",
+    "navigationTimeout": "Kaspi 页面未能加载",
+    "packButtonNotFound": "未找到「打包」按钮",
+    "packDisabled": "该订单目前无法打包",
+    "invoiceNotFound": "未找到运单",
+    "invoiceOriginNotAllowed": "运单来自不受信任的地址",
+    "orderNotVisible": "页面上未找到该订单",
+    "ordersNotVisible": "订单列表未打开",
+    "conversationNotVisible": "未找到对话",
+    "threadNotFound": "未找到聊天记录",
+    "chatInputNotFound": "未找到输入框",
+    "chatSendNotFound": "未找到发送按钮",
+    "emptyMessage": "消息为空",
+    "noResponse": "无响应",
+    "generic": "错误：{error}",
+    "partial": "{count} 项失败：{details}",
+    "packNotConfirmed": "Kaspi 未确认打包（按钮仍在，状态未变化）",
+    "conversationIdUnstable": "无法可靠识别对话——回复未发送（请配置 chat.conversationFields.id 和 chat.threadId）",
+    "marketConfig": "平台设置无效（https 地址、路径、字段）",
+    "marketPermission": "浏览器未授权访问该平台地址",
+    "apiUnauthorized": "Kaspi 拒绝了令牌（令牌无效或已重新生成）",
+    "apiHttp": "Kaspi API 错误",
+    "apiRateLimit": "Kaspi 暂时限制了请求次数——请一分钟后重试",
+    "apiNetwork": "无法连接 Kaspi API",
+    "apiTimeout": "Kaspi API 响应超时——请一分钟后重试",
+    "notApiStore": "店铺未通过 API 连接——请在 Kaspi 后台接单",
+    "notAcceptable": "订单无需接单（已接单或已取消）",
+    "signatureRequired": "买家尚未签署分期付款文件",
+    "acceptFirst": "请先接单",
+    "notKaspiDelivery": "该订单不是 Kaspi 配送——请在后台打包",
+    "waybillNotReady": "Kaspi 仍在准备运单——请几分钟后点击「生成运单」",
+    "tokenEmpty": "请输入令牌",
+    "storeNameEmpty": "请输入店铺名称",
+    "billing_terms_required": "请先接受公开要约条款",
+    "licenseInvalid": "订阅未通过验证——请重新登录账户",
+    "licenseClock": "电脑时间不正确",
+    "billing_rate_limited": "一天内账单过多——请明天再试或联系我们",
+    "catalogInvalid": "请检查字段",
+    "cardIncomplete": "商品卡片需要类别和照片",
+    "cardNeedsApi": "商品卡片需要该店铺的 API 令牌",
+    "skuExists": "已存在相同货号的商品",
+    "noStoresChosen": "未选择任何店铺",
+    "feedNotReady": "请填写店铺 ID、公司名称和仓库代码",
+    "badWarehouse": "仓库代码：拉丁字母、数字、「-」和「_」",
+    "feedForbidden": "服务器未接受价格表——请检查订阅",
+    "feedTooLarge": "价格表超过 5 MB",
+    "feedDrop": "价格表未上传：其中的商品数量骤减——请检查商品目录",
+    "feedUpload": "无法上传价格表",
+    "badFile": "无法读取文件——需要 XML 或 Excel（.xlsx）格式的 Kaspi 价格表",
+    "noSkuColumn": "文件中未找到货号（SKU）列",
+    "noPriceColumn": "文件中未找到价格列",
+    "billing_subscription_required": "需要接受最新的公开要约",
+    "billing_store_limit": "店铺数量超出订阅范围",
+    "billing_invalid_shop": "店铺无效",
+    "xlsxUnsupported": "此浏览器无法读取 Excel——请上传 XML 格式的价格表或更新浏览器",
+    "backupInvalid": "这不是 SaudaPulse 备份文件",
+    "backupTooBig": "备份文件过大（超过 100 MB）",
+    "quota": "浏览器存储空间不足——备份未完全恢复。请在设置中清除缓存和照片后重试",
+    "photoNotAllowed": "需要 Kaspi 的照片链接（kaspi.kz 或 cdn-kaspi.kz）——或选择文件",
+    "photoLimit": "照片文件总容量上限（40 MB）已用完——请删除旧照片，或填写 Kaspi 的照片链接",
+    "photoNotImage": "请选择图片文件（JPG、PNG、WebP）",
+    "photoTooBig": "图片过大——请选择其他图片",
+    "readOnly": "已开启「只读」模式——未向 Kaspi 发送任何内容",
+    "warehouseLocked": "仓库电脑已锁定——请登录",
+    "staffNotAllowed": "员工无权执行此操作",
+    "staffBadPin": "PIN 码错误",
+    "staffPinMismatch": "两次 PIN 码不一致",
+    "staffLocked": "尝试次数过多——登录已锁定 15 分钟",
+    "staffUnknown": "未找到该员工——请先进行首次登录",
+    "staffNoOwner": "此电脑上尚未登录店主账户",
+    "staffSignedOut": "员工会话已结束",
+    "billingNotConfigured": "订阅服务器未配置",
+    "billing_not_invited": "该邮箱没有收到店主的邀请",
+    "billing_access_disabled": "店主已停用您的访问权限",
+    "billing_owner_subscription_required": "店主尚未接受最新的公开要约",
+    "billing_invite_self": "不能邀请自己",
+    "billing_team_limit": "最多 20 名员工",
+    "billing_not_found": "未找到记录",
+    "badBarcode": "条形码无效",
+    "ticketTooShort": "请更详细地描述问题——至少几个词。",
+    "billing_ticket_limit": "连续提问过多。请等待一小时，或补充已发送的问题。",
+    "apiFormat": "Kaspi 返回了意外的响应。我们已收到信号——请稍后重试。",
+    "billing_boost_used": "3 个店铺的免费体验已使用过。",
+    "billing_boost_not_needed": "您的套餐已包含 3 个店铺。",
+    "billing_offer_used": "此优惠在最近半年内已使用过。",
+    "billing_invalid_choice": "请选择一个选项。",
+    "billing_bot_not_configured": "服务店主尚未配置 Telegram 机器人。",
+    "backupWrongPassphrase": "文件密码不正确",
+    "backupWeakPassphrase": "文件密码不得少于 12 个字符",
+    "backupNoStores": "没有通过 API 令牌连接的店铺",
+    "backupNoOwner": "请登录 SaudaPulse 账户，以生成打包员专用文件",
+    "backupIsStaff": "这是打包员专用文件——请在打包员手机上的应用中打开",
+    "backupIsOwner": "这是店主文件",
+    "qrTooBig": "店铺过多，一个二维码装不下——请改用文件转移",
+    "photoBadLink": "这不是 kaspi.kz/shop/p/… 的商品链接",
+    "photoNotFound": "商品页面上未找到照片——请粘贴图片链接或选择文件",
+    "packLocked": "该订单已有其他员工正在拣货",
+    "packAlready": "订单已打包"
+  },
+  "format": {
+    "monthsShort": [
+      "1月",
+      "2月",
+      "3月",
+      "4月",
+      "5月",
+      "6月",
+      "7月",
+      "8月",
+      "9月",
+      "10月",
+      "11月",
+      "12月"
+    ],
+    "weekdaysShort": [
+      "周日",
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六"
+    ],
+    "now": "刚刚",
+    "relative": {
+      "second": {
+        "other": "{count}秒前"
+      },
+      "minute": {
+        "other": "{count}分钟前"
+      },
+      "hour": {
+        "other": "{count}小时前"
+      },
+      "day": {
+        "other": "{count}天前"
+      }
+    },
+    "thousand": "千",
+    "million": "百万",
+    "billion": "十亿",
+    "d": "天",
+    "h": "时",
+    "min": "分"
+  },
+  "cancelReason": {
+    "BUYER_CANCELLATION_BY_MERCHANT": "买家拒收",
+    "BUYER_NOT_REACHABLE": "无法联系到买家",
+    "MERCHANT_OUT_OF_STOCK": "商品缺货",
+    "BUYER_CANCELLATION": "买家取消了订单"
+  },
+  "products": {
+    "title": "成本价与利润",
+    "subtitle": "各商品的成本价、Kaspi 佣金和利润",
+    "commissionTitle": "Kaspi 佣金，%",
+    "commissionHint": "按类别（或统一）填写佣金比例。它取决于商品类别以及您与 Kaspi 的合同。",
+    "defaultCommission": "适用于所有类别",
+    "category": "类别",
+    "cost": "成本价，₸",
+    "commission": "佣金",
+    "profit": "利润",
+    "margin": "利润率",
+    "search": "商品或货号…",
+    "hint": "成本价按每件计算，所有含此货号的店铺通用",
+    "emptyTitle": "暂无商品数据",
+    "emptyText": "订单明细通过 Kaspi API 获取。请在「设置」中用令牌连接店铺，并选择有订单的时间段。"
+  },
+  "deadline": {
+    "accept": "{time}内接单",
+    "ship": "{time}内交给快递",
+    "overdue": "已逾期 {time}",
+    "acceptTitle": "接单截止时间",
+    "shipTitle": "交给快递员截止时间",
+    "source": {
+      "target": "您在「设置」中设定的标准",
+      "kaspi": "Kaspi 日期"
+    },
+    "onlyUrgent": "仅紧急订单",
+    "sidebar": {
+      "other": "{count} 个订单临近或已超过期限"
+    },
+    "popup": {
+      "other": "{count} 个订单紧急——点击查看"
+    }
+  },
+  "profit": {
+    "incomplete": "未填写成本价或佣金——请在「成本价」栏目中填写",
+    "breakdown": "收入 {revenue} − 成本价 {cogs} − 佣金 {commission} − 配送费 {delivery}"
+  },
+  "pick": {
+    "button": "拣货单",
+    "title": "拣货单",
+    "empty": "没有待拣货的订单（请选择订单或等待新订单）",
+    "summary": "订单：{orders} · 件数：{units} · 品种：{products}",
+    "product": "商品",
+    "sku": "货号",
+    "qty": "数量",
+    "orders": "订单",
+    "unknownTitle": "订单明细未知：",
+    "unknownText": "这些订单来自未使用 API 的店铺——请在 Kaspi 后台查看商品。"
+  },
+  "terms": {
+    "title": "请接受服务条款",
+    "text": "使用 SaudaPulse 前，请阅读公开要约和隐私政策，并确认同意。",
+    "updatedTitle": "服务条款已更新",
+    "updatedText": "我们发布了新版公开要约和隐私政策。请确认同意后继续使用。",
+    "before": "我接受",
+    "offer": "公开要约",
+    "middle": "的条款，并同意按照",
+    "privacy": "隐私政策",
+    "after": "处理我的个人数据。",
+    "accept": "我接受",
+    "saving": "保存中…",
+    "accepted": "同意已保存",
+    "open": "查看条款",
+    "popup": "请接受服务条款",
+    "payBefore": "支付账单即表示您同意",
+    "offerShort": "公开要约",
+    "payAfter": "的条款。"
+  },
+  "catalog": {
+    "add": "+ 添加商品",
+    "allStores": "所有店铺",
+    "search": "搜索：货号、名称、品牌",
+    "selectAll": "全选",
+    "selected": {
+      "other": "已选 {count} 件商品"
+    },
+    "putOnSale": "上架到店铺",
+    "takeOff": "下架",
+    "checkCards": "检查商品卡片（{count}）",
+    "onSale": "在售",
+    "noApi": "没有 API 令牌——仅限价格表",
+    "emptyTitle": "暂无商品",
+    "emptyText": "请添加商品，或从 Kaspi 后台上传店铺当前的价格表（见下方「店铺价格表」区块）。",
+    "newTitle": "新商品",
+    "editTitle": "商品",
+    "skuHint": "拉丁字母和数字，最多 20 个字符。与您的库存系统一致。",
+    "priceHint": "以坚戈计，含增值税，不含分。",
+    "preOrderHint": "无货时的到货天数（0–30）。可不填。",
+    "preOrderDays": {
+      "other": "预订 {count} 天"
+    },
+    "whereTitle": "销售店铺",
+    "overridesHint": "可为单个店铺设置单独的价格和库存（留空则与上面相同）。",
+    "pickStores": "请至少选择一个店铺",
+    "cardTitle": "Kaspi 商品卡片",
+    "createCard": "在 Kaspi 创建商品卡片（如果 Kaspi 目录中还没有该商品）",
+    "cardHint": "卡片将用各所选店铺的 API 令牌分别提交给 Kaspi。Kaspi 会进行审核——状态将显示在表格中。",
+    "cardNeedsApi": "要创建卡片，请至少通过 API 令牌连接一个店铺（设置 → Kaspi API）。",
+    "categoryPh": "开始输入类别…",
+    "categoryNoApi": "需要带 API 令牌的店铺",
+    "loadingAttrs": "正在加载类别属性…",
+    "multiHint": "可填多个，用逗号分隔",
+    "yes": "是",
+    "no": "否",
+    "imagesHint": "照片链接（https），每行一个。Kaspi 会自行下载照片。",
+    "saveOnly": "保存",
+    "savePublish": "上架到所选店铺",
+    "saved": "已保存",
+    "inPriceLists": {
+      "other": "商品已添加到 {count} 个店铺的价格表"
+    },
+    "cardsSent": {
+      "other": "卡片已提交给 Kaspi（{count} 个店铺）——审核中"
+    },
+    "delete": "删除商品",
+    "deleteTitle": "删除商品？",
+    "deleteText": "商品 {sku} 将从商品目录和所有店铺的价格表中删除——Kaspi 会在下次上传时将其下架。",
+    "bulkOnTitle": {
+      "other": "上架 {count} 件商品"
+    },
+    "bulkOffTitle": {
+      "other": "下架 {count} 件商品"
+    },
+    "bulkOnText": "所选商品将进入已勾选店铺的价格表。",
+    "bulkOffText": "所选商品将从已勾选店铺的价格表中移除——Kaspi 会将其下架。",
+    "takenOff": {
+      "other": "已下架 {count} 件商品"
+    },
+    "card": {
+      "checking": "卡片审核中",
+      "done": "卡片已就绪",
+      "error": "卡片出错"
+    },
+    "importTitle": "导入商品",
+    "importConfirm": "文件中有 {count} 件商品。要将它们添加到商品目录和店铺「{store}」的价格表吗？该店铺的价格和库存将按文件更新。",
+    "importEmpty": "文件中未找到商品",
+    "imported": "完成：新增商品 {added} 件，更新 {updated} 件",
+    "field": {
+      "sku": "货号（SKU）",
+      "title": "名称",
+      "brand": "品牌",
+      "price": "价格，₸",
+      "stock": "库存",
+      "preOrder": "预订，天",
+      "category": "Kaspi 类别",
+      "description": "描述",
+      "images": "照片"
+    },
+    "feed": {
+      "dropText": "价格表未更新。Kaspi 目前在售商品 {from} 件，更新后将只剩 {to} 件。Kaspi 会将其余商品下架。如果商品是被误删的——请恢复它们（或恢复备份），价格表会自动更新。",
+      "dropTitle": "确定要下架商品吗？",
+      "dropConfirm": "店铺「{store}」：在售商品将只剩 {to}/{from} 件。其余商品 Kaspi 将在一小时内下架。是否继续？",
+      "dropAllow": "是，按当前内容上传",
+      "title": "店铺价格表",
+      "sub": "价格和库存通过价格表同步到 Kaspi。扩展会通过链接自动更新价格表——Kaspi 每小时拉取一次变更。",
+      "subNoServer": "订阅服务器未配置——可将价格表下载为文件，并在 Kaspi 后台手动上传。",
+      "warning": "重要：Kaspi 会下架价格表中没有的商品。请先点击「导入商品」，选择从 Kaspi 后台下载的价格表（商品管理 → 价格表 → 下载 Excel 或 XML），以便商品目录包含店铺的全部商品。",
+      "merchantId": "Kaspi 店铺 ID（merchantid）",
+      "company": "公司名称",
+      "warehouses": "仓库代码（PP1, PP2…）",
+      "confirm": "商品目录已包含该店铺的全部商品——启用价格表",
+      "save": "保存",
+      "import": "导入商品（XML/Excel）",
+      "download": "下载 XML",
+      "copy": "复制",
+      "copied": "链接已复制",
+      "saved": "已保存",
+      "howTo": "请在 Kaspi 后台一次性粘贴此链接：商品 → 上传价格表 → 自动上传。",
+      "offers": {
+        "other": "价格表中有 {count} 件商品"
+      },
+      "needsSetup": "需要填写设置",
+      "notConfirmed": "价格表未启用",
+      "waiting": "准备中…",
+      "live": {
+        "other": "运行中：{count} 件商品，更新于 {when}"
+      }
+    },
+    "title": "商品导出",
+    "subtitle": "将商品上架到所有店铺或所选店铺",
+    "moves": {
+      "title": "库存变动",
+      "sub": "订单发货（已备齐、在快递员手中或已签收）后，库存会自动减少，Kaspi 会在一小时内通过价格表收到更新。备货后订单被取消——商品库存会恢复。买家退货请在验货后手动入库。",
+      "when": "时间",
+      "store": "店铺",
+      "order": "订单",
+      "sku": "货号",
+      "qty": "变动",
+      "left": "剩余",
+      "empty": "原为 0",
+      "none": "暂无扣减记录。价格表上传之后创建的订单首次发货后会出现记录。"
+    },
+    "photos": {
+      "title": "无照片的商品：{count}",
+      "sub": "商品首次售出后，照片会自动从 Kaspi 拉取（每分钟几件商品）。其余商品请点击 📦 并粘贴 kaspi.kz 上的商品页面链接——照片会自动找到。销量最高的排在最前。",
+      "sold": "已售：{count}",
+      "none": "所有商品都有照片。"
+    }
+  },
+  "home": {
+    "title": "首页",
+    "subtitle": "现在要做什么，以及销售情况",
+    "todoTitle": "现在要做什么",
+    "allDone": "全部完成——没有新任务。",
+    "open": "打开",
+    "pay": "付款",
+    "todo": {
+      "urgent": {
+        "other": "{count} 个订单紧急——请及时接单"
+      },
+      "new": {
+        "other": "{count} 个新订单"
+      },
+      "chat": {
+        "other": "{count} 条买家未读消息"
+      },
+      "invoice": "订阅账单：{amount}",
+      "trial": {
+        "other": "试用期将在 {count} 天后结束"
+      },
+      "unpaid": {
+        "other": "{count} 个订单等待付款确认"
+      },
+      "packProblems": {
+        "other": "24 小时内拣货员反馈了 {count} 个问题"
+      },
+      "support": {
+        "other": "客服已回复 {count} 个问题"
+      }
+    },
+    "today": "今天",
+    "yesterday": "昨天",
+    "week": "7 天",
+    "month": "30 天",
+    "orders": {
+      "other": "{count} 个订单"
+    },
+    "storesTitle": "店铺",
+    "newShort": "新订单",
+    "showOrders": "查看订单",
+    "priceList": {
+      "title": "订单已加载。接下来——商品和库存",
+      "text": "要查看全部商品和库存（{stores}），请从 Kaspi 后台上传价格表——只需 1 分钟。之后每次发货库存会自动减少：−1、−2……SaudaPulse 和 Kaspi 中都会同步。",
+      "step1": "在 Kaspi 后台网页版：商品管理 → 价格表 → 下载（Excel；如果仓库超过 5 个或各城市价格不同，请选 XML）。",
+      "step2": "在这里：「商品导出」→「导入商品（XML/Excel）」→ 选择下载的文件。",
+      "step3": "完成：商品、价格和各仓库库存都已在 SaudaPulse 中。",
+      "action": "上传价格表",
+      "photos": "每件商品首次售出后，照片会自动从 Kaspi 拉取。对于过去 90 天内未售出的商品，请手动粘贴 Kaspi 商品链接：「商品导出」→「无照片的商品」。"
+    }
+  },
+  "access": {
+    "text": "扩展未获准访问 kaspi.kz——没有该权限将无法加载订单。",
+    "button": "允许访问"
+  },
+  "order": {
+    "title": "订单 {id}",
+    "open": "打开订单",
+    "items": "订单商品",
+    "product": "商品",
+    "qty": "数量",
+    "price": "金额",
+    "noItems": "仅通过 API 令牌连接的店铺可查看订单明细。",
+    "openKaspi": "在 Kaspi 中打开",
+    "accept": "接单",
+    "pack": "打包",
+    "print": "打印运单",
+    "noCost": "填写成本价"
+  },
+  "backup": {
+    "title": "备份",
+    "text": "订单、成本价、商品目录和设置仅保存在此浏览器中。请保存一份备份，以免重装或更换电脑时丢失。",
+    "save": "导出数据（JSON）",
+    "restore": "从文件导入",
+    "saved": "备份已保存到下载文件夹",
+    "restoreTitle": "恢复数据？",
+    "restoreConfirm": "备份日期 {date}：商品 — {products}，成本价 — {costs}。文件中的数据将并入当前数据；货号相同时以文件中的值为准。",
+    "restored": "已恢复：商品 {products}，成本价 {costs}",
+    "storesSkipped": {
+      "other": "备份中有 {count} 个店铺未找到"
+    },
+    "note": "API 令牌不会包含在备份中——因此文件可以放心保存和转发。重装后需要重新连接店铺，然后再恢复备份。"
+  },
+  "export": {
+    "button": "下载 Excel",
+    "hint": "将屏幕上的表格（或勾选的行）导出为 Excel 文件",
+    "done": {
+      "other": "已导出 {count} 行"
+    }
+  },
+  "help": {
+    "report": {
+      "title": "反馈问题",
+      "text": "如果有功能异常——请点击「复制报告」，并粘贴到客服聊天中。报告包含版本、浏览器和最近的错误；不包含令牌、买家姓名和电话。",
+      "copy": "复制报告",
+      "copied": "报告已复制（错误数：{count}）。请粘贴到客服聊天中。",
+      "clear": "清除日志",
+      "cleared": "错误日志已清除"
+    },
+    "title": "帮助",
+    "subtitle": "常见问题解答与联系客服",
+    "contactTitle": "联系客服",
+    "contactText": "请给我们留言——我们会帮您完成设置。",
+    "noContacts": "暂未提供客服联系方式。",
+    "faqTitle": "常见问题",
+    "q": {
+      "connect": "如何连接店铺？",
+      "token": "在哪里获取 API 令牌？",
+      "accept": "如何接单和备货？",
+      "profit": "为什么看不到利润？",
+      "upload": "如何把商品上架到多个店铺？",
+      "backup": "重装浏览器后数据会怎样？",
+      "pay": "如何支付订阅费用？",
+      "phone": "可以用手机操作吗？",
+      "telegram": "如何连接 Telegram 机器人？",
+      "printer": "如何根据我的打印机设置运单打印？"
+    },
+    "a": {
+      "connect": "点击菜单底部的「+ 连接店铺」，输入店铺名称和 API 令牌。几秒钟后订单就会出现。",
+      "token": "Kaspi 卖家后台 → 设置 → API 令牌 →「生成」。只有店铺负责人可以操作。令牌仅保存在您的浏览器中。",
+      "accept": "打开「订单」→「新订单」标签页。点击订单号——会打开包含商品以及「接单」和「打包」按钮的卡片。可以勾选多个订单一次性处理。",
+      "profit": "填写了商品成本价和 Kaspi 佣金后才会计算利润。请在「成本价」栏目中填写。",
+      "upload": "「商品导出」栏目：先从 Kaspi 后台上传店铺当前的价格表，再添加商品并勾选店铺。Kaspi 每小时从价格表获取一次价格和库存。",
+      "backup": "成本价、商品目录和设置保存在浏览器中。请保存备份：设置 →「备份」。重装后重新连接店铺，并从文件恢复备份。",
+      "pay": "「订阅」栏目：选择店铺数量，点击「扫码支付」，并在 Kaspi 应用中付款。付款确认后订阅将开通。",
+      "phone": "扩展在电脑浏览器中运行：Chrome、Yandex 浏览器、Edge、Opera。手机版正在开发中。",
+      "telegram": "打开「设置」→「Telegram 通知」卡片→「连接 Telegram」。会打开我们的机器人 @SaudaPulseBot——点击「Start」（START BOT）。如果没有反应（电脑上没有安装 Telegram），请点击「OPEN IN WEB」，然后在网页版中点击「Start」，或在手机上打开链接。几秒钟后扩展中会显示「已连接」。机器人会在 09:00 发送晨报以及订单的紧急消息——可在同一处关闭。链接有效期 15 分钟：如果来不及，请再次点击按钮。",
+      "printer": "「设置」→「运单打印」：选择您的打印机——热敏打印机（及标签尺寸）、A4 每页一张或 A4 每页四张。点击「测试打印」：如果四个角都打印出来、线段正好 5 厘米且条纹清晰——说明设置正确。否则，请在打印窗口中将缩放设为 100 %、边距设为「无」。设置会分别记忆在每台电脑上。"
+    },
+    "guidesTitle": "各栏目使用说明",
+    "guidesText": "简短步骤：点哪里、做什么。",
+    "startTour": "开始新手引导",
+    "openSection": "打开栏目"
+  },
+  "guide": {
+    "button": "使用说明",
+    "badge": "提示",
+    "gotIt": "知道了",
+    "all": "所有说明",
+    "home": {
+      "title": "首页：一天从哪里开始",
+      "s1": "「现在要做什么」区块显示紧急事项：紧急订单和新订单、消息、账单。",
+      "s2": "点击任务旁的「打开」——直接进入对应列表。",
+      "s3": "下方的卡片显示所有店铺今天、昨天、7 天和 30 天的销售额。",
+      "s4": "数据会自动更新；如需立即更新，请点击顶部的「刷新」按钮。"
+    },
+    "orders": {
+      "title": "订单：接单与备货",
+      "s1": "「紧急」标签页——期限即将到期的订单。请从这里开始处理。",
+      "s2": "点击订单号——会打开包含商品以及「接单」和「打包」按钮的卡片。",
+      "s3": "批量处理：勾选多个订单，然后选择表格上方的操作。",
+      "s4": "「拣货单」——需要从仓库取出的商品清单。「下载 Excel」——供会计使用的表格。"
+    },
+    "returns": {
+      "title": "退货",
+      "s1": "这里显示所有店铺的退货，包含原因和金额。",
+      "s2": "勾选退货并点击「处理所选项」——会打开 Kaspi 后台的相应页面。",
+      "s3": "表格上方有状态筛选和按订单号搜索。"
+    },
+    "refusals": {
+      "title": "拒单",
+      "s1": "这里显示所有店铺已取消的订单及拒单原因。",
+      "s2": "「缺货」原因会降低店铺评分——请留意库存。",
+      "s3": "勾选拒单并点击「处理所选项」，即可在 Kaspi 后台打开它们。"
+    },
+    "payments": {
+      "title": "付款",
+      "s1": "顶部卡片按付款情况划分订单：等待、已付款、失败、退款。",
+      "s2": "点击卡片——表格中将只保留这些订单。",
+      "s3": "「等待确认」——买家尚未签署贷款或分期文件；此时接单为时过早。"
+    },
+    "analytics": {
+      "title": "数据分析",
+      "s1": "在页面顶部选择店铺和时间段。",
+      "s2": "卡片显示销售额、订单数、客单价、退货率和拒单率。",
+      "s3": "要查看利润和利润率，请在「成本价」栏目中填写成本价。",
+      "s4": "图表上的「表格」按钮会以数字形式显示相同的数据。"
+    },
+    "products": {
+      "title": "成本价与利润",
+      "s1": "填写 Kaspi 佣金：统一比例或按类别设置。",
+      "s2": "为每件商品填写单件成本价——所有店铺通用。",
+      "s3": "之后订单、订单卡片和数据分析中就会显示利润。"
+    },
+    "catalog": {
+      "title": "向店铺导出商品",
+      "s1": "首先在店铺处点击「导入商品」，并选择从 Kaspi 后台下载的价格表——否则 Kaspi 会将其余商品下架。",
+      "s2": "填写店铺 ID 和仓库代码，勾选确认并点击「保存」——会出现价格表链接。",
+      "s3": "在 Kaspi 后台一次性粘贴该链接：商品 → 上传价格表 → 自动上传。",
+      "s4": "「+ 添加商品」：填写价格和库存，勾选店铺并点击「上架」。",
+      "s5": "Kaspi 每小时获取一次价格和库存变更。"
+    },
+    "chat": {
+      "title": "与买家聊天",
+      "s1": "只有在相邻标签页中打开了该店铺的 Kaspi 后台时，聊天才可用。",
+      "s2": "左侧是所有店铺的对话，未读的排在最前。",
+      "s3": "只有点击「发送」按钮才会发出回复——不会自动发送任何内容。"
+    },
+    "settings": {
+      "title": "设置",
+      "s1": "「店铺」：为每个店铺设置自定义名称和颜色，也可暂时停用。",
+      "s2": "「API 连接」：粘贴 Kaspi 后台的令牌——无需打开标签页即可接收订单。",
+      "s3": "「期限」：您承诺在多少小时内接单——「紧急」列表以此为准。",
+      "s4": "「备份」：将成本价和商品目录保存到文件。"
+    },
+    "account": {
+      "title": "订阅与付款",
+      "s1": "前 14 天免费。之后每月付款一次，所有店铺合并为一张账单。",
+      "s2": "选择店铺数量并点击「扫码支付」。",
+      "s3": "在 Kaspi 应用中扫描二维码，并输入账单金额。",
+      "s4": "付款确认后订阅将开通——窗口会自动关闭。"
+    },
+    "watch": "查看示例",
+    "gif": {
+      "connect": "如何连接店铺",
+      "orders": "如何接单",
+      "products": "如何填写成本价并查看利润",
+      "catalog": "如何把商品上架到多个店铺",
+      "settings": "如何保存备份",
+      "token": "在哪里获取 Kaspi API 令牌"
+    },
+    "token": {
+      "title": "在哪里获取 Kaspi API 令牌",
+      "s1": "打开 Kaspi 卖家后台：kaspi.kz/mc。以店铺负责人身份登录。",
+      "s2": "在左侧菜单中向下滚动，打开「设置」。",
+      "s3": "在顶部打开「API 令牌」标签页。",
+      "s4": "点击「复制」。如果还没有令牌——点击「生成」（仅负责人可操作）。",
+      "s5": "在 SaudaPulse 中点击「+ 连接店铺」，填写名称，将令牌粘贴到「Kaspi API 令牌」栏（Ctrl+V），然后点击「连接」。"
+    }
+  },
+  "tour": {
+    "title": "认识 SaudaPulse",
+    "step": "第 {n} 步，共 {total} 步",
+    "next": "下一步",
+    "back": "上一步",
+    "skip": "跳过",
+    "done": "完成",
+    "connect": {
+      "title": "从这里开始",
+      "text": "连接店铺：填写名称和 Kaspi 后台的 API 令牌。可以连接多个店铺。"
+    },
+    "home": {
+      "title": "首页",
+      "text": "每天从这里开始：现在要做什么，以及销量多少。"
+    },
+    "orders": {
+      "title": "订单",
+      "text": "所有店铺的全部订单集中在一张表中。红色计数表示期限即将到期的订单。"
+    },
+    "catalog": {
+      "title": "商品导出",
+      "text": "添加商品，并一次性上架到所有店铺或所选店铺。"
+    },
+    "guide": {
+      "title": "每个页面都有提示",
+      "text": "「?」按钮会显示您当前所在栏目的简短使用说明。"
+    },
+    "help": {
+      "title": "帮助",
+      "text": "所有说明、常见问题解答和联系客服。也可以在这里重新查看此引导。"
+    }
+  },
+  "photo": {
+    "title": "照片",
+    "add": "添加照片",
+    "change": "更换照片",
+    "save": "保存",
+    "remove": "删除照片",
+    "file": "选择文件…",
+    "urlLabel": "Kaspi 商品或照片链接",
+    "urlHint": "最简单的方法：在 kaspi.kz 打开商品，从浏览器地址栏复制页面地址并粘贴到这里——照片会自动找到。图片本身的链接也可以，或者从电脑中选择文件。",
+    "none": "没有照片——拣货员会更难找到商品",
+    "fromCatalog": "来自「商品导出」的照片",
+    "saved": "照片已保存——所有含此货号的订单中都会显示",
+    "removed": "照片已删除",
+    "looking": "正在商品页面中查找照片…"
+  },
+  "printTest": {
+    "title": "测试打印",
+    "mm": "毫米",
+    "ruler": "线段应正好为 5 厘米。如果偏短或偏长——请在打印窗口中将缩放设为 100 %。",
+    "stripes": "条纹应清晰且彼此分明——这样扫码枪才能读取 Kaspi 条形码。",
+    "frame": "四个角都应打印出来。如果有部分被裁掉——请检查打印窗口中的纸张尺寸和边距。"
+  },
+  "readOnly": {
+    "title": "只读",
+    "banner": "扩展目前只读取 Kaspi 数据：现在无法接单、打包、导出商品和价格表",
+    "change": "更改",
+    "hint": "用于在正式店铺上测试。订单、状态、付款和运单照常加载，但扩展不会更改 Kaspi 中的任何内容：不接单、不打包订单，也不上传商品和价格表。",
+    "toggle": "开启「只读」模式"
+  },
+  "staff": {
+    "warehouseTitle": "仓库电脑",
+    "warehouseSub": "请登录以开始工作",
+    "tabStaff": "员工",
+    "tabOwner": "店主",
+    "who": "您是谁",
+    "pin": "PIN 码",
+    "signIn": "登录",
+    "signOut": "退出",
+    "firstTime": "首次在此电脑上登录",
+    "firstHint": "请输入店主发送邀请的邮箱。我们会发送验证码。",
+    "email": "邮箱",
+    "getCode": "获取验证码",
+    "code": "邮件中的验证码",
+    "codeSent": "验证码已发送至 {email}。",
+    "newPin": "设置 PIN 码（4–8 位数字）",
+    "newPin2": "再次输入 PIN 码",
+    "ownerPin": "店主 PIN 码",
+    "ownerPinNew": "此电脑的店主 PIN 码",
+    "unlock": "打开",
+    "warehouseHint": "拣货员使用自己的账号登录，只能看到拣货功能。您的面板由 PIN 码保护。",
+    "warehouseHow": "请在拣货员使用的电脑上开启。要打开自己的面板，请输入 PIN 码；8 小时后面板会自动锁定。",
+    "warehouseEnable": "开启「仓库电脑」",
+    "warehouseOn": "已开启",
+    "warehouseOnText": "拣货员使用自己的账号登录。店主面板在浏览器关闭或 8 小时之前保持打开。",
+    "lockNow": "锁定店主面板",
+    "warehouseOff": "关闭",
+    "warehouseSaved": "仓库电脑已开启。面板已由 PIN 码保护。"
+  },
+  "pack": {
+    "title": "拣货",
+    "scanOrder": "请扫描运单条形码或输入订单号",
+    "scanItem": "请扫描商品",
+    "scanLabel": "扫码枪或单号",
+    "queue": "拣货队列",
+    "queueCount": {
+      "other": "{count} 个订单待拣货"
+    },
+    "queueEmpty": "没有待拣货的订单",
+    "idleTitle": "请扫描运单",
+    "idleText": "或在左侧选择订单。紧急订单排在最前。",
+    "order": "订单 {id}",
+    "until": "截止 {time}",
+    "noOrder": "队列中未找到订单「{code}」",
+    "sameOrder": "该订单已经打开",
+    "tooMany": "商品多扫了：「{name}」已拣齐",
+    "wrongItem": "商品不对——该订单中没有此商品",
+    "bindTitle": "新的条形码。这是哪件商品？",
+    "bindNone": "都不是——移除",
+    "manual": "无扫码枪",
+    "manualHint": "手动确认——将记录到日志中",
+    "allChecked": "已全部核对",
+    "checkAll": "请扫描所有商品",
+    "packAndPrint": "打包并打印",
+    "acceptAndPack": "接单、打包并打印",
+    "done": "订单 {id} 已打包，运单已发送打印",
+    "problem": "订单有问题",
+    "problemSent": "店主将在首页看到该问题",
+    "reasonNote": "备注（选填）",
+    "send": "发送",
+    "reason": {
+      "noStock": "仓库无货",
+      "damaged": "次品或损坏",
+      "wrongItem": "货架上是另一种商品",
+      "other": "其他"
+    },
+    "lockedBy": "占用中：{name}",
+    "alreadyPacked": "订单已打包——重新打包仅限店主操作",
+    "onlyUnprinted": "仅未打印",
+    "printSelected": "打印所选（{count}）",
+    "select": "选择打印",
+    "printed": "已打印",
+    "photoTake": "包装照片",
+    "photoRetake": "重新拍照",
+    "photoSaved": "照片已保存在此电脑上",
+    "photoFail": "无法保存照片（最大 400 KB，JPEG/PNG/WebP）",
+    "photoLocal": "照片仅保存在此电脑上，不会上传到云端"
+  },
+  "team": {
+    "title": "员工",
+    "hint": "拣货员在仓库电脑上使用自己的账号登录。他们只能看到拣货功能：看不到资金、利润和设置。可随时停用。",
+    "name": "姓名",
+    "email": "邮箱",
+    "shops": "店铺",
+    "allShops": "所有店铺",
+    "canAccept": "可以接受新订单",
+    "canAcceptShort": "可接单",
+    "invite": "邀请",
+    "inviteReady": "邀请已生成——请发送给员工：",
+    "inviteText": "{name}，您被邀请在 SaudaPulse 中拣货。\n请在仓库电脑上打开 SaudaPulse →「员工」→「首次登录」，输入邮箱 {email} 和邮件中的验证码，然后设置 PIN 码。",
+    "copy": "复制",
+    "copied": "邀请文本已复制",
+    "byMail": "通过邮件",
+    "mailSubject": "SaudaPulse 邀请",
+    "empty": "暂无员工",
+    "status": "状态",
+    "lastSeen": "最近一次",
+    "st": {
+      "invited": "已邀请",
+      "active": "工作中",
+      "disabled": "已停用"
+    },
+    "enable": "启用",
+    "disable": "停用",
+    "disableTitle": "停用该员工？",
+    "disableText": "{name} 将在几分钟内被登出，且无法再登录。工作记录将保留。",
+    "removeTitle": "删除该员工？",
+    "removeText": "将删除 {name} 的邀请。拣货日志会保留。该员工仍持有已发给他的文件：如果您曾向其发送过打包员文件，请在 Kaspi 后台重新生成 API 令牌（设置 → API 令牌），并在 SaudaPulse 中更新。"
+  },
+  "journal": {
+    "title": "拣货日志",
+    "hint": "记录谁、何时、如何在此电脑上完成订单拣货。拣货员反馈的问题会高亮显示。",
+    "empty": "暂无记录",
+    "when": "时间",
+    "who": "人员",
+    "what": "操作",
+    "check": "核对",
+    "note": "备注",
+    "owner": "店主",
+    "wrong": {
+      "other": "扫码错误 {count} 次"
+    },
+    "min": "分",
+    "a": {
+      "packed": "已打包",
+      "accepted": "已接单",
+      "problem": "问题",
+      "barcode": "商品条形码"
+    },
+    "c": {
+      "scan": "扫码枪",
+      "manual": "手动"
+    }
+  },
+  "support": {
+    "title": "联系客服",
+    "text": "请描述发生了什么。技术报告（版本、浏览器、最近的错误）会自动附上——不含令牌和买家数据。回复会显示在这里并以通知形式发送。",
+    "needLogin": "请登录账户，以便联系客服并在此处收到回复。",
+    "login": "登录",
+    "topic": "主题",
+    "topics": {
+      "connect": "连接店铺",
+      "orders": "订单",
+      "print": "运单打印",
+      "payment": "订阅付款",
+      "warehouse": "仓库与拣货员",
+      "idea": "建议",
+      "other": "其他"
+    },
+    "placeholder": "您做了什么，哪里出了问题？例如：「点击『打包』时出错，订单 123456789」",
+    "withReport": "附上技术报告（推荐）",
+    "send": "发送",
+    "sent": "问题已发送。回复将显示在这里——我们会发送通知。",
+    "mine": "我的问题",
+    "answer": "回复：",
+    "waiting": "等待回复。我们通常会在一个工作日内回复。",
+    "solved": "问题已解决",
+    "st": {
+      "new": "有新回复",
+      "open": "等待回复",
+      "answered": "已回复",
+      "closed": "已解决"
+    },
+    "status": {
+      "info": "消息",
+      "warn": "可能出现故障",
+      "down": "故障"
+    }
+  },
+  "onboard": {
+    "title": "入门步骤",
+    "progress": "已完成 {done}/{total}——完成后扩展每天都能帮您节省时间",
+    "doneTitle": "全部设置完成",
+    "doneText": "店铺已连接，打印已检查，利润已计算，备份已保存。",
+    "hide": "隐藏",
+    "close": "关闭",
+    "doneMark": "已完成",
+    "steps": {
+      "store": {
+        "title": "连接店铺",
+        "why": "需要 Kaspi 后台的 API 令牌——2 分钟即可。",
+        "action": "连接"
+      },
+      "orders": {
+        "title": "加载订单",
+        "why": "所有店铺的订单将显示在同一个列表中。",
+        "action": "刷新"
+      },
+      "print": {
+        "title": "检查运单打印",
+        "why": "选择您的打印机并打印测试页——确保第一张正式运单打印端正。",
+        "action": "设置"
+      },
+      "costs": {
+        "title": "填写成本价",
+        "why": "没有成本价就看不到订单和商品的利润。",
+        "action": "填写"
+      },
+      "backup": {
+        "title": "保存备份",
+        "why": "成本价和设置保存在浏览器中——备份可在更换电脑时保住它们。",
+        "action": "保存"
+      }
+    },
+    "safeTitle": "为什么提供令牌是安全的",
+    "safeText": "令牌仅保存在此浏览器中，且只会发送到 Kaspi 服务器——不会传给我们。凭令牌无法提现、修改账户信息或登录后台：只能通过 Kaspi API 处理店铺的订单和商品。您可以随时在 Kaspi 后台撤销令牌，撤销后立即失效。",
+    "notOwner": "令牌只能由店铺负责人生成。您不是负责人？请把说明发给他：",
+    "ownerMessage": "您好！订单管理软件需要我们 Kaspi 店铺的 API 令牌。获取方法（1 分钟）：Kaspi 卖家后台（kaspi.kz/mc）→ 设置 → API 令牌 →「生成」，然后复制令牌发给我。令牌只能访问订单和商品：凭它无法提现或登录后台，并且可以随时撤销。",
+    "copy": "复制",
+    "copied": "说明已复制——请发送给负责人"
+  },
+  "feedback": {
+    "nps": {
+      "question": "您有多大可能把 SaudaPulse 推荐给认识的卖家？",
+      "sub": "只需点击一下——这能帮助我们了解应优先改进什么。",
+      "low": "0 — 绝对不会",
+      "high": "10 — 一定会",
+      "improve": "我们应优先改进什么？",
+      "like": "您最喜欢什么？",
+      "improvePlaceholder": "例如：缺少自动调价机器人，手机上不方便…",
+      "likePlaceholder": "例如：所有店铺集中在一处，批量打印运单…"
+    },
+    "exit": {
+      "title": "为什么不续订？",
+      "sub": "只需回答一次，我们就能知道该改进什么。店铺数据已保留，您可以随时回来。",
+      "reasons": {
+        "price": "太贵",
+        "notUsing": "不使用——没来得及了解或用不上",
+        "missing": "缺少所需功能",
+        "bugs": "有错误，使用体验差",
+        "closed": "关店 / 暂停经营",
+        "competitor": "改用了其他服务",
+        "other": "其他"
+      },
+      "placeholder": "如果愿意，请简单说几句：缺少哪个功能，哪里不好用…",
+      "pick": "请选择原因",
+      "thanks": "谢谢！我们会阅读每一条回复。",
+      "notRenewing": "不打算续订？请告诉我们原因"
+    },
+    "csat": {
+      "question": "回答有帮助吗？",
+      "yes": "是",
+      "no": "否",
+      "thanksGood": "感谢您的评价！",
+      "thanksBad": "很抱歉。请告诉我们还有哪里不清楚——我们会再次回复。"
+    },
+    "later": "以后再说",
+    "send": "发送",
+    "thanks": "谢谢您的回复！我们会阅读每一条。"
+  },
+  "plan": {
+    "meter": "店铺：{store}（{used}/{limit}）",
+    "addStore": "+ 添加店铺",
+    "boostBadge": "3 个店铺 · 24 小时",
+    "boostUntil": "免费至 {date}",
+    "upsell": {
+      "title": "您使用的是「入门版」套餐——1 个店铺",
+      "offer": "再添加 {count} 个店铺，每月仅需加 {diff}（「多店版」套餐，最多 {stores} 个店铺）。",
+      "now": "现需支付 {amount}——仅为当前周期剩余的 {days} 天。之后所有店铺合并为一张账单续费。",
+      "boost": "免费试用 {stores} 个店铺 {hours} 小时",
+      "upgrade": "立即升级套餐",
+      "later": "暂不",
+      "boosted": "完成：{hours} 小时内可使用 3 个店铺。请连接第二个店铺。",
+      "note": "免费试用仅限一次。试用结束后，多出的店铺将停止更新，数据会保留。"
+    },
+    "title": "套餐",
+    "start": "「入门版」——1 个店铺，每月 {price}",
+    "multi": "「多店版」——最多 {stores} 个店铺，每月 {price}，之后每增加一个 +{extra}",
+    "discount": "您的折扣为 {pct} %——适用于接下来的 {count} 张账单。",
+    "downgradeNext": "从下一周期起——「入门版」套餐（1 个店铺）。",
+    "cancelBtn": "取消订阅",
+    "cancelled": "订阅已取消：可使用至 {date}，不再续订。",
+    "resume": "恢复订阅",
+    "resumed": "完成——订阅已重新生效",
+    "grace": "已付费期限已结束，但后台可使用至 {date}。请付款续订，以免失去订单和历史记录的访问权限。",
+    "payNow": "付款",
+    "frozen": "账户已冻结至 {date}。店铺、设置和已付费天数均已保留。",
+    "unfreeze": "立即解冻",
+    "paywallFrozen": "账户已冻结——数据和已付费天数均已保留。可随时解冻。",
+    "cancel": {
+      "title": "取消订阅",
+      "why": "请告诉我们取消的原因——这样我们才能帮助您或改进。",
+      "reasons": {
+        "price": "太贵",
+        "closed": "已关店",
+        "missing": "功能不足",
+        "other": "其他"
+      },
+      "next": "下一步",
+      "stay": "继续使用",
+      "anyway": "仍然取消",
+      "anywayNote": "取消后可使用至 {date}，之后不再续订和提醒。店铺数据会保留在您的电脑上。",
+      "offerIntro": {
+        "price": "我们理解。我们可以提供：",
+        "closed": "与其取消，不如冻结：您不会损失任何东西。",
+        "missing": "请告诉我们缺少什么——我们会阅读每一条消息，并优先实现最常见的需求。",
+        "other": "如果愿意，请简单说明原因。"
+      },
+      "discountTitle": "接下来 2 个月享 30 % 折扣",
+      "discountText": "专属优惠：接下来的两张账单便宜 30 %。",
+      "discountBtn": "领取折扣",
+      "downgradeTitle": "改用「入门版」——每月 {price}",
+      "downgradeText": "从新周期起——1 个店铺。其余店铺将停止更新，数据会保留。",
+      "downgradeBtn": "改用「入门版」",
+      "freezeTitle": "免费冻结 {days} 天",
+      "freezeText": "后台暂停，已付费天数顺延到冻结结束之后，店铺和设置均会保留。可提前解冻。",
+      "freezeBtn": "冻结 {days} 天",
+      "missingTitle": "缺少什么功能？",
+      "missingText": "我们会亲自回复，并在功能上线时通知您。",
+      "missingBtn": "提交并继续使用",
+      "missingEmpty": "请至少写几个字",
+      "placeholder": {
+        "price": "",
+        "closed": "",
+        "missing": "例如：自动调价机器人、手机版…",
+        "other": "发生了什么？"
+      },
+      "done": {
+        "discount": "完成！30 % 折扣将用于接下来的两张账单。感谢您继续使用。",
+        "downgrade": "完成！从下一周期起改为「入门版」套餐。",
+        "freeze": "账户已冻结 {days} 天。已付费天数已保留——可随时解冻。",
+        "feedback": "谢谢！我们会亲自回复，并在功能上线时通知您。",
+        "cancelled": "订阅已取消。可使用至 {date}。您可以随时回来——数据会保留。"
+      }
+    }
+  },
+  "tg": {
+    "title": "Telegram 通知",
+    "text": "每天早上的店铺汇总和订单紧急消息——通过 Telegram 发送。",
+    "points": {
+      "digest": "☀️ 09:00 — 昨天的订单和销售额，以及需要关注的事项",
+      "alerts": "🚨 即时 — 订单有逾期风险时（需 Chrome 已打开且扩展在运行）",
+      "care": "💬 每条消息都带有「查看订单」和「客服」按钮"
+    },
+    "link": "连接 Telegram",
+    "waiting": "请在 Telegram 中点击「Start」…",
+    "done": "Telegram 已连接",
+    "linked": "已连接：{name}",
+    "digest": "09:00 晨报",
+    "alerts": "订单紧急消息",
+    "daily": "昨日日报",
+    "weekly": "周报（即将推出——需要更新服务器）",
+    "stores": "晨报和紧急消息包含的店铺",
+    "storeSummary": "晨报",
+    "storeAlerts": "紧急",
+    "unlink": "断开 Telegram",
+    "blocked": "机器人已在 Telegram 中被屏蔽——请重新连接。"
+  },
+  "notices": {
+    "expiryTrial": "试用期将在 {days} 天后结束。请提前续订，以免失去访问权限",
+    "expiryPaid": "订阅将在 {days} 天后到期。请提前续订，以免失去访问权限",
+    "renew": "续订",
+    "invoiceNo": "账单号：№ {id}",
+    "copy": "复制",
+    "copied": "已复制",
+    "payHint": "请通过 Kaspi Pay 扫码或按手机账单付款。可使用任意 Kaspi Gold 付款。如果 Kaspi 有备注栏——请填写账单号；如果没有——请把账单号和付款凭证发给客服（Telegram @SaudaPulse），以便我们更快确认付款。"
+  },
+  "captcha": {
+    "title": "人机验证",
+    "text": "通常几秒钟内会自动通过。如果出现复选框——请勾选。",
+    "error": "验证未能加载。请检查网络，或关闭窗口后重试。",
+    "expired": "验证已过期——请再次勾选。"
+  },
+  "phone": {
+    "title": "转移到手机",
+    "text": "SaudaPulse 手机应用：saudapulse.kz/app。店铺通过二维码转移到手机——数据不经过我们的服务器。",
+    "exportOwner": "导出到我自己手机的文件",
+    "exportStaff": "打包员专用文件",
+    "import": "打开手机文件",
+    "note": "文件中包含 API 令牌，因此始终使用密码加密。请将密码与文件分开传递。打包员文件不含成本价和利润设置；请先在「团队」中邀请打包员。",
+    "passTitle": "文件密码",
+    "passText": "不少于 {min} 个字符。密码不会保存在任何地方——没有它就无法打开文件。",
+    "pass": "密码",
+    "passAgain": "再次输入",
+    "passOk": "完成",
+    "passMismatch": "两次密码不一致",
+    "saved": "加密的 .spbackup 文件已保存到下载文件夹。请在手机上通过 saudapulse.kz/app 打开",
+    "restored": "已转移：店铺 {stores} 个，成本价 {costs} 条",
+    "qrButton": "显示手机二维码",
+    "qrTitle": "将店铺转移到手机",
+    "qrStep1": "请在手机上打开",
+    "qrStep1hint": "或用相机对准这个小二维码",
+    "qrStep2": "用邮箱登录，并点击「扫描电脑上的二维码」。",
+    "qrStep3": "将相机对准右侧的大二维码——店铺会自动出现。",
+    "qrLeft": "二维码还有 {sec} 秒有效",
+    "qrGone": "二维码已隐藏。请再次点击「显示二维码」。",
+    "qrNoCosts": "成本价无法放入二维码——可通过文件转移（其他方式）。",
+    "qrSafety": "二维码中包含店铺的 API 令牌。请勿向外人展示，也不要拍照。",
+    "qrDone": "完成",
+    "other": "其他方式：文件、打包员文件",
+    "staffWarn": "打包员文件包含您店铺的 Kaspi API 令牌。凭它可直接读取 Kaspi 数据，包括金额和买家信息：「不含财务」的限制仅在应用内有效。请只将文件和密码交给可信赖的人。员工离职时，请在 Kaspi 后台重新生成令牌（设置 → API 令牌）：旧令牌将失效。要创建文件吗？"
+  },
+  "ads": {
+    "region": "广告",
+    "label": "广告",
+    "internal": "SaudaPulse",
+    "slide": "广告 {n}/{total}",
+    "position": "{n} / {total}",
+    "prev": "上一条广告",
+    "next": "下一条广告",
+    "pause": "暂停广告轮播",
+    "play": "恢复广告轮播",
+    "opensNew": "将在新标签页中打开"
+  },
+  "donate": {
+    "button": "支持项目",
+    "buttonHint": "自愿捐助——随您心意，不会开启或关闭任何功能",
+    "title": "支持 SaudaPulse",
+    "why1": "SaudaPulse 是免费的：所有功能均可免费使用，无需付费。",
+    "why2": "服务器、客服和开发都需要资金。如果这项服务对您有用，您可以随意捐助任何金额——完全自愿。捐助不会开启任何功能，不捐助也不会关闭任何功能。",
+    "scanTitle": "通过 Kaspi 二维码支持",
+    "scanNote": "请在 Kaspi.kz 应用中扫描二维码。金额由您在付款时自行输入。",
+    "qrAlt": "Kaspi 自愿捐助二维码",
+    "merchant": "收款方：{name}",
+    "openKaspi": "打开 Kaspi 付款",
+    "mobileNote": "链接会打开 Kaspi.kz 应用。金额由您在付款时自行输入。",
+    "amountNote": "金额不限。此付款方式无法预先填入金额，因此这里不提供金额选项。",
+    "verifyNote": "我们不会在此页面跟踪付款，也不会自行将付款标记为已收到。只有在我们确认款项到账后，捐助才会显示在这里。",
+    "verified": "谢谢！最近一次已确认的捐助：{date}。",
+    "unavailable": "目前未开通捐助功能。您无需做任何事：SaudaPulse 照常使用。",
+    "optOut": "不再显示自动提醒",
+    "optOutHint": "此按钮会保留在原处。您可以随时更改该设置。",
+    "close": "关闭",
+    "promptTitle": "支持 SaudaPulse？",
+    "promptBody": "SaudaPulse 是免费的。如果它对您有用，可以自愿支持本项目。即使您不这样做，一切也不会改变。",
+    "promptOpen": "如何支持",
+    "promptLater": "7 天后提醒",
+    "promptClose": "关闭",
+    "promptNever": "不再提醒",
+    "promptRegion": "支持项目的提示"
+  },
+  "finance": {
+    "title": "财务与利润",
+    "sub": "时间段 {from} — {to}（{tz}）。计算在您的设备上完成；数据不会发送到任何地方。",
+    "export": "导出 CSV",
+    "byStore": "按店铺",
+    "allStores": "所有店铺",
+    "topTitle": "利润最高的商品",
+    "topNone": "没有已知利润的商品",
+    "lossTitle": "亏损商品",
+    "lossNone": "没有成本价已知的亏损商品",
+    "unknownProducts": "{count} 件商品的利润未能计算：缺少数据（成本价、佣金或配送费）。",
+    "completed": "已完成的销售",
+    "units": "{count} 件",
+    "revenue": "已完成销售的销售额",
+    "openRevenue": "仍在处理中：{amount}（{count} 单）",
+    "aov": "客单价（已完成）",
+    "cancelled": "已取消的订单",
+    "returned": "退货",
+    "cogs": "已售商品成本",
+    "commission": "平台佣金",
+    "commissionNote": "按您设置的佣金比例",
+    "delivery": "卖家承担的配送费",
+    "ads": "广告",
+    "adsNone": "未录入支出",
+    "other": "其他支出",
+    "otherNone": "未录入",
+    "tax": "税款",
+    "taxNone": "未设置税率——不计算税款",
+    "taxRate": "税率：销售额的 {pct} %",
+    "gross": "毛利润",
+    "grossMargin": "利润率 {pct}",
+    "net": "净利润（估算）",
+    "netMargin": "利润率 {pct}",
+    "margin": "利润率",
+    "contribution": "订单利润",
+    "costed": "已计算的订单",
+    "coverage": "基于 {total} 个订单中的 {complete} 个",
+    "noSales": "该时间段内没有已完成的销售",
+    "vsPrev": "对比上一时间段 {from} — {to}",
+    "netSubset": "仅基于 {total} 个订单中完整计算的 {complete} 个：{amount}",
+    "cmpNote": "无法比较利润：其中一个时间段内，并非所有已完成订单都有已知的成本价、佣金和配送费。",
+    "unassignedHidden": "未关联店铺的支出（{amount}）在单店铺模式下不计入；请选择「所有店铺」。",
+    "basis": {
+      "actual": "实际",
+      "estimated": "估算",
+      "recorded": "您已录入"
+    },
+    "status": {
+      "partial": "仅部分订单",
+      "complete": "全部订单",
+      "noAds": "不含广告"
+    },
+    "missing": {
+      "title": "数据不足。",
+      "lead": "这些订单未计入利润；缺失的数据不会按零计算。",
+      "cost": "缺少成本价（{count} 单）：",
+      "enter": "录入成本价",
+      "rate": "未设置类别佣金（{count} 单）。",
+      "setRate": "设置佣金",
+      "delivery": "{count} 单的配送费未知：请在下方设置默认值，或通过 API 更新数据。",
+      "entries": "{count} 单没有订单明细。",
+      "ads": "未录入广告支出：净利润可能被高估。"
+    },
+    "abc": {
+      "title": "ABC 分析",
+      "sub": "按累计占比分类：A — 至 80 %，B — 至 95 %，C — 其余",
+      "share": "占比",
+      "cum": "累计",
+      "byRevenue": "按销售额",
+      "byProfit": "按利润",
+      "noProfit": "利润未知或不为正",
+      "more": "显示前 50 项，另有 {count} 项。"
+    },
+    "in": {
+      "title": "支出、税款和设置",
+      "sub": "Kaspi 中没有的数据：请自行录入。仅保存在此浏览器中。",
+      "date": "支出日期",
+      "kind": "支出类型",
+      "amount": "金额，₸",
+      "shop": "店铺",
+      "allShops": "所有店铺",
+      "note": "备注（最多 60 个字符）",
+      "add": "添加",
+      "none": "该时间段内没有支出。",
+      "remove": "删除支出",
+      "tax": "税款，销售额的 %",
+      "taxPlaceholder": "不计算",
+      "delivery": "默认配送费",
+      "deliveryPlaceholder": "未知",
+      "tz": "时区",
+      "save": "保存",
+      "privacy": "请勿在备注中填写买家和供应商的个人信息。"
+    },
+    "kind": {
+      "ads": "广告",
+      "other": "其他"
+    },
+    "formulas": {
+      "title": "计算方法",
+      "revenue": {
+        "name": "销售额",
+        "text": "按您所在时区，统计该时间段内已完成（已签收）订单各行金额之和；已取消、已退货和处理中的订单不计入销售额；已知的退货数量会被扣除。"
+      },
+      "cogs": {
+        "name": "成本价",
+        "text": "每行的成本价 × 数量（由您录入；0 表示已知的成本价，空白表示未知）。"
+      },
+      "commission": {
+        "name": "佣金",
+        "text": "每行销售额 × 类别比例（或统一比例），按行精确到提因（1/100 坚戈）。这是估算：Kaspi 的实际佣金不在数据中提供。"
+      },
+      "delivery": {
+        "name": "配送费",
+        "text": "取自 API 数据（0 表示已知为零）或默认值（估算）；配送费未知会使订单数据不完整。"
+      },
+      "gross": {
+        "name": "毛利润",
+        "text": "销售额 − 成本价，仅统计所有数据均已知的订单。"
+      },
+      "net": {
+        "name": "净利润（估算）",
+        "text": "销售额 − 成本价 − 佣金 − 配送费 − 广告 − 其他支出 − 税款。在佣金和税款为估算时标注为估算值；数据不完整时显示「仅部分订单」。"
+      },
+      "margin": {
+        "name": "利润率",
+        "text": "同一批订单的利润 / 销售额；没有销售额时，利润率无法确定（「—」）。"
+      },
+      "aov": {
+        "name": "客单价",
+        "text": "已完成订单的销售额 / 已完成订单数。"
+      },
+      "abc": {
+        "name": "ABC",
+        "text": "商品按销售额（或利润）降序排列，按该商品之前的累计占比分类：<80 % — A，<95 % — B，其余 — C。"
+      },
+      "days": {
+        "name": "日期与金额",
+        "text": "订单日期按时区确定；边界包含在内；所有金额均以坚戈计，按整提因计算，无舍入误差。"
+      }
+    }
+  },
+  "quality": {
+    "title": "质量指数（近 30 天评估）",
+    "metric": {
+      "delay": "配送延误",
+      "returns": "质量问题退货",
+      "cancel": "取消"
+    },
+    "total": "所有店铺",
+    "noData": "数据不足（至少需要 {n} 个订单）",
+    "limit": "阈值 {limit}%",
+    "info": "无阈值",
+    "left": "距阈值还剩 {left}",
+    "chats": "超过 {limit} 分钟未回复的聊天",
+    "chatsOk": "没有未回复的聊天",
+    "chatRow": "{store}：{minutes} 分钟",
+    "hint": "根据扩展的数据评估；Kaspi 不公布其计算公式。延误 = 订单超过了交给快递员的时限。",
+    "level": {
+      "ok": "正常",
+      "warn": "接近阈值",
+      "breach": "已超过阈值",
+      "nodata": "数据不足",
+      "info": ""
+    }
+  },
+  "myData": {
+    "title": "我的数据",
+    "text": "我们在服务器上保存的关于您的数据，您可以自行下载或删除。仅保存在您浏览器中的数据不受影响。",
+    "export": "下载我的数据（JSON）",
+    "feeds": "删除价格表副本",
+    "feedsConfirm": "删除价格表链接并将文件标记为待删除？在您重新发布价格表之前，Kaspi 将无法获取更新（新的链接会不同）。",
+    "feedsDone": "已删除价格表链接：{n} 个。文件将由管理员删除。",
+    "delete": "删除账户",
+    "deleteTitle": "删除账户",
+    "deleteText": "账户、价格表链接、咨询记录、设置以及 Telegram 绑定都将被删除。账单和对公开要约的同意记录将以匿名形式（邮箱哈希值）保留用于核算。此操作不可撤销。请输入账户邮箱。",
+    "deleteEmail": "账户邮箱",
+    "deleteGo": "永久删除",
+    "deleted": "账户已删除。"
+  }
+}

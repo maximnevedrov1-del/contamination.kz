@@ -5,6 +5,8 @@
  */
 
 /** @param {number} ms */
+import { orderProfitLegacy } from './finance.js';
+
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -307,33 +309,13 @@ export function commissionPct(category, profitSettings) {
 }
 
 /**
- * Profit of one order = revenue − cost of goods − Kaspi commission − seller's delivery cost.
- * Needs the order contents (API orders). `complete` is false when a cost price or a
- * commission % is missing — such orders are counted separately, never guessed.
+ * Profit of one order = revenue − cost of goods − Kaspi commission − seller's delivery cost (Stage 10: computed in integer tiyn by
+ * shared/finance.js, the same rules as the analytics screen and the finance export). Needs the order contents.
+ * `complete` is false when a cost price, a commission % or the seller's delivery cost is missing — such orders are counted
+ * separately, never guessed (a missing delivery cost is unknown, not 0).
  * @param {any} item OrderItem with `entries`
- * @param {Record<string, number>} costs cost price per SKU
- * @param {{ defaultCommission:number|null, byCategory:Record<string,number> }} profitSettings
  */
 export function orderProfit(item, costs, profitSettings) {
-  if (!item.entries?.length || item.kind !== 'order' || ['cancelled', 'returned', 'refused'].includes(item.status)) return null;
-  let revenue = 0;
-  let cogs = 0;
-  let commission = 0;
-  let complete = true;
-  for (const e of item.entries) {
-    const line = e.total ?? (e.price || 0) * (e.quantity || 1);
-    revenue += line;
-    const cost = costs?.[e.sku];
-    if (Number.isFinite(cost)) cogs += cost * (e.quantity || 1);
-    else complete = false;
-    const pct = commissionPct(e.category, profitSettings);
-    if (pct != null) commission += (line * pct) / 100;
-    else complete = false;
-  }
-  const delivery = item.api?.deliveryCostForSeller || 0;
-  const profit = revenue - cogs - commission - delivery;
-  return { revenue, cogs, commission, delivery, profit, margin: revenue ? profit / revenue : null, complete };
+  return orderProfitLegacy(item, costs, profitSettings);
 }
-
-/** Human-friendly product key (same SKU in several stores = one product). */
 export const productKey = (e) => e.sku || e.name;

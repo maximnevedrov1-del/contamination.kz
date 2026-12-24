@@ -1,0 +1,98 @@
+ok   the support button exists, is visible and shows its label
+ok   it sits in the lower-left corner (left 16 px, bottom 16 px)
+ok   button present and visible on #orders
+ok   button present and visible on #analytics
+ok   button present and visible on #settings
+ok   button present and visible on #account
+ok   button present and visible on #help
+ok   button present and visible on #home
+ok   the button does not overlap the main navigation links
+ok   no page errors
+ok   dialog explains that SaudaPulse is free and the contribution is voluntary
+ok   desktop: the QR image is shown and loaded
+ok   desktop: no direct payment link is shown
+ok   the QR has a text alternative
+ok   merchant name shown
+ok   amount: honest note, no preset or custom amount field (the provider cannot take one)
+ok   no recurring payment, no countdown, no urgency words
+ok   the dialog never claims a payment arrived
+ok   how a contribution gets confirmed is explained
+ok   an opt-out checkbox is present and unchecked; a close button exists
+ok   Escape closes it and everything else still works (navigation)
+ok   opening/closing the dialog from the button changed no suppression state (no dismissal stored)
+ok   mobile: the button is visible in the lower-left corner
+ok   mobile: a direct payment link is shown
+ok   mobile: link opens in a new tab safely (noopener, no referrer)
+ok   mobile: no QR image
+ok   mobile: dialog fits the screen (no horizontal scroll)
+ok   tapping the link sends nothing to our server and shows no "paid" state (payment is verified elsewhere)
+ok   the stored state shows no contribution after the tap
+ok   payments disabled: the button still opens an honest dialog, no QR, no link
+ok   payments disabled: no automatic prompt, ever
+ok   signed in 30 s ago: no prompt yet
+ok   46 s after sign-in: still none
+ok   62 s after sign-in (checked every 15 s): the reminder appears
+ok   wording is calm and transparent (free, optional, nothing changes if you decline)
+ok   it offers: how to support / remind in 7 days / close / do not remind again — all as buttons
+ok   it is not modal: no open <dialog>, page behind it is usable
+ok   it was counted once (rolling limit) and saved
+ok   no page errors
+ok   under 7 days of use (6 days): no prompt
+ok   first visit today: no prompt
+ok   08:50 local: outside the window
+ok   12:00 local: outside the window (09:00 ≤ t < 12:00)
+ok   18:30 local: outside the window
+ok   not on Home (orders): no prompt
+ok   not on Home (analytics): no prompt
+ok   active ad-free supporter: no prompt
+ok   opted out: no prompt
+ok   dismissed 13 days ago: still suppressed
+ok   "remind later" 6 days ago: still suppressed
+ok   verified contribution 29 days ago: still suppressed
+ok   verified contribution reported by the server 5 days ago: suppressed
+ok   two prompts already in the last 30 days: no third
+ok   a prompt was shown 3 hours ago: not again within 24 h
+ok   exactly 7 days of use: shown
+ok   09:00 local: shown
+ok   11:59 local: shown
+ok   dismissed 14 days ago: shown again
+ok   "remind later" 7 days ago: shown again
+ok   verified contribution 31 days ago: shown again
+ok   one earlier prompt 30 days + 1 min ago and one 5 days ago: the old one left the window → shown
+ok   tab hidden: no prompt even after minutes
+ok   tab visible again: the reminder appears
+ok   a dialog is open (the support dialog itself): no reminder is stacked on it
+ok   after it closes the reminder may appear
+ok   a field is being typed in: no reminder
+ok   field left: the reminder appears
+ok   "Remind in 7 days" removes the card and stores the moment
+ok   reload 3 days later: still silent
+ok   reload 6 days later: still silent
+ok   reload 7 days later (inside the window): the reminder is allowed again
+ok   "Close" removes the card and starts the 14-day pause
+ok   13 days later: silent
+ok   14 days later: allowed again
+ok   "How to support" opens the dialog and removes the card
+ok   closing that dialog without paying counts as dismissal (14 days)
+ok   "Don't remind again" stores the permanent opt-out
+ok   a year later: still no reminder
+ok   the button and dialog stay available after opting out, with the box checked
+ok   unchecking turns reminders back on (saved)
+ok   ticking the opt-out box in the dialog saves it at once
+ok   and no reminder follows
+ok   day 0 and day 1 prompts shown; day 2: blocked
+ok   prompts on day 0 and day 1; day 29: both still inside the rolling 30 days → blocked
+ok   …day 30 after the first: it left the window → allowed
+ok   server-verified contribution: thanks with its date
+ok   no contribution on record: nothing like "thank you for paying" is shown
+ok   reminder is up
+ok   a click on the navigation works while the reminder is visible (not a blocking layer)
+ok   the reminder leaves quietly when the user goes to another screen (no suppression stored)
+ok   no navigation item is disabled or locked
+ok   KZ: button label is translated
+ok   KZ: the dialog is translated
+ok   Asia/Almaty 10:15 local (05:15 UTC): shown (browser local hour 10)
+ok   Asia/Almaty 14:00 local (09:00 UTC): NOT shown although 09:00 UTC (browser local hour 14)
+ok   Asia/Almaty 08:30 local (03:30 UTC): not shown (browser local hour 8)
+
+96/96 checks passed

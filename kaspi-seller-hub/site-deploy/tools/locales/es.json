@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "siteName": "SaudaPulse",
+    "toolsTitle": "Calculadoras gratuitas para vendedores"
+  },
+  "shell": {
+    "hubTitle": "Calculadoras gratuitas de SaudaPulse",
+    "hubLead": "Calcule directamente en la página: sin registro y sin iniciar sesión. Los números que introduce permanecen en su navegador y no se envían a ningún sitio.",
+    "calculate": "Calcular",
+    "reset": "Restablecer",
+    "result": "Resultado",
+    "inputs": "Datos de partida",
+    "empty": "Introduzca los datos y pulse «Calcular».",
+    "invalid": "Revise los valores: los números no pueden ser negativos y la comisión debe ser inferior al 100 %.",
+    "noResult": "No se puede calcular con estos datos.",
+    "sourceLabel": "Fuente",
+    "updatedLabel": "Actualizado a",
+    "estimate": "El cálculo es orientativo: depende de los valores que usted introduce.",
+    "privacy": "El cálculo se realiza en su navegador. Los datos no se guardan ni se envían.",
+    "backToHub": "Todas las calculadoras",
+    "langSwitch": "Қазақша",
+    "ctaTitle": "Calcule con sus propios pedidos, no a mano",
+    "ctaText": "SaudaPulse es una plataforma digital gratuita para pequeñas y medianas empresas. Por ahora funciona solo con Kaspi.kz.",
+    "ctaButton": "Instalar gratis",
+    "slogan": "Su negocio. Sus datos. Su libertad.",
+    "feesLabel": "Tarifas de la plataforma",
+    "feeNote": "Las comisiones y tarifas de las plataformas no vienen incluidas en la calculadora: usted las introduce según la tarifa vigente de la plataforma. Todavía no hay tablas de tarifas con fuente verificable y fecha.",
+    "mp": {
+      "kaspi": "Kaspi.kz",
+      "wb": "Wildberries",
+      "ozon": "Ozon"
+    },
+    "yes": "Sí",
+    "no": "No",
+    "regime": {
+      "simplified": "Declaración simplificada",
+      "general": "Régimen general"
+    },
+    "privacyFiles": "Los archivos y los datos introducidos se procesan únicamente en su navegador: no se suben a un servidor, no se guardan ni se envían. Cierre la pestaña y los datos desaparecen.",
+    "relatedTitle": "Otras calculadoras relacionadas",
+    "trustLink": "Cómo tratamos los datos"
+  },
+  "tools": {
+    "breakEven": {
+      "title": "Calculadora de punto de equilibrio",
+      "lead": "Cuántas unidades hay que vender para cubrir los costes fijos.",
+      "in": {
+        "fixedCosts": "Costes fijos del periodo, ₸",
+        "price": "Precio de venta, ₸",
+        "unitCost": "Coste por unidad, ₸",
+        "commissionPct": "Comisión de la plataforma, %",
+        "deliveryPerUnit": "Envío por unidad, ₸",
+        "plannedUnits": "Ventas previstas, uds. (opcional)"
+      },
+      "out": {
+        "units": "Unidades a vender",
+        "revenue": "Ingresos en el punto de equilibrio",
+        "contributionPerUnit": "Margen de contribución por unidad",
+        "marginPct": "Margen por unidad",
+        "safetyMarginPct": "Margen de seguridad"
+      },
+      "never": "El margen de contribución por unidad no es positivo: con estos precios y costes no se alcanza el punto de equilibrio.",
+      "source": "Fórmula: contribución por unidad = precio − coste − comisión − envío; punto de equilibrio = costes fijos ÷ contribución. La tasa de comisión la introduce usted."
+    },
+    "kaspiProfit": {
+      "title": "Calculadora de beneficio por producto en Kaspi",
+      "lead": "Cuánto ganará con un producto después de comisión, envío e impuestos.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. La comisión de Kaspi y el coste de envío los introduce usted según su tarifa."
+    },
+    "wbProfit": {
+      "title": "Calculadora de beneficio por producto en Wildberries",
+      "lead": "Beneficio por unidad y por lote teniendo en cuenta comisión, logística, almacenamiento e impuestos.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. La comisión, la logística y el almacenamiento de Wildberries los introduce usted según su tarifa; las tasas no vienen incluidas."
+    },
+    "ozonProfit": {
+      "title": "Calculadora de beneficio por producto en Ozon",
+      "lead": "Beneficio por unidad y por lote teniendo en cuenta comisión, logística, colocación, procesamiento de pagos e impuestos.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. La comisión, la logística y la colocación de Ozon las introduce usted según su tarifa; las tasas no vienen incluidas."
+    },
+    "commission": {
+      "title": "Calculadora de comisión de marketplace",
+      "lead": "Cuánto retendrá la plataforma y cuánto recibirá usted del precio del producto.",
+      "source": "Comisión = precio × tasa, con redondeo al tiyin según la regla general de SaudaPulse (la mitad se redondea alejándose de cero). La tasa y las tarifas las introduce usted según la tarifa de la plataforma."
+    },
+    "delivery": {
+      "title": "Coste de envío para el vendedor",
+      "lead": "Gastos de envío esperados por paquete y por unidad de producto, teniendo en cuenta las devoluciones.",
+      "source": "Envío esperado = tarifa × parte del vendedor + porcentaje de devoluciones × coste del envío de devolución; por unidad, se divide entre el número de unidades del paquete. La tarifa la introduce usted."
+    },
+    "minPrice": {
+      "title": "Calculadora de precio mínimo de un producto",
+      "lead": "Qué precio fijar para no tener pérdidas u obtener el margen deseado.",
+      "never": "La comisión, el impuesto y el margen deseado suman en conjunto el 100 % o más: ese precio no existe.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. El precio se obtiene por cálculo inverso y se comprueba con el cálculo directo (redondeo hacia arriba al tenge entero). Las tasas las introduce usted."
+    },
+    "discount": {
+      "title": "Calculadora de descuentos",
+      "lead": "Cómo afecta un descuento al beneficio y cuánto deben aumentar las ventas para compensarlo.",
+      "never": "Con este descuento, la unidad de producto no genera beneficio.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. El beneficio se calcula antes y después del descuento; aumento de ventas = beneficio antes ÷ beneficio después − 1. Las tasas las introduce usted."
+    },
+    "adRoas": {
+      "title": "Calculadora de ROAS y ACOS de publicidad",
+      "lead": "Si la publicidad es rentable: ingresos por cada tenge invertido y peso de la publicidad en los ingresos.",
+      "never": "No hay ingresos publicitarios: el ACOS no está definido.",
+      "source": "ROAS = ingresos publicitarios ÷ gasto en publicidad; ACOS = gasto ÷ ingresos; el ACOS máximo es igual al margen antes de publicidad (beneficio neto = contribución − publicidad). Los datos se toman de su panel de publicidad."
+    },
+    "compare": {
+      "title": "Comparador de marketplaces",
+      "lead": "Dónde dejará más beneficio un mismo producto: Kaspi, Wildberries u Ozon.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. Indique el precio en al menos dos plataformas. Las comisiones y la logística las introduce usted según la tarifa de cada una."
+    },
+    "preorder": {
+      "title": "Calculadora de preventa",
+      "lead": "Cuánto invertir en un lote, cuándo se recuperará la inversión y cuánto ganará.",
+      "never": "La contribución por unidad no es positiva: el lote no se recuperará con este precio.",
+      "source": "Fórmula de cálculo general de SaudaPulse: beneficio = ingresos − coste − comisión − envío − impuestos y otros; los importes se calculan en tiyin enteros. Coste total = precio del proveedor + (envío + otros) ÷ cantidad; la recuperación del lote usa la fórmula del punto de equilibrio, con el impuesto como porcentaje del precio. El stock sin vender se cuenta como pérdida."
+    },
+    "pdfMerger": {
+      "title": "Unir PDF de albaranes",
+      "lead": "Una varios PDF (albaranes, etiquetas) en un solo archivo directamente en el navegador.",
+      "source": "Los archivos se unen en la memoria de su navegador con la biblioteca pdf-lib 1.17.1 (MIT); no se sube nada a ningún servidor. Los metadatos de los archivos originales no se copian.",
+      "ui": {
+        "choose": "Elija archivos PDF (puede elegir varios)",
+        "privacy": "Los archivos no salen de su navegador: no se suben a un servidor ni se guardan. Cierre la pestaña y los datos desaparecen.",
+        "empty": "No se han elegido archivos.",
+        "merge": "Unir",
+        "clear": "Borrar",
+        "download": "Descargar merged.pdf",
+        "up": "Subir",
+        "down": "Bajar",
+        "remove": "Quitar",
+        "working": "Uniendo…",
+        "done": "Listo: archivos — {files}, páginas — {pages}, tamaño — {size}.",
+        "tooMany": "Demasiados archivos: máximo {max}.",
+        "tooBig": "Los archivos son demasiado grandes: máximo {mb} MB en total.",
+        "notPdf": "«{name}» no parece un archivo PDF.",
+        "encrypted": "«{name}» está protegido con contraseña: quite la protección e inténtelo de nuevo.",
+        "broken": "No se pudo leer «{name}»: el archivo está dañado.",
+        "need2": "Elija al menos dos archivos.",
+        "library": "No se ha cargado la biblioteca de PDF. Actualice la página."
+      }
+    },
+    "marginCalc": {
+      "title": "Calculadora de margen",
+      "lead": "Qué parte del precio queda como beneficio y qué precio fijar para obtener el margen deseado.",
+      "in": {
+        "price": "Precio de venta, ₸",
+        "unitCost": "Coste por unidad, ₸",
+        "targetMarginPct": "Margen deseado, % (opcional)"
+      },
+      "out": {
+        "marginPct": "Margen (beneficio ÷ precio)",
+        "profit": "Beneficio por unidad",
+        "markupPct": "Recargo (beneficio ÷ coste)",
+        "targetPrice": "Precio para el margen deseado"
+      },
+      "source": "Fórmula: margen = (precio − coste) ÷ precio × 100 %; precio para un margen m = coste ÷ (1 − m), con redondeo hacia arriba al tiyin. Un margen negativo significa pérdida. Aquí no se tienen en cuenta comisiones ni impuestos."
+    },
+    "markupCalc": {
+      "title": "Calculadora de recargo sobre coste",
+      "lead": "Precio de venta a partir del coste y del recargo, y el margen resultante.",
+      "in": {
+        "unitCost": "Coste por unidad, ₸",
+        "markupPct": "Recargo, % sobre el coste"
+      },
+      "out": {
+        "price": "Precio de venta",
+        "profit": "Beneficio por unidad",
+        "marginPct": "Margen resultante"
+      },
+      "source": "Fórmula: precio = coste × (1 + recargo ÷ 100); margen = recargo ÷ (100 + recargo). Cálculo en tiyin enteros. No se tienen en cuenta comisiones ni impuestos."
+    },
+    "roiCalc": {
+      "title": "Calculadora de ROI",
+      "lead": "Rentabilidad de la inversión: qué parte del dinero invertido ha ganado.",
+      "in": {
+        "investment": "Inversión, ₸",
+        "income": "Ingresos obtenidos (ingresos de la inversión), ₸",
+        "months": "Plazo, meses (opcional)"
+      },
+      "out": {
+        "roiPct": "ROI",
+        "netGain": "Resultado neto",
+        "multiple": "Retorno por cada 1 ₸ invertido",
+        "annualizedPct": "ROI anualizado (simple)"
+      },
+      "source": "Fórmula: ROI = (ingresos − inversión) ÷ inversión × 100 %. ROI anual = ROI × 12 ÷ plazo en meses, sin interés compuesto."
+    },
+    "kzTax": {
+      "title": "Carga fiscal de un empresario individual en Kazajistán",
+      "lead": "Comparación entre la declaración simplificada y el régimen general, y umbral del IVA.",
+      "in": {
+        "annualRevenue": "Ingresos del año, ₸",
+        "expenses": "Gastos del año, ₸ (para el régimen general)",
+        "simplifiedRatePct": "Tasa del régimen simplificado, % (2–6, por defecto 4)",
+        "generalRatePct": "Tasa del IPN en régimen general, % (por defecto 10)"
+      },
+      "out": {
+        "cheaper": "Más ventajoso",
+        "simplifiedTax": "Impuesto en régimen simplificado",
+        "simplifiedLoadPct": "Carga en régimen simplificado",
+        "generalTax": "Impuesto en régimen general",
+        "generalLoadPct": "Carga en régimen general",
+        "vatThreshold": "Umbral de registro a efectos de IVA",
+        "vatRequired": "Se requiere registro en el IVA"
+      },
+      "never": "Los ingresos superan el límite anual de la declaración simplificada (600 000 MRP = 2 595 000 000 ₸): el régimen simplificado no está disponible y se muestra el régimen general.",
+      "source": "Normas del Código Tributario de la República de Kazajistán desde el 01.01.2026: MRP (índice de cálculo mensual) 4 325 ₸; régimen simplificado — 4 % de los ingresos (maslikhat: 2–6 %), límite 600 000 MRP; registro en el IVA — por encima de 10 000 MRP (43 250 000 ₸), IVA 16 %; IPN del régimen general fijado en el 10 % sin escala progresiva. Normas comprobadas el 2026-11-29 en fuentes secundarias (finance.kz, mybuh.kz, kapital.kz); contraste con el texto del código en adilet.zan.kz. No se incluyen las cotizaciones (OPV, VOSMS, SO) ni el impuesto social."
+    },
+    "workingCapital": {
+      "title": "Calculadora de capital de trabajo",
+      "lead": "Cuánto dinero propio queda en circulación después de las obligaciones a corto plazo.",
+      "in": {
+        "cash": "Dinero en cuentas y en caja, ₸",
+        "receivables": "Dinero que le deben (cuentas por cobrar), ₸",
+        "inventory": "Existencias de mercancía, ₸",
+        "payables": "Deudas con proveedores, ₸",
+        "shortDebt": "Créditos y préstamos a menos de un año, ₸"
+      },
+      "out": {
+        "workingCapital": "Capital de trabajo",
+        "assets": "Activos corrientes",
+        "liabilities": "Obligaciones a corto plazo",
+        "currentRatio": "Ratio de liquidez corriente",
+        "quickRatio": "Ratio de liquidez inmediata (prueba ácida)"
+      },
+      "never": "Las obligaciones a corto plazo superan los activos corrientes: el capital de trabajo es negativo.",
+      "source": "Fórmulas: capital de trabajo = dinero + cuentas por cobrar + existencias − (cuentas por pagar + créditos a corto plazo); liquidez corriente = activos ÷ obligaciones; liquidez inmediata = (activos − existencias) ÷ obligaciones. Los ratios no se calculan si las obligaciones son cero."
+    },
+    "inventoryTurnover": {
+      "title": "Calculadora de rotación de inventario",
+      "lead": "Cuántas veces vende y repone el stock en un periodo y en cuántos días se vende.",
+      "in": {
+        "cogs": "Coste de las mercancías vendidas en el periodo, ₸",
+        "openingInventory": "Existencias al inicio del periodo, ₸",
+        "closingInventory": "Existencias al final del periodo, ₸",
+        "periodDays": "Días del periodo (por defecto 365)"
+      },
+      "out": {
+        "turnover": "Rotación, veces",
+        "days": "Plazo de venta del stock, días",
+        "avgInventory": "Existencias medias"
+      },
+      "never": "Cálculo incompleto: con existencias medias cero o coste de ventas cero, la rotación o el plazo de venta no están definidos.",
+      "source": "Fórmulas: existencias medias = (inicio + final) ÷ 2; rotación = coste de ventas ÷ existencias medias; plazo = días del periodo ÷ rotación."
+    },
+    "revenueForecast": {
+      "title": "Previsión de ingresos",
+      "lead": "Ingresos con un crecimiento o caída constante por periodo y suma de todo el plazo.",
+      "in": {
+        "baseRevenue": "Ingresos del último periodo, ₸",
+        "growthPct": "Crecimiento por periodo, % (con signo menos, caída)",
+        "periods": "Número de periodos (1–120)"
+      },
+      "out": {
+        "finalRevenue": "Ingresos en el último periodo",
+        "totalRevenue": "Suma de ingresos de todos los periodos",
+        "totalGrowthPct": "Variación respecto a los ingresos iniciales"
+      },
+      "source": "Fórmula: ingresos de cada periodo = anterior × (1 + crecimiento ÷ 100), con redondeo al tiyin. Es una proyección matemática con el crecimiento indicado, no una previsión del mercado."
+    },
+    "profitPlan": {
+      "title": "Planificación de beneficios",
+      "lead": "Cuántas unidades e ingresos se necesitan para alcanzar el beneficio objetivo.",
+      "in": {
+        "targetProfit": "Beneficio deseado en el periodo, ₸",
+        "fixedCosts": "Costes fijos del periodo, ₸",
+        "price": "Precio de venta, ₸",
+        "unitCost": "Coste por unidad, ₸",
+        "commissionPct": "Comisión de la plataforma, % (opcional)",
+        "deliveryPerUnit": "Envío por unidad, ₸ (opcional)",
+        "taxPct": "Impuesto, % de los ingresos (opcional)"
+      },
+      "out": {
+        "unitsForTarget": "Unidades a vender para el objetivo",
+        "revenueForTarget": "Ingresos necesarios",
+        "breakEvenUnits": "Punto de equilibrio, uds.",
+        "contribution": "Contribución por unidad",
+        "marginPct": "Margen por unidad"
+      },
+      "never": "La contribución por unidad no es positiva: con estos precios y costes no se alcanza el beneficio objetivo.",
+      "source": "Fórmula del punto de equilibrio: unidades = (costes fijos + beneficio deseado) ÷ (precio − coste − comisión − impuesto − envío), con redondeo hacia arriba. La tasa de comisión la introduce usted."
+    },
+    "barcodeGen": {
+      "title": "Generador de códigos de barras",
+      "lead": "EAN-13, EAN-8 y Code 128: introduzca los códigos en una lista o suba un archivo y obtenga códigos de barras listos para imprimir.",
+      "source": "Codificación según las especificaciones EAN (ISO/IEC 15420) y Code 128 (ISO/IEC 15417); el dígito de control usa el algoritmo GS1 mod-10. Los códigos de barras se dibujan en su navegador como gráficos vectoriales (SVG).",
+      "ui": {
+        "kind": "Tipo de código de barras",
+        "kindAuto": "Detectar automáticamente (13/12 dígitos → EAN-13, 8/7 → EAN-8, otros → Code 128)",
+        "empty": "Introduzca al menos un código.",
+        "tooMany": "Máximo {max} códigos a la vez.",
+        "made": "Códigos de barras creados: {n}.",
+        "err": {
+          "empty": "vacío",
+          "chars": "para este tipo solo se admiten dígitos",
+          "length": "longitud incorrecta",
+          "check": "dígito de control incorrecto (debería ser {expected})"
+        }
+      }
+    },
+    "priceTag": {
+      "title": "Generador de etiquetas de precio",
+      "lead": "Etiquetas con nombre, precio y código de barras para impresora térmica u hoja A4: suba una lista e imprima.",
+      "source": "Los tamaños de etiqueta son formatos habituales (58×40, 60×40, 100×70 mm y 24 etiquetas de 70×37 mm en A4). Código de barras — EAN-13/EAN-8/Code 128 (ISO/IEC 15420/15417). La impresión usa la función normal del navegador; antes de una tirada grande, haga una hoja de prueba y compruebe que la escala sea del 100 %.",
+      "ui": {
+        "format": "Formato de línea: Nombre; Precio; Código de barras (opcional); Número de copias (opcional). Puede subir un Excel/CSV con estas columnas.",
+        "preset": "Tamaño de la etiqueta",
+        "p": {
+          "58x40": "58 × 40 mm (etiqueta térmica)",
+          "60x40": "60 × 40 mm (etiqueta térmica)",
+          "100x70": "100 × 70 mm (grande)",
+          "a4-3x8": "A4: 24 etiquetas de 70 × 37 mm"
+        },
+        "showBarcode": "Imprimir código de barras",
+        "row": "fila {n}",
+        "err": {
+          "nameEmpty": "sin nombre",
+          "priceBad": "el precio no es un número o es negativo",
+          "copiesBad": "las copias deben ser un número entero de 1 a 100",
+          "barcodeBad": "código de barras incorrecto"
+        },
+        "empty": "No hay ninguna fila correcta.",
+        "tooMany": "En total hay {n} etiquetas, más que el límite de {max}.",
+        "made": "Etiquetas listas: {n}. Pulse «Imprimir»."
+      }
+    },
+    "qrGen": {
+      "title": "Generador de códigos QR",
+      "lead": "Código QR para texto, enlace o Wi-Fi: descárguelo en SVG o PNG, o imprímalo.",
+      "source": "Código QR según ISO/IEC 18004 con la biblioteca qrcode-generator 1.4.4 (MIT), que funciona en su navegador; el texto se codifica en UTF-8. «QR Code» es una marca registrada de DENSO WAVE.",
+      "ui": {
+        "mode": "Qué codificar",
+        "text": "Texto",
+        "url": "Enlace (URL)",
+        "ssid": "Nombre de la red Wi-Fi",
+        "password": "Contraseña de Wi-Fi",
+        "security": "Seguridad",
+        "open": "Sin contraseña",
+        "level": "Nivel de corrección de errores (L — mínimo, H — máximo)",
+        "alt": "Código QR",
+        "badUrl": "Introduzca un enlace válido: https://… , tel: o mailto:.",
+        "err": {
+          "empty": "Introduzca los datos.",
+          "tooLong": "Texto demasiado largo para un código QR.",
+          "level": "Nivel incorrecto."
+        }
+      }
+    },
+    "nktHelper": {
+      "title": "Asistente para el NKT (Catálogo Nacional de Productos)",
+      "lead": "Compruebe GTIN y códigos de barras y repase la lista de campos de la ficha de producto antes de añadirlo al catálogo.",
+      "source": "El GTIN se comprueba con el algoritmo GS1 (dígito de control mod-10); el prefijo 487 corresponde a Kazajistán. La lista enumera los campos habituales de una ficha de producto y no es un requisito oficial: consulte las normas vigentes en el recurso oficial del Catálogo Nacional de Productos.",
+      "ui": {
+        "checkH": "Comprobación de GTIN / códigos de barras",
+        "notice": "Un código por línea. Es una herramienta de referencia: solo comprueba el formato y el dígito de control, no si el código existe en el catálogo.",
+        "run": "Comprobar",
+        "empty": "Introduzca al menos un código.",
+        "summary": "Correctos: {ok}, con errores: {bad}.",
+        "col": {
+          "code": "Código",
+          "ok": "Resultado",
+          "type": "Tipo",
+          "prefix": "Prefijo",
+          "problem": "Problema"
+        },
+        "prefixKz": "487 — Kazajistán",
+        "prefixOther": "otro prefijo",
+        "err": {
+          "check": "dígito de control incorrecto (debería ser {expected})",
+          "addCheck": "falta el dígito de control: {code}",
+          "empty": "vacío",
+          "chars": "solo dígitos",
+          "length": "longitud admitida: 8, 12, 13 o 14 dígitos"
+        },
+        "listH": "Lista de comprobación de la ficha de producto",
+        "item": {
+          "name": "Nombre del producto sin palabras sobrantes ni repeticiones",
+          "brand": "Marca / fabricante",
+          "gtin": "GTIN (código de barras) correcto en el envase",
+          "category": "Categoría del producto",
+          "origin": "País de origen",
+          "photo": "Fotografías del envase y del producto",
+          "description": "Descripción y características",
+          "package": "Datos del envase (peso, dimensiones)"
+        },
+        "progress": "Marcados: {done} de {total}."
+      }
+    },
+    "excelCheck": {
+      "title": "Verificador de archivos Excel de productos",
+      "lead": "Suba una lista de precios o de existencias (.xlsx, .csv): detectaremos campos vacíos, precios incorrectos, existencias, códigos de barras y duplicados.",
+      "source": "Comprobaciones: campos obligatorios, números (precio > 0, existencias — entero ≥ 0), dígito de control del GTIN (GS1 mod-10), referencias y códigos de barras repetidos, espacios sobrantes. El archivo se lee en el navegador; las fechas de Excel se muestran como número y se lee la primera hoja visible.",
+      "ui": {
+        "hint": "La primera fila son los encabezados. Las columnas se reconocen por su nombre (Referencia, Nombre, Precio, Existencias, Código de barras…) en ruso, kazajo e inglés; si hace falta, elíjalas manualmente. En Excel, guarde los códigos de barras como texto.",
+        "mapH": "Columnas",
+        "run": "Comprobar archivo",
+        "report": "Descargar informe (CSV)",
+        "empty": "Suba un archivo o pegue una tabla: hacen falta una fila de encabezados y al menos una fila de datos.",
+        "noColumns": "No se ha encontrado ninguna columna conocida. Elija las columnas manualmente.",
+        "expected": "debería ser {d}",
+        "sameAs": "igual que en la fila {n}",
+        "allOk": "No se han encontrado errores. Filas comprobadas: {rows}.",
+        "summary": "Filas comprobadas: {rows}. Con errores: {bad}. Solo con advertencias: {warn}.",
+        "more": "…y {n} observaciones más (todas, en el informe CSV).",
+        "colIssue": "Problema",
+        "colCount": "Cantidad",
+        "colRow": "Fila",
+        "colField": "Campo",
+        "colValue": "Valor",
+        "colSeverity": "Tipo"
+      }
+    },
+    "dedupe": {
+      "title": "Eliminar duplicados en una tabla",
+      "lead": "Quite las filas repetidas por referencia, código de barras o nombre y descargue un archivo limpio.",
+      "source": "Las filas coinciden si los valores de las columnas elegidas son iguales (por defecto, sin distinguir mayúsculas de minúsculas ni espacios sobrantes). Una fila con clave vacía no se considera duplicada. Se conserva el orden original de las filas; el archivo se lee y se escribe en el navegador.",
+      "ui": {
+        "keyH": "Columnas por las que buscar duplicados",
+        "ignoreCase": "No distinguir mayúsculas de minúsculas",
+        "collapse": "Ignorar espacios sobrantes",
+        "keep": "Qué fila repetida conservar",
+        "first": "La primera",
+        "last": "La última",
+        "run": "Buscar duplicados",
+        "empty": "Suba un archivo o pegue una tabla: hacen falta una fila de encabezados y al menos una fila de datos.",
+        "noKey": "Marque al menos una columna.",
+        "removed": "Filas eliminadas",
+        "kept": "Filas restantes",
+        "groups": "Grupos de repetidos",
+        "dlClean": "Descargar sin duplicados",
+        "dlRemoved": "Descargar lista de eliminadas (CSV)",
+        "colRow": "Fila",
+        "colSameAs": "Duplicado de la fila",
+        "colKey": "Clave",
+        "more": "…y {n} más (todas, en el archivo descargable).",
+        "none": "No se han encontrado duplicados."
+      }
+    },
+    "procurement": {
+      "title": "Calculadora de compras",
+      "lead": "Cuántas unidades pedir al proveedor según las ventas, el plazo de entrega, las existencias y el múltiplo del embalaje.",
+      "source": "Stock objetivo = ventas diarias × (plazo de entrega + días de cobertura + stock de seguridad); pedido = stock objetivo − existencias − mercancía en tránsito, no menos de cero, redondeado hacia arriba al pedido mínimo y al múltiplo del embalaje. El cálculo es orientativo y depende de las ventas que usted introduce.",
+      "in": {
+        "dailySales": "Ventas diarias, uds.",
+        "leadTimeDays": "Plazo de entrega, días (opcional)",
+        "coverDays": "Para cuántos días se necesita stock tras la entrega",
+        "safetyDays": "Stock de seguridad, días (opcional)",
+        "stock": "Existencias en almacén, uds. (opcional)",
+        "inTransit": "Ya pedido / en tránsito, uds. (opcional)",
+        "packSize": "Múltiplo del embalaje, uds. (opcional)",
+        "moq": "Pedido mínimo del proveedor, uds. (opcional)",
+        "unitCost": "Precio de compra por unidad, ₸ (opcional)"
+      },
+      "out": {
+        "order": "Unidades a pedir",
+        "packs": "Embalajes",
+        "orderCost": "Importe de la compra",
+        "target": "Stock objetivo, uds.",
+        "reorderPoint": "Punto de pedido, uds.",
+        "available": "Existencias + en tránsito, uds.",
+        "daysOfStock": "Las existencias alcanzan para, días",
+        "belowReorder": "Existencias por debajo del punto de pedido"
+      }
+    },
+    "warehouseTpl": {
+      "title": "Plantilla de control de almacén (Excel)",
+      "lead": "Tabla de existencias lista para usar: referencia, código de barras, existencias, mínimo, precio de compra y cálculo automático del valor del stock.",
+      "source": "La plantilla es un ejemplo de control de existencias: fórmulas «existencias × precio de compra» y totales. Los nombres de las columnas los reconocen las herramientas «Verificador de archivos Excel» y «Eliminar duplicados». El archivo se crea en su navegador.",
+      "ui": {
+        "colsH": "Columnas de la plantilla",
+        "note": "El archivo incluye: una hoja “Warehouse” con fórmulas para 200 filas, una hoja “Total” y unas instrucciones breves (los nombres de las hojas están en inglés). Elimine las dos filas de ejemplo.",
+        "dlXlsx": "Descargar plantilla (Excel)",
+        "dlCsv": "Descargar plantilla (CSV)"
+      }
+    },
+    "expenseTpl": {
+      "title": "Plantilla de control de gastos (Excel)",
+      "lead": "Tabla de gastos por categorías con totales y porcentajes: alquiler, compras, publicidad, envío y otros.",
+      "source": "La plantilla es un ejemplo de control: los totales por categoría se calculan con la fórmula SUMAR.SI y los porcentajes, sobre el total general. La lista de categorías es genérica y no constituye una recomendación fiscal ni contable. El archivo se crea en su navegador.",
+      "ui": {
+        "colsH": "Columnas de la plantilla",
+        "note": "El archivo incluye: una hoja “Expenses”, una hoja “Summary” con totales por categoría y unas instrucciones breves (los nombres de las hojas están en inglés). Elimine las filas de ejemplo.",
+        "dlXlsx": "Descargar plantilla (Excel)",
+        "dlCsv": "Descargar plantilla (CSV)"
+      }
+    },
+    "abcTool": {
+      "title": "Análisis ABC del surtido",
+      "lead": "Suba las ventas por producto y vea qué artículos aportan la mayor parte de los ingresos (A), una parte media (B) y una pequeña (C).",
+      "source": "El cálculo lo realiza el módulo ABC de SaudaPulse: artículos por ingresos decrecientes; la clase según el porcentaje acumulado antes del artículo — menos del 80 % → A, menos del 95 % → B, el resto → C. Las referencias idénticas se suman. El archivo se lee en el navegador.",
+      "ui": {
+        "hint": "Se necesitan las columnas: referencia o nombre e ingresos (importe de ventas, ₸). Para un análisis por beneficio, añada la columna de beneficio.",
+        "mapH": "Columnas",
+        "metric": "Analizar por",
+        "byRevenue": "ingresos",
+        "byProfit": "beneficio (se necesita la columna de beneficio)",
+        "run": "Calcular ABC",
+        "empty": "Suba un archivo o pegue una tabla: hacen falta una fila de encabezados y al menos una fila de datos.",
+        "noColumns": "Elija la columna de ingresos y la de referencia o nombre.",
+        "nothing": "No hay filas con un valor positivo para analizar.",
+        "colClass": "Clase",
+        "colKey": "Referencia / clave",
+        "colName": "Nombre",
+        "colValue": "Importe, ₸",
+        "colShare": "Porcentaje, %",
+        "colCum": "Porcentaje acumulado, %",
+        "colCount": "Artículos",
+        "colShareOfTotal": "Porcentaje del total",
+        "total": "Importe total: {total}. Artículos analizados: {n}.",
+        "skipped": "Filas omitidas: {n} (clave vacía, no es un número o no es mayor que cero).",
+        "more": "…y {n} artículos más (todos, en el archivo descargable)."
+      }
+    }
+  },
+  "fields": {
+    "price": "Precio de venta, ₸",
+    "qty": "Cantidad, uds. (por defecto 1)",
+    "unitCost": "Coste por unidad, ₸",
+    "commissionPct": "Comisión de la plataforma, % (según su tarifa)",
+    "deliveryPerUnit": "Envío a su cargo por unidad, ₸",
+    "logisticsPerUnit": "Logística por unidad, ₸",
+    "storagePerUnit": "Almacenamiento / colocación por unidad, ₸",
+    "acquiringPct": "Procesamiento de pagos y comisiones de pago, % (si las hay)",
+    "taxPct": "Impuesto, % de los ingresos (opcional)",
+    "otherPerUnit": "Otros gastos por unidad, ₸ (embalaje, etc.)",
+    "extraPct": "Porcentaje adicional (procesamiento de pagos, etc.), %",
+    "fixedFee": "Tarifa fija por pedido, ₸",
+    "baseCost": "Tarifa de envío por paquete, ₸",
+    "sellerSharePct": "Parte que paga el vendedor, % (por defecto 100)",
+    "unitsPerShipment": "Unidades de producto por paquete, uds. (por defecto 1)",
+    "returnRatePct": "Porcentaje de devoluciones, % (opcional)",
+    "returnCost": "Coste del envío de devolución, ₸",
+    "targetMarginPct": "Margen deseado sobre el precio, % (opcional)",
+    "targetProfit": "Beneficio deseado por unidad, ₸ (opcional)",
+    "discountPct": "Descuento, %",
+    "currentUnits": "Ventas actuales en el periodo, uds. (opcional)",
+    "adSpend": "Gasto en publicidad, ₸",
+    "adRevenue": "Ingresos por publicidad, ₸",
+    "adOrders": "Pedidos por publicidad, uds. (opcional)",
+    "marginPct": "Margen antes de publicidad, % del precio (opcional)",
+    "units": "Cantidad en el lote, uds.",
+    "prepayPct": "Prepago al proveedor, % (opcional)",
+    "shippingTotal": "Envío del lote, ₸",
+    "otherTotal": "Aduanas y otros gastos del lote, ₸",
+    "sellThroughPct": "Qué parte del lote se venderá, % (por defecto 100)",
+    "kaspiPrice": "Precio en Kaspi, ₸",
+    "kaspiCommissionPct": "Comisión de Kaspi, %",
+    "kaspiDelivery": "Envío en Kaspi, ₸",
+    "wbPrice": "Precio en Wildberries, ₸",
+    "wbCommissionPct": "Comisión de Wildberries, %",
+    "wbDelivery": "Logística de Wildberries, ₸",
+    "ozonPrice": "Precio en Ozon, ₸",
+    "ozonCommissionPct": "Comisión de Ozon, %",
+    "ozonDelivery": "Logística de Ozon, ₸"
+  },
+  "outputs": {
+    "profit": "Beneficio",
+    "profitPerUnit": "Beneficio por unidad",
+    "revenue": "Ingresos",
+    "commission": "Comisión",
+    "marginPct": "Margen sobre el precio",
+    "roiPct": "Rentabilidad de la inversión en producto (ROI)",
+    "payout": "Importe a pagar al vendedor",
+    "commissionAmount": "Comisión",
+    "extraAmount": "Porcentaje adicional",
+    "fixedAmount": "Tarifa fija",
+    "totalFees": "Total retenido",
+    "effectivePct": "Retenido sobre el precio",
+    "perUnit": "Envío por unidad",
+    "perShipment": "Envío esperado por paquete",
+    "pctOfPrice": "Peso del envío en el precio",
+    "minPrice": "Precio mínimo",
+    "breakEvenPrice": "Precio sin beneficio ni pérdida",
+    "newPrice": "Precio con descuento",
+    "profitBefore": "Beneficio por unidad antes del descuento",
+    "profitAfter": "Beneficio por unidad después del descuento",
+    "marginAfterPct": "Margen después del descuento",
+    "maxDiscountPct": "Descuento máximo sin pérdidas",
+    "volumeIncreasePct": "Aumento de ventas para mantener el beneficio anterior",
+    "unitsNeeded": "Unidades a vender",
+    "roas": "ROAS (ingresos por cada 1 ₸ de publicidad)",
+    "acos": "ACOS (peso de la publicidad en los ingresos)",
+    "cpo": "Coste por pedido de publicidad",
+    "breakEvenAcos": "ACOS máximo sin pérdidas",
+    "breakEvenRoas": "ROAS mínimo sin pérdidas",
+    "profitAfterAds": "Beneficio de las ventas publicitarias tras la publicidad",
+    "best": "Más rentable",
+    "profit_kaspi": "Beneficio por unidad — Kaspi",
+    "margin_kaspi": "Margen — Kaspi",
+    "profit_wb": "Beneficio por unidad — Wildberries",
+    "margin_wb": "Margen — Wildberries",
+    "profit_ozon": "Beneficio por unidad — Ozon",
+    "margin_ozon": "Margen — Ozon",
+    "totalProfit": "Beneficio de todo el lote",
+    "landedCost": "Coste total por unidad con envío",
+    "capital": "Inversión total necesaria",
+    "prepay": "Prepago al proveedor",
+    "soldUnits": "Unidades que se venderán",
+    "breakEvenUnits": "Unidades a vender para recuperar la inversión"
+  },
+  "trade": {
+    "in": {
+      "file": "Suba un archivo (Excel .xlsx o CSV): se lee en su navegador",
+      "paste": "…o pegue los datos de una tabla (la primera fila son los encabezados)",
+      "pasted": "Filas en los datos pegados: {rows}.",
+      "loaded": "El archivo «{name}» se ha leído en el navegador, filas: {rows}."
+    },
+    "err": {
+      "tooBig": "El archivo es demasiado grande: máximo {mb} MB.",
+      "notZip": "No es un archivo de Excel (.xlsx). Guarde la tabla como .xlsx o .csv.",
+      "zip64": "Este tipo de archivo comprimido no es compatible. Vuelva a guardar el archivo en Excel.",
+      "encrypted": "El archivo está protegido con contraseña. Quite la protección y súbalo de nuevo.",
+      "badXlsx": "No se pudo leer el archivo de Excel. Vuelva a guardarlo como .xlsx o .csv.",
+      "noSheet": "El archivo no contiene hojas con datos.",
+      "tooManyRows": "Demasiadas filas: máximo 50 000.",
+      "tooManyCols": "Demasiadas columnas: máximo 100.",
+      "empty": "El archivo no contiene datos.",
+      "badFile": "No se pudo leer el archivo."
+    },
+    "make": "Crear",
+    "print": "Imprimir",
+    "map": {
+      "sku": "Referencia (SKU)",
+      "name": "Nombre",
+      "price": "Precio",
+      "qty": "Cantidad",
+      "barcode": "Código de barras",
+      "revenue": "Ingresos",
+      "profit": "Beneficio (opcional)"
+    },
+    "issue": {
+      "skuEmpty": "Referencia vacía",
+      "nameEmpty": "Nombre vacío",
+      "priceEmpty": "Precio no indicado",
+      "priceNotNumber": "El precio no es un número",
+      "priceNotPositive": "El precio no es mayor que cero",
+      "qtyEmpty": "Cantidad no indicada",
+      "qtyNotNumber": "La cantidad no es un número",
+      "qtyNotInteger": "La cantidad no es un número entero",
+      "qtyNegative": "La cantidad es negativa",
+      "barcodeBad": "Código de barras incorrecto",
+      "skuDuplicate": "Referencia duplicada",
+      "barcodeDuplicate": "Código de barras duplicado",
+      "whitespace": "Espacios sobrantes"
+    }
+  }
+}

@@ -704,3 +704,112 @@ tr.row--problem td { background: var(--danger-bg); }
 .cancel__done { font-size: 15px; margin: 12px 0; }
 .tg__list { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--text-2); }
 @media (max-width: 720px) { .store-meter__text { white-space: normal; } }
+/* dialogs built without an inner <form> get the same inner spacing as the others */
+#photoDialog, .dialog[data-padded] { padding: var(--space-5); }
+
+/* ---------- the one advertising placement (Stage 06): fixed height, so rotating never moves the page ---------- */
+.ad-slot { padding: var(--space-3) var(--space-8) 0; }
+.ad-slot[hidden], .staff-mode .ad-slot { display: none; }
+.ad-banner {
+  display: flex; align-items: center; gap: var(--space-3);
+  box-sizing: border-box; height: 72px; padding: 0 var(--space-3) 0 var(--space-4); overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 13px;
+}
+.ad-banner__stage { flex: 1; min-width: 0; }
+.ad-banner__slide { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.ad-banner__label { flex: none; }
+.ad-banner__img { flex: none; width: 40px; height: 40px; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface-2); }
+.ad-banner__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.ad-banner__sponsor { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-banner__link { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+.ad-banner__link:hover .ad-banner__headline { text-decoration: underline; }
+.ad-banner__link:focus-visible, .ad-banner__btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.ad-banner__headline { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-banner__body { color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-banner__controls { flex: none; display: flex; align-items: center; gap: 2px; }
+.ad-banner__pos { min-width: 34px; text-align: center; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ad-banner--loading { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-2); }
+.ad-banner__bar { display: block; width: 46%; height: 10px; border-radius: 5px; background: var(--surface-2); }
+.ad-banner__bar--short { width: 28%; }
+@media (max-width: 760px) {
+  .ad-slot { padding: var(--space-2) var(--space-4) 0; }
+  .ad-banner { height: 56px; gap: var(--space-2); padding: 0 var(--space-2) 0 var(--space-3); }
+  .ad-banner__body, .ad-banner__pos { display: none; }
+  .ad-banner__img { width: 32px; height: 32px; }
+  .ad-banner__slide { gap: var(--space-2); }
+  .ad-banner__btn { width: 32px; height: 32px; }
+}
+@media (max-width: 560px) {
+  .ad-banner__img { display: none; }
+  .ad-banner__headline { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+}
+@media (forced-colors: active) { .ad-banner__link:focus-visible, .ad-banner__btn:focus-visible { outline: 2px solid CanvasText; } }
+
+/* analytics extra cards (dashboard/analytics-extra.js) */
+.xa { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+.xa-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); }
+.xa-stat__v { font-size: 20px; font-weight: 600; }
+.xa-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.xa-form__f { display: grid; gap: 4px; }
+.xa-heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; width: 100%; min-width: 640px; }
+.xa-heat th { font-weight: 500; color: var(--text-3); text-align: center; padding: 0 2px; }
+.xa-heat tbody th { text-align: left; padding-right: 6px; }
+.xa-heat__cell { text-align: center; min-width: 22px; height: 24px; border-radius: 3px; background: color-mix(in srgb, var(--accent) calc(var(--heat) * 100%), var(--surface-2, transparent)); color: var(--text-1, inherit); }
+
+/* ---------- voluntary support (dashboard/donate.js) ---------- */
+.support-btn { position: fixed; left: 16px; bottom: 16px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-lg); }
+.support-btn svg { width: 16px; height: 16px; flex: none; }
+.staff-mode .support-btn { display: none; }
+.sidebar { padding-bottom: 64px; }   /* room under the store list for the fixed support button */
+.dialog--donate { width: min(480px, calc(100vw - 32px)); }
+.donate__sub { margin: var(--space-4) 0 var(--space-2); font-size: 14px; font-weight: 600; }
+.donate__qrbox { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.donate__qr { width: 220px; height: 220px; background: #fff; border-radius: var(--radius); padding: 8px; image-rendering: auto; }
+.donate__note { margin: var(--space-2) 0 0; font-size: 13px; }
+.donate__link { display: inline-flex; }
+.donate__thanks { margin: var(--space-4) 0 0; color: var(--text); font-weight: 600; }
+.donate__opt { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.donate-prompt { position: fixed; left: 256px; bottom: 16px;   /* beside the sidebar, never over the navigation */
+   z-index: 24; width: min(340px, calc(100vw - 32px)); padding: var(--space-4); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.donate-prompt__title { margin: 0 0 var(--space-1); font-weight: 600; }
+.donate-prompt__body { margin: 0; color: var(--text-2); font-size: 13px; }
+.donate-prompt__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.donate-prompt__never { margin-top: var(--space-2); padding: 4px 0; background: none; border: 0; color: var(--text-3); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.donate-prompt__never:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 760px) { .view { padding-bottom: 72px; } .support-btn { left: 12px; bottom: 12px; } .donate-prompt { left: 12px; bottom: 60px; } }
+@media print { .support-btn, .donate-prompt { display: none; } }
+
+/* ---------- finance (dashboard/finance-view.js) ---------- */
+.fin { margin: var(--space-6) 0; }
+.fin__h { margin: var(--space-5) 0 var(--space-2); font-size: 15px; }
+.fin__kpis .kpi__value { font-size: 20px; }
+.fin__basis { font-size: 10px; vertical-align: middle; }
+.fin__delta { margin-top: var(--space-1); font-size: 12px; color: var(--text-3); }
+.fin__delta.pos { color: var(--ok, #10b981); }
+.fin__delta.neg { color: var(--danger, #ef4444); }
+.kpi--warn { border-color: var(--warn, #f59e0b); }
+.fin__missing { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--warn, #f59e0b); border-radius: var(--radius); background: var(--surface-2); font-size: 13px; }
+.fin__missing p { margin: 0 0 var(--space-1); }
+.fin__missing ul { margin: 0; padding-left: 18px; }
+.fin__total td { border-top: 2px solid var(--border-strong); }
+.fin__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; }
+.fin__expenses { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.fin__expenses li { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.fin__formulas { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); }
+.fin__formulas li { margin: 4px 0; font-size: 13px; }
+.abc--A { background: var(--accent); color: var(--accent-text); }
+.abc--B { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+.abc--C { background: transparent; color: var(--text-3); border: 1px dashed var(--border-strong); }
+@media print { .fin__row, .fin__formulas { display: none; } }
+
+/* Quality Index strip (dashboard/quality-widget.js) */
+.qi { margin: var(--space-3) var(--space-8) 0; padding: var(--space-2) var(--space-4); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.qi[hidden], .staff-mode .qi { display: none; }
+.qi[data-level="warn"] { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
+.qi[data-level="breach"] { border-color: var(--danger); background: var(--danger-bg); }
+.qi__row, .qi__chat, .qi__head { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 0; }
+.qi__name { font-weight: 600; min-width: 120px; }
+[data-level="warn"] > .qi__metric, .qi__chat[data-level="warn"], .qi__chats[data-level="warn"] { color: var(--warn); }
+[data-level="breach"] > .qi__metric, .qi__chat[data-level="overdue"] { color: var(--danger); font-weight: 600; }
+.qi__hint { font-size: 11px; margin-top: 4px; }
+@media (max-width: 720px) { .qi { margin: var(--space-2) var(--space-4) 0; } }

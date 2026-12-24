@@ -235,8 +235,17 @@ export async function getEntries(token, order) {
       price: a.basePrice ?? null,
       total: a.totalPrice ?? null,
       category: a.category?.title || '',
+      // the Kaspi product card of this line (q3207): its code leads to the product photo (background/photo-finder.js)
+      productLink: e.relationships?.product?.links?.related || null,
     };
   });
+}
+
+/** Kaspi product code (the number in kaspi.kz/shop/p/…-<code>/) of an order line, by its `product` link (q3207). */
+export async function getProductCode(token, productLink) {
+  const d = await json(await apiRequest(token, productLink));
+  const code = String(d?.data?.attributes?.code || '').trim();
+  return /^\d{3,20}$/.test(code) ? code : null;
 }
 
 /** Change an order's status (POST /orders) — accept (q3211). */
@@ -258,7 +267,10 @@ export async function assembleOrder(token, { id }, numberOfSpace = 1) {
 /** Download the waybill PDF as a data: URL. */
 export async function downloadWaybill(token, url) {
   // The token is sent only to the API's own host; any other host gets a plain request.
-  const sameHost = new URL(url).host === new URL(A().base).host;
+  const u = new URL(url);
+  const sameHost = u.host === new URL(A().base).host;
+  // a waybill link comes from Kaspi's order data (or a restored backup file): only the API host or kaspi.kz over https
+  if (!sameHost && !(u.protocol === 'https:' && (u.hostname === 'kaspi.kz' || u.hostname.endsWith('.kaspi.kz')))) throw new ApiError('apiHttp', 0);
   const res = sameHost
     ? await apiRequest(token, url, { accept: 'application/pdf, */*' })
     : await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(timeoutMs) }).then((r) => {
@@ -319,6 +331,8 @@ export function toOrderItem(o) {
     status: mapStatus(a),
     statusRaw: a.status || '',
     amount: typeof a.totalPrice === 'number' ? a.totalPrice : null,
+    // delivery city only (no street/name/phone); field name per Kaspi docs is [unverified] — FND-085
+    city: typeof a.deliveryAddress?.town === 'string' ? a.deliveryAddress.town : undefined,
     paymentStatus: mapPayment(a),
     paymentRaw: a.paymentMode || '',
     reason: a.cancellationReason || undefined,

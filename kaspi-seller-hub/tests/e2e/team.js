@@ -29,7 +29,7 @@ const kaspiLog = () => fetch('http://localhost:8099/__log').then((r) => r.json()
   await d.waitForSelector('input[type=email]');
   await d.fill('input[type=email]', 'shopowner@example.kz'); await d.check('label.consent input'); await d.click('button:has-text("Получить код")');
   await d.waitForSelector('input[autocomplete=one-time-code]'); await d.fill('input[autocomplete=one-time-code]', '123456'); await d.click('button:has-text("Войти")');
-  await d.waitForSelector('.badge:has-text("Пробный период")', { timeout: 15000 });
+  await d.waitForSelector('.plan-chip:has-text("Пробный период")', { timeout: 15000 });
   await msg('ui:connectApi', { shopId: null, name: 'Магазин А', token: 'GOOD-TOKEN-1234' }); await sleep(2500);
   await msg('ui:connectApi', { shopId: null, name: 'Магазин Б', token: 'GOOD-TOKEN-B' }); await sleep(5000);
   const stores = Object.values((await msg('ui:getState')).settings.stores);

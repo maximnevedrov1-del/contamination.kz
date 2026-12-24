@@ -1,0 +1,44 @@
+ok   the Finance block is on the Analytics screen
+ok   completed sales: 5, units 9
+ok   revenue (completed sales only): 4 500 ₸; the order still in progress (400 ₸) is shown apart
+ok   average order value: 900 ₸
+ok   cancelled: 1 order (777 ₸); returned: 1 order (1 000 ₸)
+ok   COGS 801 ₸, commission 362,50 ₸, delivery 300 ₸ (over the 4 fully-known orders)
+ok   advertising 200 ₸, other expenses 100 ₸, estimated tax 3 % of ALL completed revenue 4 500 = 135 ₸
+ok   gross profit 2 699 ₸
+ok   net profit is NOT shown as a number while one completed order is not fully known: "—", labelled estimated, with the costed-orders-only figure 1 631,50 ₸ (4 of 5)
+ok   no tax-free illusion: advertising is recorded here, so the net figure does not say "without advertising"
+ok   actual vs estimated badges: revenue "факт", commission "расчёт", advertising "внесено вами"
+ok   missing inputs are listed, not treated as zero: the SKU without a cost price (D)
+ok   coverage is shown: 4 of 5 orders
+ok   KPI card "profit" in the main KPI row equals the Finance table total (one calculation)
+ok   store-level: Store One revenue 3 900 / Store Two 600; consolidated row present
+ok   most profitable products: A (990 ₸), C (710 ₸), B (336,50 ₸) in that order
+ok   no unprofitable products in this dataset; one product has no known profit (D)
+ok   ABC: by revenue A, B, D → A and C → B (the 80,0 % boundary); by profit A → A, B → B, C → A, D unknown (—)
+ok   period comparison: the previous 30 days have 1 000 ₸ of revenue → an increase is shown on revenue
+ok   formulas are documented on the screen
+ok   NOTHING left the device (no external request while rendering the financial analytics)
+ok   no page errors
+ok   Products screen: product A profit is 990 ₸ and margin 61,9 % — the same as the Finance block
+ok   Products screen: D (no cost price) shows a dash, not a profit
+ok   Orders screen: order o1 profit is 749,50 ₸ (same arithmetic as the analytics)
+ok   CSV (UTF-8 with BOM, ";" separator, decimal comma) summary matches the screen: revenue 4500,00, COGS 801,00, gross 2699,00, tax 135,00
+ok   CSV: net profit is EMPTY (not fully known) and the costed-orders-only figure is 1631,50; period and time zone are explicit
+ok   CSV: per-store and per-product rows; unknown profit is an empty cell flagged "no"
+ok   CSV file name carries the period
+ok   adding a 50 ₸ advertising expense raises "advertising" to 250 ₸ and lowers the costed-orders net figure to 1 581,50 ₸
+ok   the expense is stored only in this browser (ksh.finance) with its date and kind
+ok   it survives a reload
+ok   removing it restores the figures
+ok   no tax rate → tax is "—" (not 0) and the costed-orders net figure rises to 1 736,50 ₸
+ok   a default delivery cost is stored in settings (estimated, never silent)
+ok   no cost prices at all: COGS, gross and net profit are "—", not 0
+ok   revenue is still shown (it is known)
+ok   the list of missing inputs names the SKUs
+ok   no advertising recorded: "—" and a warning that net profit may be overstated
+ok   the time zone setting is saved and shown in the period line
+ok   Kazakh: the block is translated
+ok   mobile 390 px: no horizontal page scroll with the Finance block
+
+42/42 checks passed

@@ -20,7 +20,8 @@ select set_config('test.trial', (select trial_ends_at::text from accounts where 
 
 set role authenticated; set request.jwt.claim.sub = 'a0000000-0000-0000-0000-000000000002';
 select pg_temp.ok('my_referral: can_apply, not applied', (select (r->>'can_apply')::boolean and not (r->>'applied')::boolean and r->>'code' ~ '^SP-' from (select my_referral() r) x));
-do $$ begin perform apply_referral_code('SP-ZZZZZZ'); raise notice 'FAIL unknown code accepted'; exception when others then raise notice '% invalid_code (%)', case when sqlerrm = 'invalid_code' then 'PASS' else 'FAIL' end, sqlerrm; end $$;
+-- 040: an unknown code is RETURNED (so the miss can be logged for rate limiting), not raised
+select pg_temp.ok('unknown code -> {ok:false,error:invalid_code}', (select r->>'ok' = 'false' and r->>'error' = 'invalid_code' from (select apply_referral_code('SP-ZZZZZZ') r) x));
 do $$ begin perform apply_referral_code('garbage'); raise notice 'FAIL garbage accepted'; exception when others then raise notice '% garbage -> invalid_code (%)', case when sqlerrm = 'invalid_code' then 'PASS' else 'FAIL' end, sqlerrm; end $$;
 do $$ begin perform apply_referral_code((select referral_code from accounts where user_id = auth.uid())); raise notice 'FAIL self referral'; exception when others then raise notice '% self_referral (%)', case when sqlerrm = 'self_referral' then 'PASS' else 'FAIL' end, sqlerrm; end $$;
 select pg_temp.ok('apply valid code (lower case, spaces) ok', (select (r->>'ok')::boolean and (r->>'bonus_days')::int = 7 from (select apply_referral_code(' ' || lower(current_setting('test.code')) || ' ') r) x));

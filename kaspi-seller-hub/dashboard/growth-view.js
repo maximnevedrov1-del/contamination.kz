@@ -4,7 +4,8 @@
  *   openUpsell      soft paywall on «Старт»: +8 000 ₸/мес for 3 stores, 24 hours free, upgrade now
  *   openCancelFlow  «Отменить подписку»: reason → offer (30 % / «Старт» / freeze / feedback) → cancel
  *   planNotice      grace days / frozen / cancelled — what it means and the one button that helps
- *   telegramCard    «Telegram-уведомления»: link by a one-time button, switches, unlink
+ *   telegramCard    «Telegram-уведомления»: link by a one-time button, switches (off until chosen), unlink
+ *   myDataCard      «Мои данные»: export own server data, remove price-list copies, delete the account (041)
  * Everything is decided on the server; the page only shows it and sends the seller's choice.
  */
 import { h, clear } from '../shared/utils.js';
@@ -38,7 +39,7 @@ export function storeMeter({ lic, used, current, onAdd }) {
 }
 
 /** Does adding a store need the upsell window first? («Старт», limit reached) */
-export const needsUpsell = (lic, used) => !!lic && ['active', 'grace'].includes(lic.status) && lic.plan === 'start' && used >= (lic.storeLimit || 1);
+export const needsUpsell = (lic, used) => !!lic && !lic.freeAccess && ['active', 'grace'].includes(lic.status) && lic.plan === 'start' && used >= (lic.storeLimit || 1);
 
 /**
  * Soft paywall: never a dead end — 24 hours free, or upgrade with the proration shown.
@@ -173,7 +174,7 @@ export function openCancelFlow(ctx) {
 
 /** Grace / frozen / cancelled: one line and the button that helps. */
 export function planNotice(lic, { onPay, onResume }) {
-  if (!lic) return null;
+  if (!lic || lic.freeAccess) return null; // free access: grace/freeze/cancel are history, nothing to warn about
   if (lic.status === 'grace')
     return h('div', { class: 'banner banner--warn', role: 'alert', dataset: { banner: 'grace' } },
       h('span', { class: 'banner__text' }, t('plan.grace', { date: formatDate(lic.graceUntil, 'datetime') })),
@@ -189,6 +190,25 @@ export function planNotice(lic, { onPay, onResume }) {
   return null;
 }
 
+/** Per-store switches + daily/weekly choice. Stored on this computer only (`ui:tgPrefs`), never uploaded. */
+function prefsBlock(ctx) {
+  const p = ctx.prefs;
+  if (!p) return null;
+  const save = async (next) => {
+    const res = await send('ui:tgPrefs', { set: next });
+    if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');
+    ctx.onPrefs(res.prefs);
+  };
+  const box = (checked, label, onchange, disabled = false, key = '') => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked, disabled, dataset: { setting: key }, onchange: (e) => onchange(e.target.checked) }), label);
+  const rows = (ctx.stores || []).map(([id, name]) => h('div', { class: 'tg__store', dataset: { tgStore: id } }, h('strong', null, name),
+    box(p.stores[id]?.summary !== false, t('tg.storeSummary'), (v) => save({ ...p, stores: { ...p.stores, [id]: { ...(p.stores[id] || {}), summary: v } } }), false, `tg-store-summary-${id}`),
+    box(p.stores[id]?.deadline !== false, t('tg.storeAlerts'), (v) => save({ ...p, stores: { ...p.stores, [id]: { ...(p.stores[id] || {}), deadline: v } } }), false, `tg-store-alerts-${id}`)));
+  return h('div', { dataset: { block: 'tg-prefs' } },
+    box(p.daily, t('tg.daily'), (v) => save({ ...p, daily: v }), false, 'tg-daily'),
+    box(false, t('tg.weekly'), () => {}, true, 'tg-weekly'),
+    rows.length ? h('p', { class: 'muted' }, t('tg.stores')) : null, ...rows);
+}
+
 /**
  * «Telegram-уведомления» in Settings.
  * @param {{ tg: object|null, ui: object, toast: Function, errorText: Function, rerender: Function, onTg: Function }} ctx
@@ -200,7 +220,7 @@ export function telegramCard(ctx) {
   let body;
   if (!tg) body = h('p', { class: 'muted' }, t('common.loading'));
   else if (tg.linked) {
-    const sw = (key, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', dataset: { setting: `tg-${key}` }, checked: tg[key] !== false, onchange: async (e) => {
+    const sw = (key, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', dataset: { setting: `tg-${key}` }, checked: tg[key] === true, onchange: async (e) => {
       const res = await send('ui:tgSettings', { [key]: e.target.checked });
       if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');
       ctx.onTg(res.tg);
@@ -209,6 +229,7 @@ export function telegramCard(ctx) {
       h('p', { dataset: { block: 'tg-linked' } }, '✅ ', t('tg.linked', { name: tg.name || 'Telegram' })),
       sw('digest', t('tg.digest')),
       sw('alerts', t('tg.alerts')),
+      prefsBlock(ctx),
       h('div', null, h('button', { type: 'button', class: 'btn btn--ghost', dataset: { action: 'tg-unlink' }, onclick: async () => {
         const res = await send('ui:tgUnlink');
         if (!res?.ok) return ctx.toast(ctx.errorText(res?.error), 'error');
@@ -242,4 +263,51 @@ export function telegramCard(ctx) {
     ];
   }
   return h('section', { class: 'card', dataset: { card: 'telegram' } }, head, h('div', { class: 'card__body support' }, body));
+}
+
+/**
+ * «Мои данные» in Settings (FND-055 / FND-053): everything runs through the seller's own session, no admin.
+ * @param {{ toast: Function, errorText: Function, rerender: Function }} ctx
+ */
+export function myDataCard(ctx) {
+  const call = async (type, payload) => {
+    const res = await send(type, payload);
+    if (!res?.ok) { ctx.toast(ctx.errorText(res?.error), 'error'); return null; }
+    return res;
+  };
+  const exportBtn = h('button', { type: 'button', class: 'btn', dataset: { action: 'mydata-export' }, onclick: async () => {
+    const res = await call('ui:myDataExport');
+    if (!res) return;
+    const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `saudapulse-my-data-${new Date().toISOString().slice(0, 10)}.json` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } }, t('myData.export'));
+  const feedsBtn = h('button', { type: 'button', class: 'btn', dataset: { action: 'mydata-feeds' }, onclick: async () => {
+    if (!confirm(t('myData.feedsConfirm'))) return;
+    const res = await call('ui:myDataDeletePricelists');
+    if (res) ctx.toast(t('myData.feedsDone', { n: res.result?.removed ?? 0 }));
+  } }, t('myData.feeds'));
+  const delBtn = h('button', { type: 'button', class: 'btn btn--danger', dataset: { action: 'mydata-delete' }, onclick: () => {
+    dialog('myDataDeleteDialog', ({ close }) => {
+      const input = h('input', { type: 'email', class: 'input', autocomplete: 'off', dataset: { field: 'mydata-email' } });
+      return h('form', { method: 'dialog', onsubmit: async (e) => {
+        e.preventDefault();
+        const res = await call('ui:myDataDeleteAccount', { email: input.value });
+        if (!res) return;
+        close();
+        ctx.toast(t('myData.deleted'));
+        ctx.rerender();
+      } },
+      h('h2', { id: 'myDataDeleteDialogTitle' }, t('myData.deleteTitle')),
+      h('p', null, t('myData.deleteText')),
+      h('label', { class: 'field__label' }, t('myData.deleteEmail'), input),
+      h('div', { class: 'dialog__actions' }, h('button', { type: 'button', class: 'btn', onclick: close }, t('common.cancel')), h('button', { type: 'submit', class: 'btn btn--danger' }, t('myData.deleteGo'))));
+    });
+  } }, t('myData.delete'));
+  return h('section', { class: 'card', dataset: { block: 'my-data' } },
+    h('div', { class: 'card__header' }, h('div', null, h('h2', { class: 'card__title' }, t('myData.title')), h('div', { class: 'card__sub' }, t('myData.text')))),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, exportBtn, feedsBtn, delBtn));
 }
