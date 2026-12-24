@@ -15,7 +15,10 @@ execFileSync('node', ['tools/build-tools.mjs'], { cwd: ROOT, stdio: 'pipe' });
 execFileSync('node', ['tools/build-app.mjs'], { cwd: ROOT, stdio: 'pipe' }); // fresh phone-app build for the mirror check
 const read = (p) => fs.readFileSync(path.join(DIST, p), 'utf8');
 const ORIGIN = 'https://saudapulse.kz';
-const LANGS = { ru: { prefix: '', hl: 'ru-KZ' }, kk: { prefix: '/kk', hl: 'kk-KZ' } };
+const LANGS = { ru: { prefix: '', hl: 'ru-KZ', html: 'ru' }, kk: { prefix: '/kk', hl: 'kk-KZ', html: 'kk' }, en: { prefix: '/en', hl: 'en', html: 'en' }, zh: { prefix: '/zh', hl: 'zh-Hans', html: 'zh-Hans' },
+  hi: { prefix: '/hi', hl: 'hi', html: 'hi' }, es: { prefix: '/es', hl: 'es', html: 'es' }, fr: { prefix: '/fr', hl: 'fr', html: 'fr' } };
+const TRUST = ['ru', 'kk']; // Trust Center: legal/privacy claims reviewed in these languages only
+const langOfPath = (p) => Object.keys(LANGS).find((l) => LANGS[l].prefix && p.startsWith(LANGS[l].prefix + '/')) || 'ru';
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok', name); };
 
@@ -29,30 +32,32 @@ const urls = [...sm.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => {
 const toPath = (u) => { assert.ok(u.startsWith(ORIGIN + '/'), u); return u.slice(ORIGIN.length); };
 const fileOf = (p) => path.posix.join(p, 'index.html');
 
-t('sitemap lists every tool, hub and trust page in RU and KZ (64 URLs), no duplicates', () => {
+t('sitemap lists every tool and hub page in 7 languages and the Trust Center in RU and KZ (219 URLs), no duplicates', () => {
   const expected = new Set();
-  for (const l of Object.values(LANGS)) {
-    expected.add(`${ORIGIN}${l.prefix}/tools/`); expected.add(`${ORIGIN}${l.prefix}/trust/`);
+  for (const [k, l] of Object.entries(LANGS)) {
+    expected.add(`${ORIGIN}${l.prefix}/tools/`); if (TRUST.includes(k)) expected.add(`${ORIGIN}${l.prefix}/trust/`);
     for (const x of TOOLS) expected.add(`${ORIGIN}${l.prefix}/tools/${x.slug}/`);
   }
-  assert.equal(TOOLS.length, 30); assert.equal(expected.size, 64);
+  assert.equal(TOOLS.length, 30); assert.equal(expected.size, 7 * 31 + 2);
   assert.deepEqual(new Set(urls.map((u) => u.loc)), expected);
-  assert.equal(urls.length, 64);
+  assert.equal(urls.length, 219);
 });
 t('every sitemap URL resolves to a built page; lastmod is a valid date', () => {
   for (const u of urls) { assert.ok(fs.existsSync(path.join(DIST, fileOf(toPath(u.loc)))), u.loc); assert.match(u.lastmod, /^\d{4}-\d{2}-\d{2}$/); assert.ok(!Number.isNaN(Date.parse(u.lastmod))); }
 });
-t('hreflang pairs: ru-KZ + kk-KZ + x-default (=RU), self-referencing and reciprocal', () => {
+t('hreflang sets: tools = 7 languages + x-default (=English); Trust = ru-KZ, kk-KZ + x-default (=RU); self-referencing and reciprocal', () => {
   const byLoc = new Map(urls.map((u) => [u.loc, u]));
   for (const u of urls) {
-    assert.deepEqual(Object.keys(u.alts).sort(), ['kk-KZ', 'ru-KZ', 'x-default']);
-    assert.equal(u.alts['x-default'], u.alts['ru-KZ']);
-    assert.ok(u.alts['ru-KZ'] === u.loc || u.alts['kk-KZ'] === u.loc, `self-reference ${u.loc}`);
-    for (const alt of [u.alts['ru-KZ'], u.alts['kk-KZ']]) {
+    const isTrust = /\/trust\/$/.test(u.loc);
+    const want = isTrust ? ['kk-KZ', 'ru-KZ', 'x-default'] : [...Object.values(LANGS).map((l) => l.hl), 'x-default'].sort();
+    assert.deepEqual(Object.keys(u.alts).sort(), want, u.loc);
+    assert.equal(u.alts['x-default'], isTrust ? u.alts['ru-KZ'] : u.alts.en);
+    assert.ok(Object.values(u.alts).includes(u.loc), `self-reference ${u.loc}`);
+    for (const alt of Object.values(u.alts)) {
       const o = byLoc.get(alt); assert.ok(o, `alternate ${alt} is in sitemap`);
       assert.deepEqual(o.alts, u.alts, `reciprocal set ${u.loc} ↔ ${alt}`);
     }
-    assert.ok(u.alts['kk-KZ'].startsWith(`${ORIGIN}/kk/`)); assert.ok(!u.alts['ru-KZ'].startsWith(`${ORIGIN}/kk/`));
+    for (const [k, l] of Object.entries(LANGS)) if (u.alts[l.hl]) assert.ok(u.alts[l.hl].startsWith(`${ORIGIN}${l.prefix}/`) && (k === 'ru' ? !/^https:\/\/saudapulse\.kz\/(kk|en|zh|hi|es|fr)\//.test(u.alts[l.hl]) : true), `${k} alternate path`);
   }
 });
 
@@ -63,13 +68,13 @@ t('each page: title, description, canonical = own URL, same hreflang set as the 
   const titles = new Set();
   for (const { u, html, p } of pages) {
     const title = attrOf(html, /<title>([^<]+)<\/title>/); const desc = attrOf(html, /<meta name="description" content="([^"]+)"/);
-    assert.ok(title && title.length >= 8 && title.length <= 120, `${p} title`); assert.ok(desc && desc.length >= 20 && desc.length <= 320, `${p} description`);
+    assert.ok(title && title.length >= (langOfPath(p) === 'zh' ? 5 : 8) && title.length <= 120, `${p} title`); assert.ok(desc && desc.length >= (langOfPath(p) === 'zh' ? 10 : 20) && desc.length <= 320, `${p} description`);
     assert.ok(!titles.has(title), `unique title ${title}`); titles.add(title);
     assert.equal(attrOf(html, /<link rel="canonical" href="([^"]+)"/), u.loc);
     const hl = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((a) => [a[1], a[2]]));
     assert.deepEqual(hl, u.alts, `${p} hreflang matches sitemap`);
     assert.match(html, /<meta name="robots" content="index,follow/);
-    const lang = p.startsWith('/kk/') ? 'kk' : 'ru'; assert.match(html, new RegExp(`<html lang="${lang}"`));
+    const lang = langOfPath(p); assert.match(html, new RegExp(`<html lang="${LANGS[lang].html}"`));
     assert.equal(attrOf(html, /property="og:url" content="([^"]+)"/), u.loc);
     assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${p} exactly one h1`);
   }
@@ -85,8 +90,8 @@ t('JSON-LD parses on every page; types, URLs, breadcrumbs and language are consi
     const bc = g.find((x) => x['@type'] === 'BreadcrumbList').itemListElement;
     bc.forEach((it, i) => { assert.equal(it.position, i + 1); assert.ok(it.name && it.item.startsWith(ORIGIN)); });
     assert.equal(bc.at(-1).item, u.loc, `${p} last breadcrumb is the page`);
-    const main = g[0]; assert.equal(main.url, u.loc); assert.equal(main.inLanguage, p.startsWith('/kk/') ? 'kk-KZ' : 'ru-KZ');
-    if (/^(\/kk)?\/tools\/[^/]+\/$/.test(p)) {
+    const main = g[0]; assert.equal(main.url, u.loc); assert.equal(main.inLanguage, LANGS[langOfPath(p)].hl);
+    if (/^(\/[a-z]{2})?\/tools\/[^/]+\/$/.test(p)) {
       assert.equal(main['@type'], 'WebApplication'); assert.equal(main.isAccessibleForFree, true); assert.equal(main.offers.price, '0'); assert.equal(main.publisher.name, 'SaudaPulse');
       assert.ok(!('aggregateRating' in main) && !('review' in main), 'no ratings/reviews are invented');
     } else assert.ok(['CollectionPage', 'WebPage'].includes(main['@type']), p);
@@ -110,17 +115,17 @@ t('related map: exactly the 30 registered tools, 4 unique non-self targets each,
   }
   for (const [s, c] of inbound) assert.ok(c >= 2, `${s} has ${c} inbound links`);
 });
-t('static HTML of all 60 tool pages carries the 4 related links, same language, existing targets; trust link present', () => {
+t('static HTML of all 210 tool pages carries the 4 related links, same language, existing targets; trust link present', () => {
   let toolPages = 0;
   for (const { html, p } of pages) {
-    const m = p.match(/^(\/kk)?\/tools\/([^/]+)\/$/); if (!m) continue; toolPages++;
+    const m = p.match(/^(\/[a-z]{2})?\/tools\/([^/]+)\/$/); if (!m) continue; toolPages++;
     const nav = html.match(/<nav class="related"[\s\S]*?<\/nav>/); assert.ok(nav, `${p} related nav`);
     const hrefs = [...nav[0].matchAll(/href="([^"]+)"/g)].map((x) => x[1]);
     assert.deepEqual(hrefs, RELATED[m[2]].map((s) => `${m[1] || ''}/tools/${s}/`), p);
     for (const h of hrefs) assert.ok(fs.existsSync(path.join(DIST, fileOf(h))), h);
-    assert.ok(html.includes(`href="${m[1] || ''}/trust/"`), `${p} links to trust`);
+    assert.ok(html.includes(`href="${TRUST.includes(langOfPath(p)) ? m[1] || '' : ''}/trust/"`), `${p} links to trust`);
   }
-  assert.equal(toolPages, 60);
+  assert.equal(toolPages, 210);
 });
 
 // ---- Trust Center ------------------------------------------------------
@@ -218,7 +223,7 @@ t('robots.txt files point at the tools sitemap and do not block the tools or tru
 });
 t('headers: security headers kept, short caching on unversioned tool files, day-long on pinned vendor libs', () => {
   const h = read('_headers');
-  for (const p of ['/tools/*', '/kk/tools/*', '/trust/*', '/kk/trust/*']) assert.match(h, new RegExp(`${p.replace(/[*/]/g, '\\$&')}\\n  X-Content-Type-Options: nosniff`));
+  for (const p of ['/tools/*', '/kk/tools/*', '/en/tools/*', '/zh/tools/*', '/hi/tools/*', '/es/tools/*', '/fr/tools/*', '/trust/*', '/kk/trust/*']) assert.match(h, new RegExp(`${p.replace(/[*/]/g, '\\$&')}\\n  X-Content-Type-Options: nosniff`));
   assert.match(h, /\/tools\/_core\/\*\n  Cache-Control: public, max-age=600/); assert.match(h, /\/tools\/_vendor\/\*\n  Cache-Control: public, max-age=86400/);
   assert.ok(!/immutable/.test(h), 'no immutable on unversioned files');
 });
@@ -240,7 +245,7 @@ t('landing (site-landing and published site-deploy): light single file, woff2 fo
 t('published folder site-deploy contains tools, Trust Center and every sitemap-tools URL; phone-app mirror equals a fresh build', () => {
   const sm2 = fs.readFileSync(path.join(ROOT, 'site-deploy/sitemap-tools.xml'), 'utf8');
   const locs = [...sm2.matchAll(/<loc>https:\/\/saudapulse\.kz([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 64);
+  assert.equal(locs.length, 219);
   for (const l of locs) assert.ok(fs.existsSync(path.join(ROOT, 'site-deploy', l, 'index.html')), `site-deploy${l}`);
   assert.equal(fs.readFileSync(path.join(ROOT, 'site-deploy/sitemap-tools.xml'), 'utf8'), read('sitemap-tools.xml'));
   assert.match(fs.readFileSync(path.join(ROOT, 'site-deploy/_headers'), 'utf8'), /\/trust\/\*\n  X-Content-Type-Options: nosniff/);

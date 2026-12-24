@@ -8,14 +8,22 @@
  */
 
 export const LANGS = Object.freeze({
-  ru: { intl: 'ru-RU', htmlLang: 'ru', prefix: '', label: 'RU' },
-  kk: { intl: 'kk-KZ', htmlLang: 'kk', prefix: '/kk', label: 'KZ' },
+  ru: { intl: 'ru-RU', htmlLang: 'ru', prefix: '', label: 'RU', name: 'Русский' },
+  kk: { intl: 'kk-KZ', htmlLang: 'kk', prefix: '/kk', label: 'KZ', name: 'Қазақша' },
+  en: { intl: 'en-US', htmlLang: 'en', prefix: '/en', label: 'EN', name: 'English' },
+  zh: { intl: 'zh-CN', htmlLang: 'zh-Hans', prefix: '/zh', label: '中文', name: '中文' },
+  hi: { intl: 'hi-IN', htmlLang: 'hi', prefix: '/hi', label: 'हिं', name: 'हिन्दी' },
+  es: { intl: 'es-ES', htmlLang: 'es', prefix: '/es', label: 'ES', name: 'Español' },
+  fr: { intl: 'fr-FR', htmlLang: 'fr', prefix: '/fr', label: 'FR', name: 'Français' },
 });
+/** The Trust Center states legal/privacy claims reviewed only in these languages. */
+export const TRUST_LANGS = Object.freeze(['ru', 'kk']);
 export const DEFAULT_LANG = 'ru';
 
-/** Language from a URL path: `/kk/tools/...` → kk, everything else → ru. */
+/** Language from a URL path: `/kk/tools/...` → kk, `/en/...` → en, everything else → ru. */
 export function langFromPath(pathname = '/') {
-  return /^\/kk(\/|$)/.test(String(pathname)) ? 'kk' : DEFAULT_LANG;
+  const m = /^\/([a-z]{2})(\/|$)/.exec(String(pathname));
+  return m && LANGS[m[1]] && m[1] !== DEFAULT_LANG ? m[1] : DEFAULT_LANG;
 }
 
 const lookup = (dict, path) => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), dict);

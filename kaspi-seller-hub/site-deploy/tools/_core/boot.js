@@ -2,13 +2,13 @@
  * SaudaPulse Tools — page bootstrap. Language from <html lang>, tool from <body data-tool>.
  * Network: one same-origin GET for the dictionary JSON; no other requests, no storage.
  */
-import { loadDictionary } from './i18n.js';
+import { loadDictionary, LANGS } from './i18n.js';
 import { TOOLS, toolBySlug, runTool } from './calc-adapter.js';
 import { renderToolPage, renderHub, renderResult } from './shell.js';
 import { mountPdfMerger } from './pdf-page.js';
 import { mountTrade } from './trade-page.js';
 
-const lang = document.documentElement.lang === 'kk' ? 'kk' : 'ru';
+const lang = LANGS[document.documentElement.dataset.lang] ? document.documentElement.dataset.lang : 'ru';
 const slug = document.body.dataset.tool || '';
 const mount = document.getElementById('app');
 const fetchJson = (url) => fetch(url, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });

@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkIsolation } from './check-tools-isolation.mjs';
 import { TOOLS } from '../site-tools/core/calc-adapter.js';
-import { LANGS, makeT } from '../site-tools/core/i18n.js';
+import { LANGS, TRUST_LANGS, makeT } from '../site-tools/core/i18n.js';
 import { renderHub, renderToolPage, toolsHref, trustHref } from '../site-tools/core/shell.js';
 import { metaTags, ldJson, toolJsonLd, hubJsonLd, pageJsonLd, sitemapXml } from './lib/seo.mjs';
 import { loadTrust } from './lib/trust.mjs';
@@ -39,7 +39,7 @@ const DICT = Object.fromEntries(Object.keys(LANGS).map((l) => [l, JSON.parse(fs.
 const T = Object.fromEntries(Object.keys(LANGS).map((l) => [l, makeT(l, DICT[l], DICT.ru)]));
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
 const pathsFor = (slug) => Object.fromEntries(Object.keys(LANGS).map((l) => [l, toolsHref(l, slug)]));
-const trustPaths = Object.fromEntries(Object.keys(LANGS).map((l) => [l, trustHref(l)]));
+const trustPaths = Object.fromEntries(TRUST_LANGS.map((l) => [l, trustHref(l)]));
 const LASTMOD = TOOLS.map((t) => t.source.updated).sort().at(-1);
 
 /** One page. `body` is the pre-rendered static HTML (same renderer the browser runs), `ld` the JSON-LD object. */
@@ -75,7 +75,7 @@ sitemapEntries.push({ paths: pathsFor(''), lastmod: LASTMOD }, ...TOOLS.map((too
 
 // Trust Center: curated wording joined with registry evidence; the build fails if a claim does not match the registries.
 const trust = loadTrust({ claimsPath: path.join(ROOT, 'site-tools/trust/claims.json'), dataFlowPath: path.join(ROOT, '../docs/transformation/DATA-FLOW-REGISTRY.md'), testPath: path.join(ROOT, '../docs/transformation/TEST-REGISTRY.md'), repoRoot: path.join(ROOT, '..') });
-for (const lang of Object.keys(LANGS)) {
+for (const lang of TRUST_LANGS) {
   const t = T[lang];
   const name = trust.ui.title[lang];
   w(`${LANGS[lang].prefix.slice(1)}/trust/index.html`.replace(/^\//, ''), page({ lang, slug: 'trust', title: `${name} — ${siteName(lang)}`, description: trust.ui.lead[lang], paths: trustPaths,
@@ -86,5 +86,5 @@ w('sitemap-tools.xml', sitemapXml(sitemapEntries));
 const HDR = '  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n';
 // Caching: unversioned files get short browser caching (a new release is visible within minutes); pinned vendor libraries a day.
 const CACHE = { '/tools/_core/*': 600, '/tools/_shared/*': 600, '/tools/locales/*': 600, '/tools/_vendor/*': 86400 };
-w('_headers', ['/tools/*', '/kk/tools/*', '/trust/*', '/kk/trust/*'].map((p) => `${p}\n${HDR}`).join('') + Object.entries(CACHE).map(([p, s]) => `${p}\n  Cache-Control: public, max-age=${s}\n`).join(''));
+w('_headers', [...Object.values(LANGS).map((l) => `${l.prefix}/tools/*`), ...TRUST_LANGS.map((l) => `${LANGS[l].prefix}/trust/*`)].map((p) => `${p}\n${HDR}`).join('') + Object.entries(CACHE).map(([p, s]) => `${p}\n  Cache-Control: public, max-age=${s}\n`).join(''));
 console.log(`built ${OUT} (${TOOLS.length} tool(s) × ${Object.keys(LANGS).length} languages)`);

@@ -1,0 +1,56 @@
+{
+  "title": "SaudaPulse — tableau de bord gratuit pour vendeurs Kaspi.kz",
+  "description": "Extension Chrome gratuite pour vendeurs Kaspi.kz : commandes de plusieurs boutiques, bordereaux, stock, profit estimé, retours et résumé Telegram du matin.",
+  "h1": "SaudaPulse : toutes vos boutiques Kaspi.kz dans une seule fenêtre",
+  "lead": "Une plateforme numérique gratuite pour les petites et moyennes entreprises. Un service indépendant : il n'est pas un produit de Kaspi.kz et n'est pas affilié à Kaspi.kz.",
+  "sections": [
+    {
+      "h": "Ce que fait l'outil",
+      "p": "Une extension Chrome qui fonctionne actuellement avec les boutiques Kaspi.kz : commandes de plusieurs boutiques dans une fenêtre, préparation et bordereaux, stock, profit et marge estimés par commande (la commission est calculée selon votre propre taux ; il s'agit donc d'une estimation et non d'une donnée Kaspi), retours, et résumé du matin dans Telegram. Les autres places de marché ne sont pas encore prises en charge. L'extension n'est pas encore publiée sur le Chrome Web Store : le fichier d'installation est fourni sur demande (Telegram @SaudaPulse)."
+    },
+    {
+      "h": "Coût et modèle",
+      "list": [
+        "Toutes les fonctionnalités publiées sont gratuites : il n'y a ni forfaits payants, ni périodes d'essai, ni limites commerciales sur le nombre de boutiques connectées. Des limites techniques protégeant le service existent.",
+        "Un abonnement facultatif « Soutenir le projet » (5 000 ₸ par mois) désactive la publicité ; les fonctionnalités ne changent pas. L'acceptation des paiements n'est pas encore activée.",
+        "Une seule bannière de sponsor discrète, marquée « Pub » ; le système publicitaire est prêt mais n'est pas encore activé.",
+        "Nous ne vendons pas les données de votre entreprise."
+      ]
+    },
+    {
+      "h": "Données",
+      "p": "L'extension traite les commandes, les données des acheteurs et les prix de revient dans votre navigateur et n'envoie à notre serveur ni les noms, ni les numéros de téléphone, ni les adresses, ni les prix d'achat des acheteurs. Le jeton de l'API Kaspi est stocké chiffré (AES-GCM) et n'est envoyé qu'à kaspi.kz, sauf si vous le transférez sur un téléphone ou utilisez le fichier ou le QR code pour un préparateur. Le serveur reçoit les données du compte et des statistiques d'utilisation et d'erreurs, ainsi que, lorsque ces fonctions sont activées, la liste de prix (un lien public secret), le résumé Telegram et les données de la version mobile. Nous ne promettons pas une sécurité absolue."
+    },
+    {
+      "h": "Outils gratuits",
+      "p": "Des calculateurs et modèles gratuits pour les vendeurs de places de marché (marge, seuil de rentabilité, étiquettes de prix, codes-barres, codes QR, contrôles Excel, fusion de PDF, analyse ABC) fonctionnent dans votre navigateur."
+    }
+  ],
+  "faq": [
+    {
+      "q": "SaudaPulse est-il gratuit ?",
+      "a": "Toutes les fonctionnalités publiées sont gratuites. Un abonnement facultatif ne fait que désactiver la bannière de sponsor ; l'acceptation des paiements n'est pas encore activée."
+    },
+    {
+      "q": "SaudaPulse appartient-il à Kaspi.kz ?",
+      "a": "Non. C'est un service indépendant, qui n'est pas un produit de Kaspi.kz et n'est pas affilié à Kaspi.kz."
+    },
+    {
+      "q": "Quelles places de marché sont prises en charge ?",
+      "a": "Actuellement, uniquement les boutiques Kaspi.kz. Les autres places de marché ne sont pas encore prises en charge."
+    },
+    {
+      "q": "Où mes données sont-elles traitées ?",
+      "a": "Les commandes, les données des acheteurs et les prix de revient sont traités dans votre navigateur. Les noms, numéros de téléphone, adresses et prix d'achat des acheteurs ne sont pas envoyés à notre serveur."
+    }
+  ],
+  "ui": {
+    "tools": "Outils gratuits pour vendeurs",
+    "offer": "Offre publique (en russe)",
+    "privacy": "Politique de confidentialité (en russe)",
+    "contact": "Assistance : support@saudapulse.kz · Telegram @SaudaPulse",
+    "faq": "Questions fréquentes",
+    "home": "SaudaPulse",
+    "russianNote": "Les documents juridiques sont disponibles en russe."
+  }
+}

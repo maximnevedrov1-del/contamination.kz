@@ -26,6 +26,13 @@ const WH = {
     totals: ['Қалдығы бар позициялар', 'Қоймадағы бірлік саны', 'Қалдықтың құны, ₸'],
     notes: ['«Қойма» парағын 2-жолдан бастап толтырыңыз. «ҮЛГІ» деген екі жолды жойыңыз.', 'Штрихкод пен артикулді мәтін ретінде сақтаңыз, сонда Excel алдыңғы нөлдерді қиып тастамайды.', '«Қалдық құны» бағанасы формуламен есептеледі: қалдық × сатып алу бағасы.', 'Файлды saudapulse.kz сайтындағы «Тауар Excel файлын тексеру» және «Қайталануды жою» құралдарына жүктеуге болады — өңдеу браузеріңізде орындалады.'],
   },
+  en: {
+    sheet: 'Warehouse', total: 'Total', help: 'How to use',
+    head: ['SKU', 'Name', 'Barcode', 'Category', 'Unit', 'In stock', 'Min. stock', 'Purchase price, ₸', 'Stock value, ₸', 'Storage location', 'Notes'],
+    unit: 'pcs', samples: [['SAMPLE-001', 'Sample: white T-shirt, M', gtin('487000000001'), 'Clothing', 'pcs', 25, 5, 3500, 'A-1', ''], ['SAMPLE-002', 'Sample: phone case', gtin('487000000002'), 'Accessories', 'pcs', 3, 10, 800, 'B-4', 'Time to reorder']],
+    totals: ['Items in stock', 'Units in warehouse', 'Stock value, ₸'],
+    notes: ['Fill in the "Warehouse" sheet starting from row 2. Delete the two rows marked SAMPLE.', 'Keep barcode and SKU as text so Excel does not drop leading zeros.', 'The "Stock value" column is a formula: in stock × purchase price.', 'The file can be loaded into the product Excel check and duplicate remover tools on saudapulse.kz; processing happens in your browser.'],
+  },
 };
 const EX = {
   ru: {
@@ -46,13 +53,22 @@ const EX = {
     totHead: ['Санат', 'Сомасы, ₸', 'Үлесі, %'], totRow: 'Барлығы',
     notes: ['Әр шығысты «Шығыстар» парағында жеке жолға 2-жолдан бастап жазыңыз; үлгілерді жойыңыз.', 'Санат «Қорытынды» парағындағы атаумен бірдей болуы керек — сонда сома дұрыс жолға түседі. Өз санаттарыңызды «Қорытынды» парағындағы тізімнің төменіне қосыңыз.', 'Қорытынды мен үлестер формуламен есептеледі.', 'Санаттар тізімі — есепке арналған жалпы үлгі, салықтық не бухгалтерлік ұсыныс емес.'],
   },
+  en: {
+    sheet: 'Expenses', total: 'Summary', help: 'How to use',
+    head: ['Date', 'Category', 'Description', 'Counterparty', 'Amount, ₸', 'Payment method', 'Document No.', 'Notes'],
+    cats: ['Goods purchase', 'Delivery and logistics', 'Advertising', 'Rent', 'Salaries', 'Taxes and contributions', 'Marketplace and bank fees', 'Other'],
+    pay: ['Card', 'Cash', 'Transfer'],
+    samples: [[EXCEL_DATE(2026, 1, 15), 'Goods purchase', 'Sample: batch of T-shirts', 'Sample LLC', 350000, 'Transfer', 'No. 12', ''], [EXCEL_DATE(2026, 1, 16), 'Advertising', 'Sample: listing promotion', 'Marketplace', 25000, 'Card', '', ''], [EXCEL_DATE(2026, 1, 20), 'Rent', 'Sample: warehouse rent', 'Sample sole trader', 120000, 'Transfer', 'No. 3', '']],
+    totHead: ['Category', 'Amount, ₸', 'Share, %'], totRow: 'Total',
+    notes: ['Record each expense on its own row of the "Expenses" sheet starting from row 2; delete the samples.', 'The category must match its name on the "Summary" sheet so the amount lands in the right row. Add your own categories at the bottom of the list on the "Summary" sheet.', 'Totals and shares are calculated by formulas.', 'The category list is a general bookkeeping example, not tax or accounting advice.'],
+  },
 };
 const q = (name) => `'${name.replace(/'/g, "''")}'`;
 const H = (arr) => arr.map((v) => ({ v, s: 'header' }));
 
 /** @returns {{name:string, rows:any[][], widths?:number[], freezeHeader?:boolean}[]} for writeXlsx */
 export function warehouseSheets(lang = 'ru') {
-  const d = WH[lang] ?? WH.ru, S = q(d.sheet);
+  const d = WH[lang] ?? WH.en, S = q(d.sheet);
   const rows = [H(d.head)];
   for (let r = 2; r <= ROWS + 1; r++) {
     const smp = d.samples[r - 2];
@@ -69,7 +85,7 @@ export function warehouseSheets(lang = 'ru') {
 }
 
 export function expenseSheets(lang = 'ru') {
-  const d = EX[lang] ?? EX.ru, S = q(d.sheet);
+  const d = EX[lang] ?? EX.en, S = q(d.sheet);
   const rows = [H(d.head), ...d.samples.map((s) => [{ v: s[0], s: 'date' }, s[1], s[2], s[3], { v: s[4], s: 'money' }, s[5], s[6], s[7]])];
   const last = d.cats.length + 1;
   const sum = d.samples.reduce((a, s) => a + s[4], 0);
@@ -86,11 +102,11 @@ export function expenseSheets(lang = 'ru') {
 
 /** Plain rows for the CSV variant: header + sample rows (formula columns carry the computed sample values). */
 export function warehouseCsvRows(lang = 'ru') {
-  const d = WH[lang] ?? WH.ru;
+  const d = WH[lang] ?? WH.en;
   return [d.head, ...d.samples.map((s) => [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[5] * s[7], s[8], s[9]])];
 }
 export function expenseCsvRows(lang = 'ru') {
-  const d = EX[lang] ?? EX.ru;
+  const d = EX[lang] ?? EX.en;
   return [d.head, ...d.samples.map((s) => { const dt = new Date(Date.UTC(1899, 11, 30) + s[0] * 86400000).toISOString().slice(0, 10); return [dt, s[1], s[2], s[3], s[4], s[5], s[6], s[7]]; })];
 }
-export const TEMPLATE_NAMES = Object.freeze({ warehouse: { ru: 'sklad-shablon', kk: 'qoima-ulgi' }, expense: { ru: 'raskhody-shablon', kk: 'shygystar-ulgi' } });
+export const TEMPLATE_NAMES = Object.freeze({ warehouse: { ru: 'sklad-shablon', kk: 'qoima-ulgi', en: 'warehouse-template' }, expense: { ru: 'raskhody-shablon', kk: 'shygystar-ulgi', en: 'expense-template' } });

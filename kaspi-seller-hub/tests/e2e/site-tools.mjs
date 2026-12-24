@@ -55,7 +55,7 @@ for (const [lang, base, calc, unitsLabel] of [['ru', '/tools/', 'Рассчит�
   await page.fill('#f-price', '-5'); await page.click('button[type=submit]');
   ok((await page.locator('#result [role=alert]').count()) === 1, `${lang}: invalid input shows alert`);
   // language switch keeps the tool
-  const sw = await page.locator('header a[hreflang]').getAttribute('href');
+  const sw = await page.locator(`header a[hreflang="${lang === 'kk' ? 'ru' : 'kk'}"]`).getAttribute('href');
   ok(sw === (lang === 'kk' ? '/tools/break-even/' : '/kk/tools/break-even/'), `${lang}: switch link ${sw}`);
   ok(requests.every((u) => u.startsWith(origin)), `${lang}: no external requests: ${requests.filter((u) => !u.startsWith(origin)).join(',')}`);
   ok(!requests.some((u) => /supabase|kaspi|telegram|api\./i.test(u)), `${lang}: no API hosts`);
@@ -114,7 +114,7 @@ for (const [lang, base] of [['ru', '/tools/'], ['kk', '/kk/tools/']]) {
     ok((await page.locator('footer.citation p').first().innerText()).length > 40, `${tag}: source footnote`);
     ok((await page.locator('footer.citation p').count()) === (slug === 'pdf-merger' || ['break-even', 'ad-roas-acos', 'margin', 'markup', 'roi', 'kz-tax-load', 'working-capital', 'inventory-turnover', 'revenue-forecast', 'profit-planning'].includes(slug) ? 2 : 3), `${tag}: fee note shown only for tools that use marketplace fees`);
     ok((await page.locator('a[data-cta]').getAttribute('href')) === (lang === 'kk' ? '/kk/' : '/'), `${tag}: CTA`);
-    ok((await page.locator('header a[hreflang]').getAttribute('href')) === `${lang === 'kk' ? '' : '/kk'}/tools/${slug}/`, `${tag}: language switch keeps tool`);
+    ok((await page.locator(`header a[hreflang="${lang === 'kk' ? 'ru' : 'kk'}"]`).getAttribute('href')) === `${lang === 'kk' ? '' : '/kk'}/tools/${slug}/`, `${tag}: language switch keeps tool`);
     if (slug !== 'pdf-merger') {
       const [vals, exp] = CASES[slug]; const expect = Array.isArray(exp) ? exp[lang === 'kk' ? 1 : 0] : exp;
       for (const [k, v] of Object.entries(vals)) await page.fill(`#f-${k}`, v);

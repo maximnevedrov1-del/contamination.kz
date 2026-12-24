@@ -1,0 +1,56 @@
+{
+  "title": "SaudaPulse — panel gratis de pedidos y guías para Kaspi.kz",
+  "description": "Extensión gratuita de Chrome para vendedores de Kaspi.kz: pedidos de varias tiendas, guías, stock, ganancia estimada, devoluciones y resumen diario en Telegram.",
+  "h1": "SaudaPulse: todas tus tiendas de Kaspi.kz en una sola ventana",
+  "lead": "Una plataforma digital gratuita para pequeñas y medianas empresas. Es un servicio independiente: no es un producto de Kaspi.kz ni está afiliado a Kaspi.kz.",
+  "sections": [
+    {
+      "h": "Qué hace",
+      "p": "Una extensión de Chrome que por ahora funciona con tiendas de Kaspi.kz: pedidos de varias tiendas en una ventana, preparación y guías de envío, stock, ganancia y margen estimados por pedido (la comisión se calcula con tu propia tarifa, así que es una estimación y no un dato de Kaspi), devoluciones y un resumen matinal en Telegram. Otros marketplaces aún no son compatibles. La extensión todavía no está publicada en Chrome Web Store: el archivo de instalación se entrega bajo solicitud (Telegram @SaudaPulse)."
+    },
+    {
+      "h": "Costo y modelo",
+      "list": [
+        "Todas las funciones publicadas son gratuitas: no hay planes de pago, períodos de prueba ni límites comerciales en el número de tiendas conectadas. Sí existen límites técnicos que protegen el servicio.",
+        "Una suscripción opcional «Apoya el proyecto» (5,000 ₸ al mes) desactiva los anuncios; las funciones no cambian. La aceptación de pagos aún no está habilitada.",
+        "Un único banner discreto de patrocinador marcado como «Anuncio»; el sistema de anuncios está preparado, pero aún no está habilitado.",
+        "No vendemos los datos de tu negocio."
+      ]
+    },
+    {
+      "h": "Datos",
+      "p": "La extensión procesa pedidos, datos de compradores y precios de costo en tu navegador y no envía a nuestro servidor los nombres, teléfonos, direcciones ni precios de compra de los compradores. El token de la API de Kaspi se guarda cifrado (AES-GCM) y solo se envía a kaspi.kz, salvo cuando lo trasladas a un teléfono o usas el archivo o el QR para un empacador. El servidor recibe datos de la cuenta y estadísticas de uso y de errores, además de, cuando esas funciones están activadas, la lista de precios (un enlace público secreto), el resumen de Telegram y los datos de la versión para teléfono. No prometemos seguridad absoluta."
+    },
+    {
+      "h": "Herramientas gratuitas",
+      "p": "Calculadoras y plantillas gratuitas para vendedores de marketplaces (margen, punto de equilibrio, etiquetas de precio, códigos de barras, códigos QR, revisiones de Excel, unión de PDF, análisis ABC) se ejecutan en tu navegador."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿SaudaPulse es gratuito?",
+      "a": "Todas las funciones publicadas son gratuitas. Una suscripción opcional solo desactiva el banner de patrocinador; la aceptación de pagos aún no está habilitada."
+    },
+    {
+      "q": "¿SaudaPulse pertenece a Kaspi.kz?",
+      "a": "No. Es un servicio independiente y no es un producto de Kaspi.kz ni está afiliado a Kaspi.kz."
+    },
+    {
+      "q": "¿Qué marketplaces son compatibles?",
+      "a": "Por ahora, solo tiendas de Kaspi.kz. Otros marketplaces aún no son compatibles."
+    },
+    {
+      "q": "¿Dónde se procesan mis datos?",
+      "a": "Los pedidos, los datos de compradores y los precios de costo se procesan en tu navegador. Los nombres, teléfonos, direcciones y precios de compra de los compradores no se envían a nuestro servidor."
+    }
+  ],
+  "ui": {
+    "tools": "Herramientas gratuitas para vendedores",
+    "offer": "Oferta pública (en ruso)",
+    "privacy": "Política de privacidad (en ruso)",
+    "contact": "Soporte: support@saudapulse.kz · Telegram @SaudaPulse",
+    "faq": "Preguntas frecuentes",
+    "home": "SaudaPulse",
+    "russianNote": "Los documentos legales están disponibles en ruso."
+  }
+}

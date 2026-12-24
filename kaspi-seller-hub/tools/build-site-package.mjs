@@ -12,6 +12,9 @@
  *   /tools, /kk/tools, /trust, /kk/trust, sitemap-tools.xml and their _headers are included (the landing links to them; run
  *        `node tools/build-tools.mjs` first, or this script runs it). `--no-tools` leaves them out.
  */
+import { LANGS } from '../site-tools/core/i18n.js';
+import { ORIGIN, abs } from './lib/seo.mjs';
+import { LANDING_LANGS, landingPath, loadCopy, renderLandingPage, homeAlternates, llmsBlock } from './lib/landing-pages.mjs';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -40,7 +43,7 @@ for (const keep of ['offer', 'privacy', 'legal', 'assets', 'styles.css', '404.ht
 fs.rmSync(path.join(OUT, 'assets', 'install-button.js'), { force: true });
 // the landing itself (Manus): index.html, og image, logo, robots, llms.txt
 for (const f of fs.readdirSync(path.join(ROOT, 'site-landing'))) {
-  if (f === 'source') continue; // editable Vite sources, not served
+  if (f === 'source' || f === 'seo') continue; // editable Vite sources / SEO page copy (rendered by tools/lib/landing-pages.mjs), not served
   fs.cpSync(path.join(ROOT, 'site-landing', f), path.join(OUT, f), { recursive: true });
 }
 // the old Kazakh page address keeps working: the landing switches language itself
@@ -84,8 +87,33 @@ const withTools = !process.argv.includes('--no-tools');
 if (withTools) {
   const T = path.join(ROOT, 'dist', 'tools-site');
   execFileSync('node', [path.join(ROOT, 'tools/build-tools.mjs')], { cwd: ROOT, stdio: 'ignore' }); // always fresh
-  for (const d of ['tools', 'kk/tools', 'trust', 'kk/trust']) fs.cpSync(path.join(T, d), path.join(OUT, d), { recursive: true });
+  const toolDirs = ['tools', ...Object.values(LANGS).filter((l) => l.prefix).map((l) => `${l.prefix.slice(1)}/tools`), 'trust', 'kk/trust'];
+  for (const d of toolDirs) fs.cpSync(path.join(T, d), path.join(OUT, d), { recursive: true });
   fs.copyFileSync(path.join(T, 'sitemap-tools.xml'), path.join(OUT, 'sitemap-tools.xml'));
+
+  // Localized entry pages (/en/ … /fr/), home-page hreflang for them, sitemap and llms.txt blocks (same opt-in as the tools: D-064).
+  const copy = Object.fromEntries(LANDING_LANGS.map((l) => [l, loadCopy(ROOT, l)]));
+  for (const l of LANDING_LANGS) {
+    fs.mkdirSync(path.join(OUT, l), { recursive: true });
+    fs.writeFileSync(path.join(OUT, l, 'index.html'), renderLandingPage(l, copy[l]));
+  }
+  const alts = homeAlternates();
+  const altXml = alts.map(([h, u]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${u}"/>`).join('');
+  const altHtml = alts.map(([h, u]) => `    <link rel="alternate" hreflang="${h}" href="${u}" />`).join('\n');
+  const indexPath = path.join(OUT, 'index.html');
+  let home = fs.readFileSync(indexPath, 'utf8');
+  const hreflangRe = /(?:[ \t]*<link rel="alternate" hreflang="[^"]+" href="[^"]+" \/>\r?\n)+/;
+  if (!hreflangRe.test(home)) throw new Error('home page: hreflang block not found');
+  fs.writeFileSync(indexPath, home.replace(hreflangRe, altHtml + '\n'));
+  const urls = [`${ORIGIN}/`, `${ORIGIN}/?lang=kk`, ...LANDING_LANGS.map((l) => abs(landingPath(l)))];
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map((u) => `  <url><loc>${u.replace(/&/g, '&amp;')}</loc>${altXml}</url>`).join('\n')}
+  <url><loc>${ORIGIN}/offer</loc></url>
+  <url><loc>${ORIGIN}/privacy</loc></url>
+</urlset>
+`);
+  fs.appendFileSync(path.join(OUT, 'llms.txt'), '\n' + LANDING_LANGS.map((l) => llmsBlock(l, copy[l])).join('\n'));
 }
 
 fs.writeFileSync(

@@ -280,7 +280,7 @@ function templatePage(kind) {
     const id = kind === 'warehouse' ? 'warehouseTpl' : 'expenseTpl';
     const u = (k, v) => t(`tools.${id}.ui.${k}`, v);
     const heads = (kind === 'warehouse' ? warehouseCsvRows : expenseCsvRows)(lang)[0];
-    const base = TEMPLATE_NAMES[kind][lang];
+    const base = TEMPLATE_NAMES[kind][lang] ?? TEMPLATE_NAMES[kind].en;
     root.innerHTML = `<section><h2>${esc(u('colsH'))}</h2><ol class="cols">${heads.map((h) => `<li>${esc(h)}</li>`).join('')}</ol><p class="muted">${esc(u('note'))}</p>` +
       `<div class="actions"><button type="button" id="tp-xlsx">${esc(u('dlXlsx'))}</button><button type="button" id="tp-csv" class="secondary">${esc(u('dlCsv'))}</button></div></section>`;
     root.querySelector('#tp-xlsx').addEventListener('click', () => download(`${base}.xlsx`, writeXlsx((kind === 'warehouse' ? warehouseSheets : expenseSheets)(lang)), XLSX));

@@ -4,7 +4,7 @@
  * Layout of every tool page: header (language switch) · title/lead · inputs · result card ·
  * citation footer (source + date) · CTA to the main platform. Imports: none.
  */
-import { LANGS } from './i18n.js';
+import { LANGS, TRUST_LANGS } from './i18n.js';
 import { relatedSlugs } from './related.js';
 import { TOOLS } from './calc-adapter.js';
 
@@ -12,9 +12,10 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 
 /** Public URLs. RU at /tools/…, KZ at /kk/tools/…; the CTA goes to the main site in the same language. */
 export const toolsHref = (lang, slug = '') => `${LANGS[lang].prefix}/tools/${slug ? `${slug}/` : ''}`;
-export const platformHref = (lang) => `${LANGS[lang].prefix}/`;
-export const trustHref = (lang) => `${LANGS[lang].prefix}/trust/`;
-const otherLang = (lang) => (lang === 'kk' ? 'ru' : 'kk');
+/** Main site: only RU (/) and KZ (/kk/) exist so far; other languages link to the RU root. */
+export const platformHref = (lang) => (lang === 'kk' ? '/kk/' : '/');
+/** Trust Center exists in the reviewed languages only; the others link to the RU page. */
+export const trustHref = (lang) => `${LANGS[TRUST_LANGS.includes(lang) ? lang : 'ru'].prefix}/trust/`;
 
 const fmt = (t, unit, v) => (unit === 'kzt' ? t.money(v) : unit === 'pct' ? t.pct(v) : unit === 'x' ? `${t.num(v)}×` : unit === 'mp' ? t(`shell.mp.${v}`) : unit === 'i18n' ? t(v) : t.num(v));
 
@@ -64,7 +65,7 @@ export function renderCta(lang, t) {
 
 function header(lang, t, slug) {
   return `<header class="top"><a class="brand" href="${platformHref(lang)}">${esc(t('meta.siteName'))}</a>` +
-    `<nav><a href="${toolsHref(lang)}">${esc(t('shell.backToHub'))}</a> · <a href="${toolsHref(otherLang(lang), slug)}" hreflang="${otherLang(lang)}" lang="${otherLang(lang)}">${esc(t('shell.langSwitch'))}</a></nav></header>`;
+    `<nav><a href="${toolsHref(lang)}">${esc(t('shell.backToHub'))}</a> · ${Object.keys(LANGS).filter((l) => l !== lang).map((l) => `<a href="${toolsHref(l, slug)}" hreflang="${LANGS[l].htmlLang}" lang="${LANGS[l].htmlLang}">${esc(LANGS[l].name)}</a>`).join(' · ')}</nav></header>`;
 }
 
 /** Body of a tool page (goes inside <body>/<main mount>). */

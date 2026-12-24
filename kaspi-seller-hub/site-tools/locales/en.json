@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "siteName": "SaudaPulse",
+    "toolsTitle": "Free calculators for marketplace sellers"
+  },
+  "shell": {
+    "hubTitle": "Free SaudaPulse calculators",
+    "hubLead": "Calculate right on the page: no sign-up, no login. The numbers you enter stay in your browser and are never sent anywhere.",
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "result": "Result",
+    "inputs": "Inputs",
+    "empty": "Enter your data and click “Calculate”.",
+    "invalid": "Check the values: numbers must not be negative, and the commission must be below 100%.",
+    "noResult": "Cannot calculate with this data.",
+    "sourceLabel": "Source",
+    "updatedLabel": "Updated",
+    "estimate": "This is an estimate: it depends on the values you enter.",
+    "privacy": "The calculation runs in your browser. Data is not saved or sent.",
+    "backToHub": "All calculators",
+    "langSwitch": "Қазақша",
+    "ctaTitle": "Calculate from your own orders, not by hand",
+    "ctaText": "SaudaPulse is a free digital platform for small and medium businesses. It currently works only with Kaspi.kz.",
+    "ctaButton": "Install for free",
+    "slogan": "Your business. Your data. Your freedom.",
+    "feesLabel": "Marketplace rates",
+    "feeNote": "Commission rates and marketplace tariffs are not built into the calculator: you enter them yourself from the marketplace’s current tariff. There are no tariff tables with a verifiable source and date yet.",
+    "mp": {
+      "kaspi": "Kaspi.kz",
+      "wb": "Wildberries",
+      "ozon": "Ozon"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "regime": {
+      "simplified": "Simplified declaration",
+      "general": "General regime"
+    },
+    "privacyFiles": "Files and the data you enter are processed only in your browser: they are not uploaded to a server, saved or sent. Close the tab and the data is gone.",
+    "relatedTitle": "Related calculators",
+    "trustLink": "How we handle your data"
+  },
+  "tools": {
+    "breakEven": {
+      "title": "Break-even calculator",
+      "lead": "How many units you need to sell to cover your fixed costs.",
+      "in": {
+        "fixedCosts": "Fixed costs for the period, ₸",
+        "price": "Selling price, ₸",
+        "unitCost": "Cost per unit, ₸",
+        "commissionPct": "Marketplace commission, %",
+        "deliveryPerUnit": "Delivery per unit, ₸",
+        "plannedUnits": "Planned sales, pcs (optional)"
+      },
+      "out": {
+        "units": "Units to sell, pcs",
+        "revenue": "Revenue at break-even",
+        "contributionPerUnit": "Contribution per unit",
+        "marginPct": "Margin per unit",
+        "safetyMarginPct": "Margin of safety"
+      },
+      "never": "The contribution per unit is not positive: break-even cannot be reached at these prices and costs.",
+      "source": "Formula: contribution per unit = price − cost − commission − delivery; break-even point = fixed costs ÷ contribution. You enter the commission rate."
+    },
+    "kaspiProfit": {
+      "title": "Kaspi profit calculator",
+      "lead": "How much you earn on a product after commission, delivery and tax.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. You enter the Kaspi commission and delivery cost from your own tariff."
+    },
+    "wbProfit": {
+      "title": "Wildberries profit calculator",
+      "lead": "Profit per unit and per batch after commission, logistics, storage and tax.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. You enter the Wildberries commission, logistics and storage from your own tariff; rates are not built in."
+    },
+    "ozonProfit": {
+      "title": "Ozon profit calculator",
+      "lead": "Profit per unit and per batch after commission, logistics, placement, acquiring and tax.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. You enter the Ozon commission, logistics and placement from your own tariff; rates are not built in."
+    },
+    "commission": {
+      "title": "Marketplace commission calculator",
+      "lead": "How much the marketplace withholds and how much you receive from the product price.",
+      "source": "Commission = price × rate, rounded to the tiyn by the general SaudaPulse rule (half rounds away from zero). You enter the rate and fees from the marketplace tariff."
+    },
+    "delivery": {
+      "title": "Seller delivery cost calculator",
+      "lead": "Expected delivery cost per shipment and per unit, including returns.",
+      "source": "Expected delivery = tariff × seller’s share + return rate × return delivery cost; per unit — divided by the number of units in the shipment. You enter the tariff."
+    },
+    "minPrice": {
+      "title": "Minimum product price calculator",
+      "lead": "What price to set to avoid a loss or to reach the margin you want.",
+      "never": "Commission, tax and desired margin together add up to 100% or more: no such price exists.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. The price is found by reverse calculation and checked by direct calculation (rounded up to a whole tenge). You enter the rates."
+    },
+    "discount": {
+      "title": "Discount calculator",
+      "lead": "How a discount affects profit and how much sales must grow to pay for it.",
+      "never": "After this discount, a unit of the product brings no profit.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. Profit is calculated before and after the discount; sales growth = profit before ÷ profit after − 1. You enter the rates."
+    },
+    "adRoas": {
+      "title": "ROAS and ACOS calculator",
+      "lead": "Does the advertising pay off: revenue per tenge of ads and ad spend as a share of revenue.",
+      "never": "There is no ad revenue: ACOS is undefined.",
+      "source": "ROAS = ad revenue ÷ ad spend; ACOS = spend ÷ revenue; break-even ACOS equals the margin before ads (net profit = contribution − ads). Take the data from your ad account."
+    },
+    "compare": {
+      "title": "Marketplace comparison calculator",
+      "lead": "Where the same product earns more profit: Kaspi, Wildberries or Ozon.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. Fill in the price for at least two marketplaces. Enter commissions and logistics from each marketplace’s tariff."
+    },
+    "preorder": {
+      "title": "Pre-order calculator",
+      "lead": "How much to invest in a batch, when it pays back and how much you will earn.",
+      "never": "The contribution per unit is not positive: the batch will not pay back at this price.",
+      "source": "SaudaPulse general calculation formula: profit = revenue − cost − commission − delivery − tax and other; amounts are calculated in whole tiyn. Full cost = supplier price + (delivery + other) ÷ quantity; batch payback uses the break-even formula, with tax counted as a percentage of the price. Unsold stock is counted as a loss."
+    },
+    "pdfMerger": {
+      "title": "Invoice PDF merger",
+      "lead": "Combine several PDFs (invoices, labels) into one file right in your browser.",
+      "source": "Files are merged in your browser’s memory using the pdf-lib 1.17.1 library (MIT); nothing is uploaded to a server. Metadata of the source files is not copied.",
+      "ui": {
+        "choose": "Select PDF files (several allowed)",
+        "privacy": "Files do not leave your browser: they are not uploaded to a server or saved. Close the tab and the data is gone.",
+        "empty": "No files selected.",
+        "merge": "Merge",
+        "clear": "Clear",
+        "download": "Download merged.pdf",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "working": "Merging…",
+        "done": "Done: files — {files}, pages — {pages}, size — {size}.",
+        "tooMany": "Too many files: no more than {max}.",
+        "tooBig": "Files are too large: no more than {mb} MB in total.",
+        "notPdf": "“{name}” does not look like a PDF file.",
+        "encrypted": "“{name}” is password-protected: remove the protection and try again.",
+        "broken": "Could not read “{name}”: the file is damaged.",
+        "need2": "Select at least two files.",
+        "library": "The PDF library failed to load. Refresh the page."
+      }
+    },
+    "marginCalc": {
+      "title": "Margin calculator",
+      "lead": "What share of the price is profit, and what price gives the margin you want.",
+      "in": {
+        "price": "Selling price, ₸",
+        "unitCost": "Cost per unit, ₸",
+        "targetMarginPct": "Desired margin, % (optional)"
+      },
+      "out": {
+        "marginPct": "Margin (profit ÷ price)",
+        "profit": "Profit per unit",
+        "markupPct": "Markup (profit ÷ cost)",
+        "targetPrice": "Price for the desired margin"
+      },
+      "source": "Formula: margin = (price − cost) ÷ price × 100%; price for margin m = cost ÷ (1 − m), rounded up to the tiyn. A negative margin means a loss. Commissions and taxes are not included here."
+    },
+    "markupCalc": {
+      "title": "Markup calculator",
+      "lead": "Selling price from cost and markup, plus the resulting margin.",
+      "in": {
+        "unitCost": "Cost per unit, ₸",
+        "markupPct": "Markup, % of cost"
+      },
+      "out": {
+        "price": "Selling price",
+        "profit": "Profit per unit",
+        "marginPct": "Resulting margin"
+      },
+      "source": "Formula: price = cost × (1 + markup ÷ 100); margin = markup ÷ (100 + markup). Calculated in whole tiyn. Commissions and taxes are not included."
+    },
+    "roiCalc": {
+      "title": "ROI calculator",
+      "lead": "Return on investment: what share of the money invested you have earned.",
+      "in": {
+        "investment": "Investment, ₸",
+        "income": "Income received (revenue from the investment), ₸",
+        "months": "Period, months (optional)"
+      },
+      "out": {
+        "roiPct": "ROI",
+        "netGain": "Net gain",
+        "multiple": "Return per 1 ₸ invested",
+        "annualizedPct": "Annualized ROI (simple)"
+      },
+      "source": "Formula: ROI = (income − investment) ÷ investment × 100%. Annual ROI = ROI × 12 ÷ period in months, without compounding."
+    },
+    "kzTax": {
+      "title": "Sole proprietor tax burden in Kazakhstan",
+      "lead": "Comparison of the simplified declaration and the general regime, plus the VAT threshold.",
+      "in": {
+        "annualRevenue": "Annual income, ₸",
+        "expenses": "Annual expenses, ₸ (for the general regime)",
+        "simplifiedRatePct": "Simplified regime rate, % (2–6, default 4)",
+        "generalRatePct": "General regime IIT rate, % (default 10)"
+      },
+      "out": {
+        "cheaper": "More favorable",
+        "simplifiedTax": "Tax under the simplified regime",
+        "simplifiedLoadPct": "Burden under the simplified regime",
+        "generalTax": "Tax under the general regime",
+        "generalLoadPct": "Burden under the general regime",
+        "vatThreshold": "VAT registration threshold",
+        "vatRequired": "VAT registration required"
+      },
+      "never": "Income exceeds the annual limit of the simplified declaration (600,000 MCI = 2,595,000,000 ₸): the simplified regime is unavailable, the general regime is shown.",
+      "source": "Rules of the Tax Code of Kazakhstan from 01.01.2026: MCI 4,325 ₸; simplified regime — 4% of income (maslikhat: 2–6%), limit 600,000 MCI; VAT registration — above 10,000 MCI (43,250,000 ₸), VAT 16%; individual income tax (IIT) under the general regime is taken as 10% with no progressive scale. Rules checked 2026-11-29 against secondary sources (finance.kz, mybuh.kz, kapital.kz); verify against the text of the Code at adilet.zan.kz. Contributions (OPV, VOSMS, SO) and social tax are not included."
+    },
+    "workingCapital": {
+      "title": "Working capital calculator",
+      "lead": "How much of your own money stays in circulation after short-term liabilities.",
+      "in": {
+        "cash": "Cash in bank accounts and on hand, ₸",
+        "receivables": "Money owed to you (receivables), ₸",
+        "inventory": "Inventory, ₸",
+        "payables": "Debts to suppliers, ₸",
+        "shortDebt": "Loans and borrowings due within a year, ₸"
+      },
+      "out": {
+        "workingCapital": "Working capital",
+        "assets": "Current assets",
+        "liabilities": "Current liabilities",
+        "currentRatio": "Current ratio",
+        "quickRatio": "Quick ratio"
+      },
+      "never": "Current liabilities exceed current assets: working capital is negative.",
+      "source": "Formulas: working capital = cash + receivables + inventory − (payables + short-term loans); current ratio = assets ÷ liabilities; quick ratio = (assets − inventory) ÷ liabilities. Ratios are not calculated when liabilities are zero."
+    },
+    "inventoryTurnover": {
+      "title": "Inventory turnover calculator",
+      "lead": "How many times per period you sell and restock, and how many days stock takes to sell.",
+      "in": {
+        "cogs": "Cost of goods sold for the period, ₸",
+        "openingInventory": "Inventory at the start of the period, ₸",
+        "closingInventory": "Inventory at the end of the period, ₸",
+        "periodDays": "Days in the period (default 365)"
+      },
+      "out": {
+        "turnover": "Turnover, times",
+        "days": "Days to sell inventory",
+        "avgInventory": "Average inventory"
+      },
+      "never": "The calculation is incomplete: with zero average inventory or zero cost of sales, turnover or days to sell are undefined.",
+      "source": "Formulas: average inventory = (start + end) ÷ 2; turnover = cost of sales ÷ average inventory; days = days in period ÷ turnover."
+    },
+    "revenueForecast": {
+      "title": "Revenue forecast calculator",
+      "lead": "Revenue with constant growth or decline per period, and the total over the whole term.",
+      "in": {
+        "baseRevenue": "Revenue for the last period, ₸",
+        "growthPct": "Growth per period, % (minus means decline)",
+        "periods": "Number of periods (1–120)"
+      },
+      "out": {
+        "finalRevenue": "Revenue in the final period",
+        "totalRevenue": "Total revenue over all periods",
+        "totalGrowthPct": "Change from the original revenue"
+      },
+      "source": "Formula: revenue of each period = previous × (1 + growth ÷ 100), rounded to the tiyn. This is a mathematical projection at the given growth, not a market forecast."
+    },
+    "profitPlan": {
+      "title": "Profit planning calculator",
+      "lead": "How many units and how much revenue you need to reach a target profit.",
+      "in": {
+        "targetProfit": "Desired profit for the period, ₸",
+        "fixedCosts": "Fixed costs for the period, ₸",
+        "price": "Selling price, ₸",
+        "unitCost": "Cost per unit, ₸",
+        "commissionPct": "Marketplace commission, % (optional)",
+        "deliveryPerUnit": "Delivery per unit, ₸ (optional)",
+        "taxPct": "Tax, % of revenue (optional)"
+      },
+      "out": {
+        "unitsForTarget": "Units to sell for the target, pcs",
+        "revenueForTarget": "Revenue needed",
+        "breakEvenUnits": "Break-even point, pcs",
+        "contribution": "Contribution per unit",
+        "marginPct": "Margin per unit"
+      },
+      "never": "The contribution per unit is not positive: the target profit cannot be reached at these prices and costs.",
+      "source": "Break-even formula: units = (fixed costs + desired profit) ÷ (price − cost − commission − tax − delivery), rounded up. You enter the commission rate."
+    },
+    "barcodeGen": {
+      "title": "Barcode generator",
+      "lead": "EAN-13, EAN-8 and Code 128: enter codes as a list or upload a file and get print-ready barcodes.",
+      "source": "Encoding follows the EAN (ISO/IEC 15420) and Code 128 (ISO/IEC 15417) specifications; the check digit uses the GS1 mod-10 algorithm. Barcodes are drawn in your browser as vector graphics (SVG).",
+      "ui": {
+        "kind": "Barcode type",
+        "kindAuto": "Detect automatically (13/12 digits → EAN-13, 8/7 → EAN-8, otherwise → Code 128)",
+        "empty": "Enter at least one code.",
+        "tooMany": "No more than {max} codes at a time.",
+        "made": "Barcodes created: {n}.",
+        "err": {
+          "empty": "empty",
+          "chars": "only digits are allowed for this type",
+          "length": "wrong length",
+          "check": "wrong check digit (should be {expected})"
+        }
+      }
+    },
+    "priceTag": {
+      "title": "Price tag generator",
+      "lead": "Price tags with name, price and barcode for a thermal printer or an A4 sheet: upload a list and print.",
+      "source": "Label sizes are common formats (58×40, 60×40, 100×70 mm and 24 labels of 70×37 mm on A4). The barcode is EAN-13/EAN-8/Code 128 (ISO/IEC 15420/15417). Printing uses the browser’s standard print; before a full run, print a test sheet and check that the scale is 100%.",
+      "ui": {
+        "format": "Line format: Name; Price; Barcode (optional); Number of copies (optional). You can upload Excel/CSV with these columns.",
+        "preset": "Price tag size",
+        "p": {
+          "58x40": "58 × 40 mm (thermal label)",
+          "60x40": "60 × 40 mm (thermal label)",
+          "100x70": "100 × 70 mm (large)",
+          "a4-3x8": "A4: 24 labels of 70 × 37 mm"
+        },
+        "showBarcode": "Print barcode",
+        "row": "row {n}",
+        "err": {
+          "nameEmpty": "no name",
+          "priceBad": "price is not a number or is negative",
+          "copiesBad": "copies must be a whole number from 1 to 100",
+          "barcodeBad": "invalid barcode"
+        },
+        "empty": "There are no valid rows.",
+        "tooMany": "{n} price tags in total — this exceeds the limit of {max}.",
+        "made": "Price tags ready: {n}. Click “Print”."
+      }
+    },
+    "qrGen": {
+      "title": "QR code generator",
+      "lead": "QR code for text, a link or Wi-Fi: download as SVG or PNG, or print it.",
+      "source": "QR code per ISO/IEC 18004 using the qrcode-generator 1.4.4 library (MIT), running in your browser; text is encoded in UTF-8. “QR Code” is a registered trademark of DENSO WAVE.",
+      "ui": {
+        "mode": "What to encode",
+        "text": "Text",
+        "url": "Link (URL)",
+        "ssid": "Wi-Fi network name",
+        "password": "Wi-Fi password",
+        "security": "Security",
+        "open": "No password",
+        "level": "Error correction level (L — minimum, H — maximum)",
+        "alt": "QR code",
+        "badUrl": "Enter a valid link: https://… , tel: or mailto:.",
+        "err": {
+          "empty": "Enter data.",
+          "tooLong": "Text is too long for a QR code.",
+          "level": "Invalid level."
+        }
+      }
+    },
+    "nktHelper": {
+      "title": "NKT helper (National Catalog of Goods)",
+      "lead": "Check GTINs/barcodes and go through the checklist of product card fields before adding to the catalog.",
+      "source": "GTIN is checked with the GS1 algorithm (mod-10 check digit); prefix 487 — Kazakhstan. The checklist lists the usual product card fields and is not an official requirement: for current rules, see the official resource of the National Catalog of Goods.",
+      "ui": {
+        "checkH": "GTIN / barcode check",
+        "notice": "One code per line. This is a reference tool: it checks only the format and check digit, not whether the code exists in the catalog.",
+        "run": "Check",
+        "empty": "Enter at least one code.",
+        "summary": "Valid: {ok}, with errors: {bad}.",
+        "col": {
+          "code": "Code",
+          "ok": "Result",
+          "type": "Type",
+          "prefix": "Prefix",
+          "problem": "Problem"
+        },
+        "prefixKz": "487 — Kazakhstan",
+        "prefixOther": "other prefix",
+        "err": {
+          "check": "wrong check digit (should be {expected})",
+          "addCheck": "check digit missing: {code}",
+          "empty": "empty",
+          "chars": "digits only",
+          "length": "allowed length: 8, 12, 13 or 14 digits"
+        },
+        "listH": "Product card checklist",
+        "item": {
+          "name": "Product name without extra words or repetition",
+          "brand": "Brand / manufacturer",
+          "gtin": "Valid GTIN (barcode) on the packaging",
+          "category": "Product category",
+          "origin": "Country of origin",
+          "photo": "Photos of the packaging and the product",
+          "description": "Description and specifications",
+          "package": "Packaging data (weight, dimensions)"
+        },
+        "progress": "Checked: {done} of {total}."
+      }
+    },
+    "excelCheck": {
+      "title": "Product Excel file checker",
+      "lead": "Upload a price list or stock file (.xlsx, .csv): we will find empty fields, wrong prices, stock quantities, barcodes and duplicates.",
+      "source": "Checks: required fields, numbers (price > 0, stock — whole number ≥ 0), GTIN check digit (GS1 mod-10), repeated SKUs and barcodes, extra spaces. The file is read in the browser; Excel dates are shown as numbers, the first visible sheet is read.",
+      "ui": {
+        "hint": "The first row is headers. Columns are matched by name (SKU, Name, Price, Stock, Barcode…) in Russian, Kazakh and English — choose manually if needed. Keep barcodes in Excel as text.",
+        "mapH": "Columns",
+        "run": "Check file",
+        "report": "Download report (CSV)",
+        "empty": "Upload a file or paste a table: a header row and at least one data row are required.",
+        "noColumns": "No known columns found. Choose the columns manually.",
+        "expected": "should be {d}",
+        "sameAs": "same as in row {n}",
+        "allOk": "No errors found. Rows checked: {rows}.",
+        "summary": "Rows checked: {rows}. With errors: {bad}. With warnings only: {warn}.",
+        "more": "…and {n} more issues (all in the CSV report).",
+        "colIssue": "Issue",
+        "colCount": "Count",
+        "colRow": "Row",
+        "colField": "Field",
+        "colValue": "Value",
+        "colSeverity": "Type"
+      }
+    },
+    "dedupe": {
+      "title": "Duplicate remover for tables",
+      "lead": "Remove duplicate rows by SKU, barcode or name and download a clean file.",
+      "source": "Rows match if the values of the selected columns are equal (by default ignoring case and extra spaces). A row with an empty key is not counted as a duplicate. The original row order is kept; the file is read and written in the browser.",
+      "ui": {
+        "keyH": "Columns to search for duplicates",
+        "ignoreCase": "Ignore upper and lower case",
+        "collapse": "Ignore extra spaces",
+        "keep": "Which duplicate row to keep",
+        "first": "First",
+        "last": "Last",
+        "run": "Find duplicates",
+        "empty": "Upload a file or paste a table: a header row and at least one data row are required.",
+        "noKey": "Select at least one column.",
+        "removed": "Rows removed",
+        "kept": "Rows remaining",
+        "groups": "Duplicate groups",
+        "dlClean": "Download without duplicates",
+        "dlRemoved": "Download list of removed rows (CSV)",
+        "colRow": "Row",
+        "colSameAs": "Duplicate of row",
+        "colKey": "Key",
+        "more": "…and {n} more (all in the downloadable file).",
+        "none": "No duplicates found."
+      }
+    },
+    "procurement": {
+      "title": "Purchase calculator",
+      "lead": "How many units to order from a supplier, based on sales, lead time, stock on hand and pack size.",
+      "source": "Target stock = daily sales × (lead time + cover days + safety stock); order = target stock − stock on hand − goods in transit, not below zero, rounded up to the minimum order and pack size. The calculation is an estimate and depends on the sales you enter.",
+      "in": {
+        "dailySales": "Sales per day, pcs",
+        "leadTimeDays": "Lead time, days (optional)",
+        "coverDays": "Days of stock needed after delivery",
+        "safetyDays": "Safety stock, days (optional)",
+        "stock": "Stock in warehouse, pcs (optional)",
+        "inTransit": "Already ordered / in transit, pcs (optional)",
+        "packSize": "Pack size, pcs (optional)",
+        "moq": "Supplier minimum order, pcs (optional)",
+        "unitCost": "Purchase price per piece, ₸ (optional)"
+      },
+      "out": {
+        "order": "Order, pcs",
+        "packs": "Packs",
+        "orderCost": "Purchase amount",
+        "target": "Target stock, pcs",
+        "reorderPoint": "Reorder point, pcs",
+        "available": "Stock + in transit, pcs",
+        "daysOfStock": "Stock will last, days",
+        "belowReorder": "Stock is below the reorder point"
+      }
+    },
+    "warehouseTpl": {
+      "title": "Warehouse inventory template (Excel)",
+      "lead": "Ready-made stock table: SKU, barcode, stock, minimum, purchase price and automatic stock value calculation.",
+      "source": "The template is an example of stock tracking: “stock × purchase price” formulas and totals. Column names are recognized by the “Product Excel file checker” and “Duplicate remover” tools. The file is created in your browser.",
+      "ui": {
+        "colsH": "Template columns",
+        "note": "The file contains: a “Warehouse” sheet with formulas for 200 rows, a “Total” sheet and short instructions (sheet names are in English). Delete the two sample rows.",
+        "dlXlsx": "Download template (Excel)",
+        "dlCsv": "Download template (CSV)"
+      }
+    },
+    "expenseTpl": {
+      "title": "Expense tracking template (Excel)",
+      "lead": "Expense table by category with totals and shares: rent, purchasing, advertising, delivery and more.",
+      "source": "The template is a tracking example: category totals are calculated with the SUMIF formula, shares — from the grand total. The category list is general and is not tax or accounting advice. The file is created in your browser.",
+      "ui": {
+        "colsH": "Template columns",
+        "note": "The file contains: an “Expenses” sheet, a “Summary” sheet with totals by category and short instructions (sheet names are in English). Delete the sample rows.",
+        "dlXlsx": "Download template (Excel)",
+        "dlCsv": "Download template (CSV)"
+      }
+    },
+    "abcTool": {
+      "title": "ABC analysis of your product range",
+      "lead": "Upload sales by product and see which items bring the main revenue (A), medium (B) and small (C).",
+      "source": "The calculation is performed by the SaudaPulse ABC module: items in descending order of revenue; class by the cumulative share before the item — below 80% → A, below 95% → B, the rest → C. Identical SKUs are summed. The file is read in the browser.",
+      "ui": {
+        "hint": "Required columns: SKU or name, and revenue (sales amount, ₸). For profit analysis, add a profit column.",
+        "mapH": "Columns",
+        "metric": "Analyze by",
+        "byRevenue": "revenue",
+        "byProfit": "profit (profit column required)",
+        "run": "Calculate ABC",
+        "empty": "Upload a file or paste a table: a header row and at least one data row are required.",
+        "noColumns": "Select the revenue column and the SKU or name column.",
+        "nothing": "There are no rows with a positive value to analyze.",
+        "colClass": "Class",
+        "colKey": "SKU / key",
+        "colName": "Name",
+        "colValue": "Amount, ₸",
+        "colShare": "Share, %",
+        "colCum": "Cumulative share, %",
+        "colCount": "Items",
+        "colShareOfTotal": "Share of total",
+        "total": "Total amount: {total}. Items analyzed: {n}.",
+        "skipped": "Rows skipped: {n} (empty key, not a number, or not greater than zero).",
+        "more": "…and {n} more items (all in the downloadable file)."
+      }
+    }
+  },
+  "fields": {
+    "price": "Selling price, ₸",
+    "qty": "Quantity, pcs (default 1)",
+    "unitCost": "Cost per unit, ₸",
+    "commissionPct": "Marketplace commission, % (per your tariff)",
+    "deliveryPerUnit": "Delivery at your expense per unit, ₸",
+    "logisticsPerUnit": "Logistics per unit, ₸",
+    "storagePerUnit": "Storage / placement per unit, ₸",
+    "acquiringPct": "Acquiring and payment fees, % (if any)",
+    "taxPct": "Tax, % of revenue (optional)",
+    "otherPerUnit": "Other costs per unit, ₸ (packaging, etc.)",
+    "extraPct": "Additional percentage (acquiring, etc.), %",
+    "fixedFee": "Fixed fee per order, ₸",
+    "baseCost": "Delivery tariff per shipment, ₸",
+    "sellerSharePct": "Share paid by the seller, % (default 100)",
+    "unitsPerShipment": "Units in the shipment, pcs (default 1)",
+    "returnRatePct": "Return rate, % (optional)",
+    "returnCost": "Return delivery cost, ₸",
+    "targetMarginPct": "Desired margin on price, % (optional)",
+    "targetProfit": "Desired profit per unit, ₸ (optional)",
+    "discountPct": "Discount, %",
+    "currentUnits": "Current sales per period, pcs (optional)",
+    "adSpend": "Ad spend, ₸",
+    "adRevenue": "Ad revenue, ₸",
+    "adOrders": "Ad orders, pcs (optional)",
+    "marginPct": "Margin before ads, % of price (optional)",
+    "units": "Quantity in the batch, pcs",
+    "prepayPct": "Prepayment to the supplier, % (optional)",
+    "shippingTotal": "Batch delivery, ₸",
+    "otherTotal": "Customs and other per batch, ₸",
+    "sellThroughPct": "Share of the batch that will be sold, % (default 100)",
+    "kaspiPrice": "Price on Kaspi, ₸",
+    "kaspiCommissionPct": "Kaspi commission, %",
+    "kaspiDelivery": "Delivery on Kaspi, ₸",
+    "wbPrice": "Price on Wildberries, ₸",
+    "wbCommissionPct": "Wildberries commission, %",
+    "wbDelivery": "Wildberries logistics, ₸",
+    "ozonPrice": "Price on Ozon, ₸",
+    "ozonCommissionPct": "Ozon commission, %",
+    "ozonDelivery": "Ozon logistics, ₸"
+  },
+  "outputs": {
+    "profit": "Profit",
+    "profitPerUnit": "Profit per unit",
+    "revenue": "Revenue",
+    "commission": "Commission",
+    "marginPct": "Margin on price",
+    "roiPct": "Return on investment in the product (ROI)",
+    "payout": "Payout to the seller",
+    "commissionAmount": "Commission",
+    "extraAmount": "Additional percentage",
+    "fixedAmount": "Fixed fee",
+    "totalFees": "Total withheld",
+    "effectivePct": "Withheld from price",
+    "perUnit": "Delivery per unit",
+    "perShipment": "Expected delivery per shipment",
+    "pctOfPrice": "Delivery share of price",
+    "minPrice": "Minimum price",
+    "breakEvenPrice": "Break-even price",
+    "newPrice": "Discounted price",
+    "profitBefore": "Profit per unit before discount",
+    "profitAfter": "Profit per unit after discount",
+    "marginAfterPct": "Margin after discount",
+    "maxDiscountPct": "Maximum discount without a loss",
+    "volumeIncreasePct": "Sales growth needed to keep the same profit",
+    "unitsNeeded": "Units to sell, pcs",
+    "roas": "ROAS (revenue per 1 ₸ of ads)",
+    "acos": "ACOS (ads as a share of revenue)",
+    "cpo": "Cost per order from ads",
+    "breakEvenAcos": "Break-even ACOS",
+    "breakEvenRoas": "Minimum break-even ROAS",
+    "profitAfterAds": "Profit from ad sales after ads",
+    "best": "Most profitable",
+    "profit_kaspi": "Profit per unit — Kaspi",
+    "margin_kaspi": "Margin — Kaspi",
+    "profit_wb": "Profit per unit — Wildberries",
+    "margin_wb": "Margin — Wildberries",
+    "profit_ozon": "Profit per unit — Ozon",
+    "margin_ozon": "Margin — Ozon",
+    "totalProfit": "Profit from the whole batch",
+    "landedCost": "Full cost per unit including delivery",
+    "capital": "Total investment needed",
+    "prepay": "Prepayment to the supplier",
+    "soldUnits": "Units that will be sold, pcs",
+    "breakEvenUnits": "Units to sell to recover the investment, pcs"
+  },
+  "trade": {
+    "in": {
+      "file": "Upload a file (Excel .xlsx or CSV) — it is read in your browser",
+      "paste": "…or paste data from a table (the first row is headers)",
+      "pasted": "Rows in the pasted data: {rows}.",
+      "loaded": "File “{name}” was read in the browser, rows: {rows}."
+    },
+    "err": {
+      "tooBig": "The file is too large: no more than {mb} MB.",
+      "notZip": "This is not an Excel (.xlsx) file. Save the table as .xlsx or .csv.",
+      "zip64": "This type of archive is not supported. Re-save the file in Excel.",
+      "encrypted": "The file is password-protected. Remove the protection and upload it again.",
+      "badXlsx": "Could not read the Excel file. Re-save it as .xlsx or .csv.",
+      "noSheet": "The file has no sheets with data.",
+      "tooManyRows": "Too many rows: no more than 50,000.",
+      "tooManyCols": "Too many columns: no more than 100.",
+      "empty": "The file contains no data.",
+      "badFile": "Could not read the file."
+    },
+    "make": "Create",
+    "print": "Print",
+    "map": {
+      "sku": "SKU",
+      "name": "Name",
+      "price": "Price",
+      "qty": "Quantity",
+      "barcode": "Barcode",
+      "revenue": "Revenue",
+      "profit": "Profit (optional)"
+    },
+    "issue": {
+      "skuEmpty": "Empty SKU",
+      "nameEmpty": "Empty name",
+      "priceEmpty": "Price not specified",
+      "priceNotNumber": "Price is not a number",
+      "priceNotPositive": "Price is not greater than zero",
+      "qtyEmpty": "Quantity not specified",
+      "qtyNotNumber": "Quantity is not a number",
+      "qtyNotInteger": "Quantity is not a whole number",
+      "qtyNegative": "Quantity is negative",
+      "barcodeBad": "Invalid barcode",
+      "skuDuplicate": "Duplicate SKU",
+      "barcodeDuplicate": "Duplicate barcode",
+      "whitespace": "Extra spaces"
+    }
+  }
+}

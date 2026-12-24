@@ -53,3 +53,133 @@
 - [Құпиялылық саясаты](https://saudapulse.kz/privacy)
 - Қолдау: support@saudapulse.kz
 - Telegram: https://t.me/SaudaPulse (@SaudaPulse)
+
+## SaudaPulse (English)
+
+> A free digital platform for small and medium businesses. An independent service: it is not a Kaspi.kz product and is not affiliated with Kaspi.kz.
+
+### What it does
+
+A Chrome extension that currently works with Kaspi.kz stores: orders from several stores in one window, picking and waybills, stock, estimated profit and margin per order (commission is calculated at your own rate, so it is an estimate and not Kaspi data), returns, and a morning digest in Telegram. Other marketplaces are not supported yet. The extension is not yet published in the Chrome Web Store: the installation file is provided on request (Telegram @SaudaPulse).
+
+### Cost and model
+
+- All released features are free: there are no paid plans, trial periods or commercial limits on the number of connected stores. Technical limits that protect the service do exist.
+- An optional «Support the project» subscription (5,000 ₸ per month) switches ads off; features do not change. Payment acceptance is not enabled yet.
+- A single unobtrusive sponsor banner marked «Ad»; the ad system is prepared but not enabled yet.
+- We do not sell your business data.
+
+### Data
+
+The extension processes orders, buyer data and cost prices in your browser and does not send buyers' names, phone numbers, addresses or purchase prices to our server. The Kaspi API token is stored encrypted (AES-GCM) and is sent only to kaspi.kz, except when you move it to a phone or use the file or QR for a packer. The server receives account data and usage and error statistics, plus, when those features are on, the price list (a secret public link), the Telegram summary and phone-version data. We do not promise absolute security.
+
+### Free tools
+
+Free calculators and templates for marketplace sellers (margin, break-even, price tags, barcodes, QR codes, Excel checks, PDF merger, ABC analysis) run in your browser.
+
+- [Free seller tools](https://saudapulse.kz/en/tools/)
+- [English](https://saudapulse.kz/en/)
+
+## SaudaPulse (中文)
+
+> 面向中小企业的免费数字平台。这是一项独立服务：不是 Kaspi.kz 的产品，与 Kaspi.kz 没有任何关联。
+
+### 功能介绍
+
+这是一款 Chrome 扩展，目前仅支持 Kaspi.kz 店铺：在一个窗口查看多家店铺的订单，配货与运单、库存、每笔订单的预估利润和利润率（佣金按您自己设定的费率计算，因此只是估算值，并非 Kaspi 的数据）、退货，以及 Telegram 中的每日早间摘要。暂不支持其他电商平台。该扩展尚未上架 Chrome 网上应用店：安装文件可按需提供（Telegram @SaudaPulse）。
+
+### 费用与模式
+
+- 所有已发布的功能均免费：没有付费套餐、试用期，也没有对已连接店铺数量的商业限制。为保护服务，确实存在技术性限制。
+- 可选的「支持项目」订阅（每月 5,000 ₸）可关闭广告；功能不会改变。目前尚未开通付款功能。
+- 仅有一个低调的赞助商横幅，标注为「广告」；广告系统已准备就绪，但尚未启用。
+- 我们不会出售您的业务数据。
+
+### 数据
+
+扩展在您的浏览器中处理订单、买家数据和成本价，不会向我们的服务器发送买家的姓名、电话、地址或进货价。Kaspi API 令牌经加密（AES-GCM）存储，仅发送至 kaspi.kz；但当您将其转移到手机，或为打包员使用文件或二维码时除外。服务器会收到账户数据以及使用和错误统计；在相关功能开启时，还会收到价目表（一个保密的公开链接）、Telegram 摘要和手机版数据。我们不承诺绝对安全。
+
+### 免费工具
+
+面向电商卖家的免费计算器和模板（利润率、盈亏平衡、价签、条形码、二维码、Excel 检查、PDF 合并、ABC 分析）在您的浏览器中运行。
+
+- [免费卖家工具](https://saudapulse.kz/zh/tools/)
+- [中文](https://saudapulse.kz/zh/)
+
+## SaudaPulse (हिन्दी)
+
+> छोटे और मध्यम व्यवसायों के लिए एक मुफ़्त डिजिटल प्लेटफ़ॉर्म। यह एक स्वतंत्र सेवा है: यह Kaspi.kz का उत्पाद नहीं है और Kaspi.kz से संबद्ध नहीं है।
+
+### यह क्या करता है
+
+एक Chrome एक्सटेंशन जो फ़िलहाल Kaspi.kz स्टोर के साथ काम करता है: एक विंडो में कई स्टोर के ऑर्डर, पिकिंग और वेबिल, स्टॉक, प्रति ऑर्डर अनुमानित मुनाफ़ा और मार्जिन (कमीशन आपकी अपनी दर से गिना जाता है, इसलिए यह अनुमान है, Kaspi का डेटा नहीं), रिटर्न, और Telegram में सुबह का डाइजेस्ट। अन्य मार्केटप्लेस अभी समर्थित नहीं हैं। एक्सटेंशन अभी Chrome Web Store में प्रकाशित नहीं हुआ है: इंस्टॉलेशन फ़ाइल अनुरोध पर उपलब्ध कराई जाती है (Telegram @SaudaPulse).
+
+### कीमत और मॉडल
+
+- सभी जारी सुविधाएँ मुफ़्त हैं: कोई सशुल्क प्लान, ट्रायल अवधि या जुड़े हुए स्टोर की संख्या पर कोई व्यावसायिक सीमा नहीं है। सेवा की सुरक्षा के लिए तकनीकी सीमाएँ ज़रूर मौजूद हैं।
+- वैकल्पिक «प्रोजेक्ट का समर्थन करें» सब्सक्रिप्शन (5,000 ₸ प्रति माह) विज्ञापन बंद कर देता है; सुविधाएँ नहीं बदलतीं। भुगतान स्वीकार करना अभी चालू नहीं है।
+- एक ही सादा प्रायोजक बैनर, जिस पर «विज्ञापन» लिखा है; विज्ञापन प्रणाली तैयार है, लेकिन अभी चालू नहीं की गई है।
+- हम आपका व्यावसायिक डेटा नहीं बेचते।
+
+### डेटा
+
+एक्सटेंशन ऑर्डर, खरीदारों का डेटा और लागत मूल्य आपके ब्राउज़र में प्रोसेस करता है और खरीदारों के नाम, फ़ोन नंबर, पते या खरीद मूल्य हमारे सर्वर पर नहीं भेजता। Kaspi API टोकन एन्क्रिप्टेड (AES-GCM) रूप में सहेजा जाता है और केवल kaspi.kz को भेजा जाता है, सिवाय तब जब आप उसे फ़ोन में ले जाएँ या पैकर के लिए फ़ाइल या QR का उपयोग करें। सर्वर को खाते का डेटा और उपयोग व त्रुटि के आँकड़े मिलते हैं, तथा संबंधित सुविधाएँ चालू होने पर मूल्य सूची (एक गोपनीय सार्वजनिक लिंक), Telegram सारांश और फ़ोन संस्करण का डेटा भी मिलता है। हम पूर्ण सुरक्षा का वादा नहीं करते।
+
+### मुफ़्त टूल
+
+मार्केटप्लेस विक्रेताओं के लिए मुफ़्त कैलकुलेटर और टेम्पलेट (मार्जिन, ब्रेक-ईवन, प्राइस टैग, बारकोड, QR कोड, Excel जाँच, PDF मर्जर, ABC विश्लेषण) आपके ब्राउज़र में चलते हैं।
+
+- [विक्रेताओं के मुफ़्त टूल](https://saudapulse.kz/hi/tools/)
+- [हिन्दी](https://saudapulse.kz/hi/)
+
+## SaudaPulse (Español)
+
+> Una plataforma digital gratuita para pequeñas y medianas empresas. Es un servicio independiente: no es un producto de Kaspi.kz ni está afiliado a Kaspi.kz.
+
+### Qué hace
+
+Una extensión de Chrome que por ahora funciona con tiendas de Kaspi.kz: pedidos de varias tiendas en una ventana, preparación y guías de envío, stock, ganancia y margen estimados por pedido (la comisión se calcula con tu propia tarifa, así que es una estimación y no un dato de Kaspi), devoluciones y un resumen matinal en Telegram. Otros marketplaces aún no son compatibles. La extensión todavía no está publicada en Chrome Web Store: el archivo de instalación se entrega bajo solicitud (Telegram @SaudaPulse).
+
+### Costo y modelo
+
+- Todas las funciones publicadas son gratuitas: no hay planes de pago, períodos de prueba ni límites comerciales en el número de tiendas conectadas. Sí existen límites técnicos que protegen el servicio.
+- Una suscripción opcional «Apoya el proyecto» (5,000 ₸ al mes) desactiva los anuncios; las funciones no cambian. La aceptación de pagos aún no está habilitada.
+- Un único banner discreto de patrocinador marcado como «Anuncio»; el sistema de anuncios está preparado, pero aún no está habilitado.
+- No vendemos los datos de tu negocio.
+
+### Datos
+
+La extensión procesa pedidos, datos de compradores y precios de costo en tu navegador y no envía a nuestro servidor los nombres, teléfonos, direcciones ni precios de compra de los compradores. El token de la API de Kaspi se guarda cifrado (AES-GCM) y solo se envía a kaspi.kz, salvo cuando lo trasladas a un teléfono o usas el archivo o el QR para un empacador. El servidor recibe datos de la cuenta y estadísticas de uso y de errores, además de, cuando esas funciones están activadas, la lista de precios (un enlace público secreto), el resumen de Telegram y los datos de la versión para teléfono. No prometemos seguridad absoluta.
+
+### Herramientas gratuitas
+
+Calculadoras y plantillas gratuitas para vendedores de marketplaces (margen, punto de equilibrio, etiquetas de precio, códigos de barras, códigos QR, revisiones de Excel, unión de PDF, análisis ABC) se ejecutan en tu navegador.
+
+- [Herramientas gratuitas para vendedores](https://saudapulse.kz/es/tools/)
+- [Español](https://saudapulse.kz/es/)
+
+## SaudaPulse (Français)
+
+> Une plateforme numérique gratuite pour les petites et moyennes entreprises. Un service indépendant : il n'est pas un produit de Kaspi.kz et n'est pas affilié à Kaspi.kz.
+
+### Ce que fait l'outil
+
+Une extension Chrome qui fonctionne actuellement avec les boutiques Kaspi.kz : commandes de plusieurs boutiques dans une fenêtre, préparation et bordereaux, stock, profit et marge estimés par commande (la commission est calculée selon votre propre taux ; il s'agit donc d'une estimation et non d'une donnée Kaspi), retours, et résumé du matin dans Telegram. Les autres places de marché ne sont pas encore prises en charge. L'extension n'est pas encore publiée sur le Chrome Web Store : le fichier d'installation est fourni sur demande (Telegram @SaudaPulse).
+
+### Coût et modèle
+
+- Toutes les fonctionnalités publiées sont gratuites : il n'y a ni forfaits payants, ni périodes d'essai, ni limites commerciales sur le nombre de boutiques connectées. Des limites techniques protégeant le service existent.
+- Un abonnement facultatif « Soutenir le projet » (5 000 ₸ par mois) désactive la publicité ; les fonctionnalités ne changent pas. L'acceptation des paiements n'est pas encore activée.
+- Une seule bannière de sponsor discrète, marquée « Pub » ; le système publicitaire est prêt mais n'est pas encore activé.
+- Nous ne vendons pas les données de votre entreprise.
+
+### Données
+
+L'extension traite les commandes, les données des acheteurs et les prix de revient dans votre navigateur et n'envoie à notre serveur ni les noms, ni les numéros de téléphone, ni les adresses, ni les prix d'achat des acheteurs. Le jeton de l'API Kaspi est stocké chiffré (AES-GCM) et n'est envoyé qu'à kaspi.kz, sauf si vous le transférez sur un téléphone ou utilisez le fichier ou le QR code pour un préparateur. Le serveur reçoit les données du compte et des statistiques d'utilisation et d'erreurs, ainsi que, lorsque ces fonctions sont activées, la liste de prix (un lien public secret), le résumé Telegram et les données de la version mobile. Nous ne promettons pas une sécurité absolue.
+
+### Outils gratuits
+
+Des calculateurs et modèles gratuits pour les vendeurs de places de marché (marge, seuil de rentabilité, étiquettes de prix, codes-barres, codes QR, contrôles Excel, fusion de PDF, analyse ABC) fonctionnent dans votre navigateur.
+
+- [Outils gratuits pour vendeurs](https://saudapulse.kz/fr/tools/)
+- [Français](https://saudapulse.kz/fr/)

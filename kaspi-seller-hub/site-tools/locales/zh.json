@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "siteName": "SaudaPulse",
+    "toolsTitle": "面向电商卖家的免费计算器"
+  },
+  "shell": {
+    "hubTitle": "SaudaPulse 免费计算器",
+    "hubLead": "在页面上直接计算：无需注册，无需登录。您输入的数字只保留在浏览器中，不会发送到任何地方。",
+    "calculate": "计算",
+    "reset": "重置",
+    "result": "结果",
+    "inputs": "原始数据",
+    "empty": "请输入数据并点击“计算”。",
+    "invalid": "请检查数值：数字不能为负数，佣金必须小于 100%。",
+    "noResult": "这组数据无法计算。",
+    "sourceLabel": "来源",
+    "updatedLabel": "更新于",
+    "estimate": "计算结果仅供参考：取决于您输入的数值。",
+    "privacy": "计算在您的浏览器中完成。数据不会被保存或发送。",
+    "backToHub": "全部计算器",
+    "langSwitch": "Қазақша",
+    "ctaTitle": "用您自己的订单来计算，而不是手算",
+    "ctaText": "SaudaPulse 是面向中小企业的免费数字平台。目前仅支持 Kaspi.kz。",
+    "ctaButton": "免费安装",
+    "slogan": "您的业务。您的数据。您的自由。",
+    "feesLabel": "平台费率",
+    "feeNote": "佣金比例和平台费率未内置于计算器：请您按平台现行费率自行输入。目前还没有带可核实来源和日期的费率表。",
+    "mp": {
+      "kaspi": "Kaspi.kz",
+      "wb": "Wildberries",
+      "ozon": "Ozon"
+    },
+    "yes": "是",
+    "no": "否",
+    "regime": {
+      "simplified": "简易申报制",
+      "general": "一般税制"
+    },
+    "privacyFiles": "文件和您输入的数据仅在您的浏览器中处理：不会上传到服务器，也不会被保存或发送。关闭标签页，数据即消失。",
+    "relatedTitle": "相关计算器",
+    "trustLink": "我们如何处理您的数据"
+  },
+  "tools": {
+    "breakEven": {
+      "title": "盈亏平衡点计算器",
+      "lead": "需要卖出多少件商品才能覆盖固定成本。",
+      "in": {
+        "fixedCosts": "期间固定成本，₸",
+        "price": "销售价格，₸",
+        "unitCost": "单件成本，₸",
+        "commissionPct": "平台佣金，%",
+        "deliveryPerUnit": "单件配送费，₸",
+        "plannedUnits": "计划销量，件（选填）"
+      },
+      "out": {
+        "units": "需要销售的数量，件",
+        "revenue": "盈亏平衡点销售额",
+        "contributionPerUnit": "单件边际贡献",
+        "marginPct": "单件利润率",
+        "safetyMarginPct": "安全边际"
+      },
+      "never": "单件边际贡献不为正：在这样的价格和成本下无法达到盈亏平衡。",
+      "source": "公式：单件边际贡献 = 价格 − 成本 − 佣金 − 配送费；盈亏平衡点 = 固定成本 ÷ 边际贡献。佣金比例由您自行输入。"
+    },
+    "kaspiProfit": {
+      "title": "Kaspi 商品利润计算器",
+      "lead": "扣除佣金、配送费和税费后，一件商品能赚多少。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。Kaspi 佣金和配送费用由您按自己的费率输入。"
+    },
+    "wbProfit": {
+      "title": "Wildberries 商品利润计算器",
+      "lead": "扣除佣金、物流、仓储和税费后，单件及整批的利润。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。Wildberries 的佣金、物流和仓储费用由您按自己的费率输入；费率未内置。"
+    },
+    "ozonProfit": {
+      "title": "Ozon 商品利润计算器",
+      "lead": "扣除佣金、物流、上架、收单手续费和税费后，单件及整批的利润。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。Ozon 的佣金、物流和上架费用由您按自己的费率输入；费率未内置。"
+    },
+    "commission": {
+      "title": "电商平台佣金计算器",
+      "lead": "平台会扣除多少，以及您从商品价格中实际能拿到多少。",
+      "source": "佣金 = 价格 × 费率，按 SaudaPulse 通用规则舍入到 tiyn（提因）（五入时远离零）。费率和各项费用由您按平台费率输入。"
+    },
+    "delivery": {
+      "title": "卖家配送成本计算器",
+      "lead": "每单及每件商品的预期配送成本，已计入退货。",
+      "source": "预期配送费 = 费率 × 卖家承担比例 + 退货率 × 退回配送费；单件费用 = 除以每单的件数。费率由您自行输入。"
+    },
+    "minPrice": {
+      "title": "商品最低售价计算器",
+      "lead": "定什么价才能不亏本，或达到所需利润率。",
+      "never": "佣金、税费和期望利润率之和达到或超过 100%：不存在这样的价格。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。价格通过反推得出，并经正向计算验证（向上取整到整数坚戈）。各项费率由您输入。"
+    },
+    "discount": {
+      "title": "折扣计算器",
+      "lead": "折扣如何影响利润，以及销量需要增长多少才能抵消折扣。",
+      "never": "打这个折扣后，每件商品不再产生利润。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。分别计算折扣前后的利润；销量增长 = 折扣前利润 ÷ 折扣后利润 − 1。各项费率由您输入。"
+    },
+    "adRoas": {
+      "title": "广告 ROAS 与 ACOS 计算器",
+      "lead": "广告是否回本：每 1 坚戈广告费带来的销售额，以及广告费占销售额的比例。",
+      "never": "没有广告销售额：ACOS 无法确定。",
+      "source": "ROAS = 广告销售额 ÷ 广告支出；ACOS = 支出 ÷ 销售额；临界 ACOS 等于广告前的利润率（净利润 = 边际贡献 − 广告费）。数据请从广告后台获取。"
+    },
+    "compare": {
+      "title": "电商平台对比计算器",
+      "lead": "同一件商品在哪个平台利润更高：Kaspi、Wildberries 还是 Ozon。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。请至少填写两个平台的价格。佣金和物流费用按各平台费率输入。"
+    },
+    "preorder": {
+      "title": "预订采购计算器",
+      "lead": "一批货需要投入多少、何时回本、能赚多少。",
+      "never": "单件边际贡献不为正：按此价格，这批货无法回本。",
+      "source": "SaudaPulse 通用计算公式：利润 = 销售额 − 成本 − 佣金 − 配送费 − 税费及其他；金额按整数 tiyn（提因）计算。完全成本 = 供应商价格 + （配送费 + 其他）÷ 数量；整批回本采用盈亏平衡点公式，税费按价格的百分比计入。未售出的库存按亏损计算。"
+    },
+    "pdfMerger": {
+      "title": "发货单 PDF 合并工具",
+      "lead": "直接在浏览器中把多个 PDF（发货单、标签）合并为一个文件。",
+      "source": "文件使用 pdf-lib 1.17.1 库（MIT）在您浏览器的内存中合并；不会向服务器上传任何内容。源文件的元数据不会被复制。",
+      "ui": {
+        "choose": "选择 PDF 文件（可多选）",
+        "privacy": "文件不会离开您的浏览器：不会上传到服务器，也不会被保存。关闭标签页，数据即消失。",
+        "empty": "未选择文件。",
+        "merge": "合并",
+        "clear": "清空",
+        "download": "下载 merged.pdf",
+        "up": "上移",
+        "down": "下移",
+        "remove": "移除",
+        "working": "正在合并…",
+        "done": "完成：文件 {files} 个，页数 {pages}，大小 {size}。",
+        "tooMany": "文件过多：最多 {max} 个。",
+        "tooBig": "文件过大：总大小不超过 {mb} MB。",
+        "notPdf": "“{name}”看起来不是 PDF 文件。",
+        "encrypted": "“{name}”有密码保护：请先解除保护后重试。",
+        "broken": "无法读取“{name}”：文件已损坏。",
+        "need2": "请至少选择两个文件。",
+        "library": "PDF 库未能加载。请刷新页面。"
+      }
+    },
+    "marginCalc": {
+      "title": "利润率计算器",
+      "lead": "利润占价格的比例，以及达到目标利润率应定的价格。",
+      "in": {
+        "price": "销售价格，₸",
+        "unitCost": "单件成本，₸",
+        "targetMarginPct": "期望利润率，%（选填）"
+      },
+      "out": {
+        "marginPct": "利润率（利润 ÷ 价格）",
+        "profit": "单件利润",
+        "markupPct": "加价率（利润 ÷ 成本）",
+        "targetPrice": "达到期望利润率的价格"
+      },
+      "source": "公式：利润率 = （价格 − 成本）÷ 价格 × 100%；利润率为 m 时的价格 = 成本 ÷ （1 − m），向上取整到 tiyn（提因）。利润率为负表示亏损。此处不含佣金和税费。"
+    },
+    "markupCalc": {
+      "title": "加价率计算器",
+      "lead": "根据成本和加价率得出售价，以及对应的利润率。",
+      "in": {
+        "unitCost": "单件成本，₸",
+        "markupPct": "加价率，% 占成本"
+      },
+      "out": {
+        "price": "销售价格",
+        "profit": "单件利润",
+        "marginPct": "对应的利润率"
+      },
+      "source": "公式：价格 = 成本 × （1 + 加价率 ÷ 100）；利润率 = 加价率 ÷ （100 + 加价率）。按整数 tiyn（提因）计算。不含佣金和税费。"
+    },
+    "roiCalc": {
+      "title": "ROI 投资回报率计算器",
+      "lead": "投资回报：您赚回了所投资金的多大比例。",
+      "in": {
+        "investment": "投资额，₸",
+        "income": "获得的收入（投资带来的销售额），₸",
+        "months": "期限，月（选填）"
+      },
+      "out": {
+        "roiPct": "ROI",
+        "netGain": "净收益",
+        "multiple": "每投入 1 ₸ 的回报",
+        "annualizedPct": "年化 ROI（单利）"
+      },
+      "source": "公式：ROI = （收入 − 投资）÷ 投资 × 100%。年化 ROI = ROI × 12 ÷ 期限（月），不含复利。"
+    },
+    "kzTax": {
+      "title": "哈萨克斯坦个体经营者税负计算器",
+      "lead": "简易申报制与一般税制对比，以及增值税起征门槛。",
+      "in": {
+        "annualRevenue": "年收入，₸",
+        "expenses": "年支出，₸（适用于一般税制）",
+        "simplifiedRatePct": "简易税制税率，%（2–6，默认 4）",
+        "generalRatePct": "一般税制个人所得税税率，%（默认 10）"
+      },
+      "out": {
+        "cheaper": "更划算的是",
+        "simplifiedTax": "简易税制下的税额",
+        "simplifiedLoadPct": "简易税制下的税负",
+        "generalTax": "一般税制下的税额",
+        "generalLoadPct": "一般税制下的税负",
+        "vatThreshold": "增值税登记门槛",
+        "vatRequired": "需要办理增值税登记"
+      },
+      "never": "收入超过简易申报制的年度上限（600 000 MCI = 2 595 000 000 ₸）：简易税制不可用，已显示一般税制。",
+      "source": "哈萨克斯坦《税法典》自 2026 年 1 月 1 日起的规则：MCI（月计算指数）4 325 ₸；简易税制 — 收入的 4%（地方议会 maslikhat：2–6%），上限 600 000 MCI；增值税登记 — 超过 10 000 MCI（43 250 000 ₸），增值税 16%；一般税制个人所得税（IIT）按 10% 计，不含累进税率。规则已于 2026-11-29 对照二手来源（finance.kz、mybuh.kz、kapital.kz）核对；请对照 adilet.zan.kz 上的法典原文核实。不含社会缴费（OPV、VOSMS、SO）和社会税。"
+    },
+    "workingCapital": {
+      "title": "营运资金计算器",
+      "lead": "扣除短期负债后，还有多少自有资金在周转。",
+      "in": {
+        "cash": "银行账户和现金中的资金，₸",
+        "receivables": "应收账款（别人欠您的钱），₸",
+        "inventory": "库存商品，₸",
+        "payables": "欠供应商的款项，₸",
+        "shortDebt": "一年内到期的贷款和借款，₸"
+      },
+      "out": {
+        "workingCapital": "营运资金",
+        "assets": "流动资产",
+        "liabilities": "短期负债",
+        "currentRatio": "流动比率",
+        "quickRatio": "速动比率"
+      },
+      "never": "短期负债大于流动资产：营运资金为负。",
+      "source": "公式：营运资金 = 现金 + 应收账款 + 库存 − （应付账款 + 短期贷款）；流动比率 = 资产 ÷ 负债；速动比率 = （资产 − 库存）÷ 负债。负债为零时不计算比率。"
+    },
+    "inventoryTurnover": {
+      "title": "库存周转率计算器",
+      "lead": "一个期间内您销售并补货多少次，以及库存平均多少天卖完。",
+      "in": {
+        "cogs": "期间已售商品成本，₸",
+        "openingInventory": "期初库存，₸",
+        "closingInventory": "期末库存，₸",
+        "periodDays": "期间天数（默认 365）"
+      },
+      "out": {
+        "turnover": "周转率，次",
+        "days": "库存销售天数，天",
+        "avgInventory": "平均库存"
+      },
+      "never": "计算不完整：平均库存为零或销售成本为零时，周转率或销售天数无法确定。",
+      "source": "公式：平均库存 = （期初 + 期末）÷ 2；周转率 = 销售成本 ÷ 平均库存；天数 = 期间天数 ÷ 周转率。"
+    },
+    "revenueForecast": {
+      "title": "销售额预测计算器",
+      "lead": "每期按固定增长或下降计算的销售额，以及整个期限的总和。",
+      "in": {
+        "baseRevenue": "最近一期销售额，₸",
+        "growthPct": "每期增长，%（负数表示下降）",
+        "periods": "期数（1–120）"
+      },
+      "out": {
+        "finalRevenue": "最后一期销售额",
+        "totalRevenue": "所有期数销售额合计",
+        "totalGrowthPct": "相对初始销售额的变化"
+      },
+      "source": "公式：每期销售额 = 上一期 × （1 + 增长 ÷ 100），舍入到 tiyn（提因）。这是按给定增长率进行的数学推算，不是市场预测。"
+    },
+    "profitPlan": {
+      "title": "利润规划计算器",
+      "lead": "要达到目标利润，需要卖多少件、销售额多少。",
+      "in": {
+        "targetProfit": "期间期望利润，₸",
+        "fixedCosts": "期间固定成本，₸",
+        "price": "销售价格，₸",
+        "unitCost": "单件成本，₸",
+        "commissionPct": "平台佣金，%（选填）",
+        "deliveryPerUnit": "单件配送费，₸（选填）",
+        "taxPct": "税费，% 占销售额（选填）"
+      },
+      "out": {
+        "unitsForTarget": "达成目标需要销售的数量，件",
+        "revenueForTarget": "所需销售额",
+        "breakEvenUnits": "盈亏平衡点，件",
+        "contribution": "单件边际贡献",
+        "marginPct": "单件利润率"
+      },
+      "never": "单件边际贡献不为正：在这样的价格和成本下无法达到目标利润。",
+      "source": "盈亏平衡公式：数量 = （固定成本 + 期望利润）÷ （价格 − 成本 − 佣金 − 税费 − 配送费），向上取整。佣金比例由您自行输入。"
+    },
+    "barcodeGen": {
+      "title": "条形码生成器",
+      "lead": "EAN-13、EAN-8 和 Code 128：以列表输入代码或上传文件，即可得到可直接打印的条形码。",
+      "source": "编码遵循 EAN（ISO/IEC 15420）和 Code 128（ISO/IEC 15417）规范；校验位采用 GS1 mod-10 算法。条形码在您的浏览器中以矢量图形（SVG）绘制。",
+      "ui": {
+        "kind": "条形码类型",
+        "kindAuto": "自动识别（13/12 位 → EAN-13，8/7 位 → EAN-8，其他 → Code 128）",
+        "empty": "请至少输入一个代码。",
+        "tooMany": "一次最多 {max} 个代码。",
+        "made": "已生成条形码：{n} 个。",
+        "err": {
+          "empty": "为空",
+          "chars": "此类型只允许数字",
+          "length": "长度错误",
+          "check": "校验位错误（应为 {expected}）"
+        }
+      }
+    },
+    "priceTag": {
+      "title": "价签生成器",
+      "lead": "带名称、价格和条形码的价签，适用于热敏打印机或 A4 纸：上传清单即可打印。",
+      "source": "标签尺寸为常用规格（58×40、60×40、100×70 毫米，以及 A4 纸上 24 张 70×37 毫米标签）。条形码为 EAN-13/EAN-8/Code 128（ISO/IEC 15420/15417）。打印使用浏览器自带的打印功能；批量打印前请先打印一张试样，并检查缩放比例为 100%。",
+      "ui": {
+        "format": "每行格式：名称；价格；条形码（选填）；份数（选填）。可上传包含这些列的 Excel/CSV。",
+        "preset": "价签尺寸",
+        "p": {
+          "58x40": "58 × 40 毫米（热敏标签）",
+          "60x40": "60 × 40 毫米（热敏标签）",
+          "100x70": "100 × 70 毫米（大号）",
+          "a4-3x8": "A4：24 张 70 × 37 毫米标签"
+        },
+        "showBarcode": "打印条形码",
+        "row": "第 {n} 行",
+        "err": {
+          "nameEmpty": "缺少名称",
+          "priceBad": "价格不是数字或为负数",
+          "copiesBad": "份数必须是 1 到 100 的整数",
+          "barcodeBad": "条形码无效"
+        },
+        "empty": "没有任何有效的行。",
+        "tooMany": "价签共 {n} 个，超过上限 {max}。",
+        "made": "价签已生成：{n} 个。请点击“打印”。"
+      }
+    },
+    "qrGen": {
+      "title": "二维码生成器",
+      "lead": "为文本、链接或 Wi-Fi 生成二维码：可下载 SVG 或 PNG，也可直接打印。",
+      "source": "二维码依据 ISO/IEC 18004，使用 qrcode-generator 1.4.4 库（MIT），在您的浏览器中运行；文本以 UTF-8 编码。“QR Code”是 DENSO WAVE 的注册商标。",
+      "ui": {
+        "mode": "要编码的内容",
+        "text": "文本",
+        "url": "链接（URL）",
+        "ssid": "Wi-Fi 网络名称",
+        "password": "Wi-Fi 密码",
+        "security": "加密方式",
+        "open": "无密码",
+        "level": "纠错级别（L 最低，H 最高）",
+        "alt": "二维码",
+        "badUrl": "请输入有效的链接：https://… 、tel: 或 mailto:。",
+        "err": {
+          "empty": "请输入数据。",
+          "tooLong": "文本过长，无法生成二维码。",
+          "level": "级别无效。"
+        }
+      }
+    },
+    "nktHelper": {
+      "title": "NKT 助手（哈萨克斯坦国家商品目录）",
+      "lead": "在添加到目录之前，检查 GTIN/条形码，并对照商品卡字段清单逐项核对。",
+      "source": "GTIN 按 GS1 算法（mod-10 校验位）检查；前缀 487 代表哈萨克斯坦。清单列出商品卡的常见字段，并非官方要求：最新规则请查看国家商品目录的官方网站。",
+      "ui": {
+        "checkH": "GTIN / 条形码检查",
+        "notice": "每行一个代码。这是参考工具：只检查格式和校验位，不检查该代码是否存在于目录中。",
+        "run": "检查",
+        "empty": "请至少输入一个代码。",
+        "summary": "有效：{ok}，有错误：{bad}。",
+        "col": {
+          "code": "代码",
+          "ok": "结果",
+          "type": "类型",
+          "prefix": "前缀",
+          "problem": "问题"
+        },
+        "prefixKz": "487 — 哈萨克斯坦",
+        "prefixOther": "其他前缀",
+        "err": {
+          "check": "校验位错误（应为 {expected}）",
+          "addCheck": "缺少校验位：{code}",
+          "empty": "为空",
+          "chars": "仅限数字",
+          "length": "允许的长度：8、12、13 或 14 位"
+        },
+        "listH": "商品卡核对清单",
+        "item": {
+          "name": "商品名称，不含多余词语和重复",
+          "brand": "品牌 / 制造商",
+          "gtin": "包装上的有效 GTIN（条形码）",
+          "category": "商品类别",
+          "origin": "原产国",
+          "photo": "包装和商品照片",
+          "description": "说明和规格参数",
+          "package": "包装数据（重量、尺寸）"
+        },
+        "progress": "已勾选：{done} / {total}。"
+      }
+    },
+    "excelCheck": {
+      "title": "商品 Excel 文件检查工具",
+      "lead": "上传价目表或库存表（.xlsx、.csv）：我们会找出空字段、错误的价格、库存、条形码和重复项。",
+      "source": "检查项：必填字段、数字（价格 > 0，库存为 ≥ 0 的整数）、GTIN 校验位（GS1 mod-10）、重复的货号和条形码、多余空格。文件在浏览器中读取；Excel 日期显示为数字，读取第一个可见工作表。",
+      "ui": {
+        "hint": "第一行为表头。列按名称匹配（货号 SKU、名称 Name、价格 Price、库存 Stock、条形码 Barcode……），支持俄语、哈萨克语和英语——必要时请手动选择。Excel 中的条形码请以文本格式保存。",
+        "mapH": "列",
+        "run": "检查文件",
+        "report": "下载报告（CSV）",
+        "empty": "请上传文件或粘贴表格：需要一行表头和至少一行数据。",
+        "noColumns": "未找到任何已知的列。请手动选择列。",
+        "expected": "应为 {d}",
+        "sameAs": "与第 {n} 行相同",
+        "allOk": "未发现错误。已检查行数：{rows}。",
+        "summary": "已检查行数：{rows}。有错误：{bad}。仅有警告：{warn}。",
+        "more": "……另有 {n} 条问题（全部见 CSV 报告）。",
+        "colIssue": "问题",
+        "colCount": "数量",
+        "colRow": "行",
+        "colField": "字段",
+        "colValue": "值",
+        "colSeverity": "类型"
+      }
+    },
+    "dedupe": {
+      "title": "表格去重工具",
+      "lead": "按货号、条形码或名称删除重复行，并下载干净的文件。",
+      "source": "所选列的值相同即视为重复行（默认忽略大小写和多余空格）。键为空的行不算重复。保留原有的行顺序；文件在浏览器中读取和写入。",
+      "ui": {
+        "keyH": "按哪些列查找重复项",
+        "ignoreCase": "不区分大小写",
+        "collapse": "忽略多余空格",
+        "keep": "保留重复行中的哪一行",
+        "first": "第一行",
+        "last": "最后一行",
+        "run": "查找重复项",
+        "empty": "请上传文件或粘贴表格：需要一行表头和至少一行数据。",
+        "noKey": "请至少勾选一列。",
+        "removed": "已删除的行数",
+        "kept": "剩余行数",
+        "groups": "重复组数",
+        "dlClean": "下载去重后的文件",
+        "dlRemoved": "下载已删除行列表（CSV）",
+        "colRow": "行",
+        "colSameAs": "重复的行",
+        "colKey": "键",
+        "more": "……另有 {n} 条（全部见可下载的文件）。",
+        "none": "未发现重复项。"
+      }
+    },
+    "procurement": {
+      "title": "采购计算器",
+      "lead": "根据销量、供货周期、库存和包装倍数，计算应向供应商订购多少件。",
+      "source": "目标库存 = 日销量 × （供货周期 + 覆盖天数 + 安全库存）；订货量 = 目标库存 − 库存 − 在途商品，不小于零，并向上取整到最小起订量和包装倍数。计算结果仅供参考，取决于您输入的销量。",
+      "in": {
+        "dailySales": "日销量，件",
+        "leadTimeDays": "供货周期，天（选填）",
+        "coverDays": "到货后库存需要覆盖的天数",
+        "safetyDays": "安全库存，天（选填）",
+        "stock": "仓库库存，件（选填）",
+        "inTransit": "已订购 / 在途，件（选填）",
+        "packSize": "包装倍数，件（选填）",
+        "moq": "供应商最小起订量，件（选填）",
+        "unitCost": "单件采购价，₸（选填）"
+      },
+      "out": {
+        "order": "订购数量，件",
+        "packs": "包装数",
+        "orderCost": "采购金额",
+        "target": "目标库存，件",
+        "reorderPoint": "再订货点，件",
+        "available": "库存 + 在途，件",
+        "daysOfStock": "库存可用天数",
+        "belowReorder": "库存低于再订货点"
+      }
+    },
+    "warehouseTpl": {
+      "title": "仓库库存管理模板（Excel）",
+      "lead": "现成的库存表：货号、条形码、库存、最低库存、采购价，并自动计算库存金额。",
+      "source": "该模板是库存管理示例：包含“库存 × 采购价”公式和汇总。列名可被“商品 Excel 文件检查工具”和“表格去重工具”识别。文件在您的浏览器中生成。",
+      "ui": {
+        "colsH": "模板列",
+        "note": "文件内容：带公式（200 行）的“Warehouse”工作表、“Total”工作表和简短说明（工作表名称为英文）。请删除两行示例。",
+        "dlXlsx": "下载模板（Excel）",
+        "dlCsv": "下载模板（CSV）"
+      }
+    },
+    "expenseTpl": {
+      "title": "支出管理模板（Excel）",
+      "lead": "按类别统计支出的表格，含合计和占比：租金、采购、广告、配送等。",
+      "source": "该模板是管理示例：各类别合计使用 SUMIF 公式计算，占比按总额计算。类别列表为通用列表，不构成税务或会计建议。文件在您的浏览器中生成。",
+      "ui": {
+        "colsH": "模板列",
+        "note": "文件内容：“Expenses”工作表、按类别汇总的“Summary”工作表和简短说明（工作表名称为英文）。请删除示例行。",
+        "dlXlsx": "下载模板（Excel）",
+        "dlCsv": "下载模板（CSV）"
+      }
+    },
+    "abcTool": {
+      "title": "商品 ABC 分析",
+      "lead": "上传各商品的销售数据，了解哪些商品贡献主要销售额（A）、中等销售额（B）和较少销售额（C）。",
+      "source": "计算由 SaudaPulse ABC 模块完成：商品按销售额降序排列；按该商品之前的累计占比分类 — 低于 80% → A，低于 95% → B，其余 → C。相同货号会合并求和。文件在浏览器中读取。",
+      "ui": {
+        "hint": "需要的列：货号或名称，以及销售额（销售金额，₸）。如需按利润分析，请添加利润列。",
+        "mapH": "列",
+        "metric": "分析依据",
+        "byRevenue": "销售额",
+        "byProfit": "利润（需要利润列）",
+        "run": "计算 ABC",
+        "empty": "请上传文件或粘贴表格：需要一行表头和至少一行数据。",
+        "noColumns": "请选择销售额列，以及货号或名称列。",
+        "nothing": "没有可分析的正值行。",
+        "colClass": "类别",
+        "colKey": "货号 / 键",
+        "colName": "名称",
+        "colValue": "金额，₸",
+        "colShare": "占比，%",
+        "colCum": "累计占比，%",
+        "colCount": "商品数",
+        "colShareOfTotal": "占总额比例",
+        "total": "总金额：{total}。参与分析的商品：{n} 个。",
+        "skipped": "已跳过行数：{n}（键为空、不是数字或不大于零）。",
+        "more": "……另有 {n} 个商品（全部见可下载的文件）。"
+      }
+    }
+  },
+  "fields": {
+    "price": "销售价格，₸",
+    "qty": "数量，件（默认 1）",
+    "unitCost": "单件成本，₸",
+    "commissionPct": "平台佣金，%（按您的费率）",
+    "deliveryPerUnit": "由您承担的单件配送费，₸",
+    "logisticsPerUnit": "单件物流费，₸",
+    "storagePerUnit": "单件仓储 / 上架费，₸",
+    "acquiringPct": "收单和支付手续费，%（如有）",
+    "taxPct": "税费，% 占销售额（选填）",
+    "otherPerUnit": "单件其他成本，₸（包装等）",
+    "extraPct": "附加比例（收单费等），%",
+    "fixedFee": "每单固定费用，₸",
+    "baseCost": "每单配送费率，₸",
+    "sellerSharePct": "卖家承担的比例，%（默认 100）",
+    "unitsPerShipment": "每单商品件数，件（默认 1）",
+    "returnRatePct": "退货率，%（选填）",
+    "returnCost": "退回配送费，₸",
+    "targetMarginPct": "期望利润率（占价格），%（选填）",
+    "targetProfit": "期望单件利润，₸（选填）",
+    "discountPct": "折扣，%",
+    "currentUnits": "当前每期销量，件（选填）",
+    "adSpend": "广告支出，₸",
+    "adRevenue": "广告销售额，₸",
+    "adOrders": "广告订单数，件（选填）",
+    "marginPct": "广告前利润率，% 占价格（选填）",
+    "units": "每批数量，件",
+    "prepayPct": "预付给供应商的比例，%（选填）",
+    "shippingTotal": "整批配送费，₸",
+    "otherTotal": "整批关税及其他费用，₸",
+    "sellThroughPct": "整批中将售出的比例，%（默认 100）",
+    "kaspiPrice": "Kaspi 价格，₸",
+    "kaspiCommissionPct": "Kaspi 佣金，%",
+    "kaspiDelivery": "Kaspi 配送费，₸",
+    "wbPrice": "Wildberries 价格，₸",
+    "wbCommissionPct": "Wildberries 佣金，%",
+    "wbDelivery": "Wildberries 物流费，₸",
+    "ozonPrice": "Ozon 价格，₸",
+    "ozonCommissionPct": "Ozon 佣金，%",
+    "ozonDelivery": "Ozon 物流费，₸"
+  },
+  "outputs": {
+    "profit": "利润",
+    "profitPerUnit": "单件利润",
+    "revenue": "销售额",
+    "commission": "佣金",
+    "marginPct": "价格利润率",
+    "roiPct": "商品投资回报率（ROI）",
+    "payout": "应付给卖家的金额",
+    "commissionAmount": "佣金",
+    "extraAmount": "附加比例",
+    "fixedAmount": "固定费用",
+    "totalFees": "扣除总额",
+    "effectivePct": "占价格的扣除比例",
+    "perUnit": "单件配送费",
+    "perShipment": "每单预期配送费",
+    "pctOfPrice": "配送费占价格比例",
+    "minPrice": "最低价格",
+    "breakEvenPrice": "保本价格",
+    "newPrice": "折后价格",
+    "profitBefore": "折扣前单件利润",
+    "profitAfter": "折扣后单件利润",
+    "marginAfterPct": "折扣后利润率",
+    "maxDiscountPct": "不亏本的最大折扣",
+    "volumeIncreasePct": "为保持原有利润所需的销量增长",
+    "unitsNeeded": "需要销售的数量，件",
+    "roas": "ROAS（每 1 ₸ 广告费带来的销售额）",
+    "acos": "ACOS（广告费占销售额比例）",
+    "cpo": "广告订单成本",
+    "breakEvenAcos": "临界 ACOS（不亏本）",
+    "breakEvenRoas": "临界 ROAS（不亏本）",
+    "profitAfterAds": "广告销售扣除广告费后的利润",
+    "best": "最划算的是",
+    "profit_kaspi": "单件利润 — Kaspi",
+    "margin_kaspi": "利润率 — Kaspi",
+    "profit_wb": "单件利润 — Wildberries",
+    "margin_wb": "利润率 — Wildberries",
+    "profit_ozon": "单件利润 — Ozon",
+    "margin_ozon": "利润率 — Ozon",
+    "totalProfit": "整批利润",
+    "landedCost": "含配送费的单件完全成本",
+    "capital": "总共需要投入",
+    "prepay": "预付给供应商的款项",
+    "soldUnits": "将售出的数量，件",
+    "breakEvenUnits": "收回投资需要售出的数量，件"
+  },
+  "trade": {
+    "in": {
+      "file": "上传文件（Excel .xlsx 或 CSV）——在您的浏览器中读取",
+      "paste": "……或粘贴表格数据（第一行为表头）",
+      "pasted": "粘贴数据的行数：{rows}。",
+      "loaded": "文件“{name}”已在浏览器中读取，行数：{rows}。"
+    },
+    "err": {
+      "tooBig": "文件过大：不超过 {mb} MB。",
+      "notZip": "这不是 Excel（.xlsx）文件。请将表格另存为 .xlsx 或 .csv。",
+      "zip64": "不支持此类压缩包。请在 Excel 中重新保存文件。",
+      "encrypted": "文件有密码保护。请解除保护后重新上传。",
+      "badXlsx": "无法读取 Excel 文件。请重新保存为 .xlsx 或 .csv。",
+      "noSheet": "文件中没有包含数据的工作表。",
+      "tooManyRows": "行数过多：不超过 50 000 行。",
+      "tooManyCols": "列数过多：不超过 100 列。",
+      "empty": "文件中没有数据。",
+      "badFile": "无法读取文件。"
+    },
+    "make": "创建",
+    "print": "打印",
+    "map": {
+      "sku": "货号",
+      "name": "名称",
+      "price": "价格",
+      "qty": "数量",
+      "barcode": "条形码",
+      "revenue": "销售额",
+      "profit": "利润（选填）"
+    },
+    "issue": {
+      "skuEmpty": "货号为空",
+      "nameEmpty": "名称为空",
+      "priceEmpty": "未填写价格",
+      "priceNotNumber": "价格不是数字",
+      "priceNotPositive": "价格不大于零",
+      "qtyEmpty": "未填写数量",
+      "qtyNotNumber": "数量不是数字",
+      "qtyNotInteger": "数量不是整数",
+      "qtyNegative": "数量为负数",
+      "barcodeBad": "条形码无效",
+      "skuDuplicate": "货号重复",
+      "barcodeDuplicate": "条形码重复",
+      "whitespace": "多余空格"
+    }
+  }
+}

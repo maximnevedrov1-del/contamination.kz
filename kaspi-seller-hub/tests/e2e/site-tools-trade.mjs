@@ -82,7 +82,7 @@ for (const [lang, base] of [['ru', '/tools/'], ['kk', '/kk/tools/']]) {
     ok(/^\d{4}-\d{2}-\d{2}$/.test(await page.locator('footer.citation time').getAttribute('datetime')), `${tag}: citation date`);
     ok((await page.locator('footer.citation p').first().innerText()).length > 60, `${tag}: source footnote`);
     ok((await page.locator('a[data-cta]').getAttribute('href')) === (lang === 'kk' ? '/kk/' : '/'), `${tag}: CTA`);
-    ok((await page.locator('header a[hreflang]').getAttribute('href')) === `${lang === 'kk' ? '' : '/kk'}/tools/${slug}/`, `${tag}: language switch keeps the tool`);
+    ok((await page.locator(`header a[hreflang="${lang === 'kk' ? 'ru' : 'kk'}"]`).getAttribute('href')) === `${lang === 'kk' ? '' : '/kk'}/tools/${slug}/`, `${tag}: language switch keeps the tool`);
     ok((await page.locator('.privacy').innerText()).length > 30, `${tag}: privacy line`);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no horizontal overflow (desktop)`);
     await close(h, tag);
