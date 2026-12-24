@@ -1940,6 +1940,7 @@ function apiCard() {
       ),
       ui.preset && h('div', { class: 'field__hint' }, t('settings.api.market.presetHint')),
       ...(ui.preset ? PRESETS[ui.preset].needs.map((n) => cf(n.key, 'settings.api.market.' + n.key)) : []),
+      ui.preset && PRESETS[ui.preset].tokenHint && h('div', { class: 'field__hint' }, t('settings.api.market.tokenBasic')),
       ...(ui.preset ? [] : [
       h('div', { class: 'field__hint' }, t('settings.api.market.hint')),
       cf('name', 'settings.api.market.name'), cf('baseUrl', 'settings.api.market.baseUrl'), cf('authHeader', 'settings.api.market.authHeader', 'Authorization'), cf('authPrefix', 'settings.api.market.authPrefix', 'Bearer '),

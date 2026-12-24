@@ -98,7 +98,66 @@ await t('preset Wildberries (GET, one row = one line)', () => {
   const it = p.toOrderItem({ srid: 'r1', date: '2026-12-02T08:00:00', isCancel: false, priceWithDisc: 999.5, regionName: 'Moscow', supplierArticle: 'ART', subject: 'Cup', phone: 'SECRET' });
   assert.deepEqual([it.id, it.status, it.amount, it.entries[0].sku, it.entries[0].quantity, it.entries[0].total], ['r1', 'new', 999.5, 'ART', 1, 999.5]);
   assert.equal(p.toOrderItem({ srid: 'r2', isCancel: true, priceWithDisc: 1 }).kind, 'refusal');
-  for (const id of Object.keys(PRESETS)) assert.doesNotThrow(() => normalizeConfig(presetConfig(id, { clientId: 'x' })), id);
+  for (const id of Object.keys(PRESETS)) assert.doesNotThrow(() => normalizeConfig(presetConfig(id, { clientId: 'x', shop: 'demo', site: 'shop.example.com', campaignId: '123' })), id);
+});
+await t('preset Shopify: Link-header cursor paging, filters only on the first request, minimal fields, token header', async () => {
+  const seen = [];
+  const f = async (url, init) => {
+    seen.push({ url: new URL(url), init });
+    const first = seen.length === 1;
+    return {
+      ok: true, status: 200,
+      headers: { get: (h) => (h.toLowerCase() === 'link' && first ? '<https://demo.myshopify.com/admin/api/2026-10/orders.json?limit=2&page_info=ABC>; rel="next"' : '') },
+      json: async () => ({ orders: first ? [{ id: 1, created_at: '2026-12-01T10:00:00Z', financial_status: 'paid', total_price: '30.00', shipping_address: { city: 'Berlin', phone: 'SECRET' }, line_items: [{ sku: 'A', title: 'Mug', quantity: 3, price: '10.00' }] }, { id: 2 }] : [{ id: 3 }] }),
+    };
+  };
+  const p = createRestProvider({ ...presetConfig('shopify', { shop: 'https://demo.myshopify.com/' }), pageSize: 2 }, { fetchImpl: f });
+  const raw = await p.listOrders('shpat_x', 30);
+  assert.equal(raw.length, 3);
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0].url.origin, 'https://demo.myshopify.com');
+  assert.equal(seen[0].url.searchParams.get('status'), 'any');
+  assert.ok(seen[0].url.searchParams.get('created_at_min'));
+  assert.ok(!seen[0].url.searchParams.get('fields').includes('email'));
+  assert.equal(seen[1].url.searchParams.get('page_info'), 'ABC');
+  assert.equal(seen[1].url.searchParams.get('created_at_min'), null); // Shopify rejects filters together with page_info
+  assert.equal(seen[0].init.headers['X-Shopify-Access-Token'], 'shpat_x');
+  const it = p.toOrderItem(raw[0]);
+  assert.deepEqual([it.status, it.amount, it.city, it.entries[0].total], ['accepted', 30, 'Berlin', 30]);
+  assert.ok(!JSON.stringify(it).includes('SECRET'));
+});
+await t('preset WooCommerce: HTTP Basic from key:secret, page paging, UTC date', async () => {
+  const seen = [];
+  const f = async (url, init) => { seen.push({ url: new URL(url), init }); return { ok: true, status: 200, headers: { get: () => '' }, json: async () => [{ id: 5, date_created_gmt: '2026-12-02T08:00:00', status: 'completed', total: '19.90', shipping: { city: 'Lyon' }, line_items: [{ sku: 'W1', name: 'Cap', quantity: 1, price: 19.9 }] }] }; };
+  const p = createRestProvider(presetConfig('woocommerce', { site: 'shop.example.com/' }), { fetchImpl: f });
+  const raw = await p.listOrders('ck_1:cs_2', 30);
+  assert.equal(seen[0].url.origin, 'https://shop.example.com');
+  assert.equal(seen[0].url.pathname, '/wp-json/wc/v3/orders');
+  assert.equal(seen[0].init.headers.Authorization, 'Basic ' + Buffer.from('ck_1:cs_2').toString('base64'));
+  assert.equal(seen[0].url.searchParams.get('page'), '1');
+  const it = p.toOrderItem(raw[0]);
+  assert.equal(it.date, '2026-12-02T08:00:00.000Z');
+  assert.deepEqual([it.status, it.amount, it.city], ['delivered', 19.9, 'Lyon']);
+  assert.throws(() => createRestProvider(presetConfig('woocommerce', { site: 'http://shop.example.com' })), /marketConfig/); // https only
+});
+await t('preset Yandex Market: campaign id in the path, POST body dates, page_token paging, price from prices.0', async () => {
+  const seen = [];
+  const f = async (url, init) => {
+    const u = new URL(url); seen.push({ u, init });
+    const last = u.searchParams.get('page_token') === 'T2';
+    return { ok: true, status: 200, headers: { get: () => '' }, json: async () => ({ status: 'OK', result: { orders: [{ id: 7, creationDate: '2026-12-03', status: 'DELIVERED', deliveryRegion: { name: 'Moscow' }, items: [{ shopSku: 'Y1', offerName: 'Pot', count: 2, prices: [{ costPerItem: 500 }] }] }], paging: last ? {} : { nextPageToken: 'T2' } } }) };
+  };
+  const p = createRestProvider(presetConfig('yandexmarket', { campaignId: '12345' }), { fetchImpl: f });
+  const raw = await p.listOrders('KEY', 7);
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0].u.pathname, '/v2/campaigns/12345/stats/orders');
+  assert.equal(seen[0].init.method, 'POST');
+  assert.equal(seen[0].init.headers['Api-Key'], 'KEY');
+  assert.match(JSON.parse(seen[0].init.body).dateFrom, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(seen[0].u.searchParams.get('limit'), '200');
+  assert.equal(seen[1].u.searchParams.get('page_token'), 'T2');
+  const it = p.toOrderItem(raw[0]);
+  assert.deepEqual([it.status, it.amount, it.entries[0].sku, it.city], ['delivered', 1000, 'Y1', 'Moscow']);
 });
 await t('extra headers cannot override the host or cookies; POST needs a body template', () => {
   assert.throws(() => normalizeConfig({ ...cfg, extraHeaders: { Cookie: 'a=b' } }), /marketConfig/);

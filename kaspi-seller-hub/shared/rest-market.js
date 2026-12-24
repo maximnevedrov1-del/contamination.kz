@@ -74,6 +74,8 @@ export function normalizeConfig(c = {}) {
     if (!/^[A-Za-z0-9-]{1,60}$/.test(k) || /^(host|content-length|cookie|origin|referer)$/i.test(k)) bad('extraHeaders');
     extraHeaders[k] = String(v).slice(0, 200);
   }
+  const staticParams = {};
+  for (const [k, v] of Object.entries(c.staticParams || {})) if (/^[A-Za-z0-9_.\[\]-]{1,60}$/.test(k)) staticParams[k] = String(v).slice(0, 100);
   const entriesPath = s(c.entriesPath);
   if (entriesPath && (!entriesPath.startsWith('/') || !entriesPath.includes('{id}'))) bad('entriesPath');
   const itemFields = { sku: 'sku', name: 'name', quantity: 'quantity', price: 'price', total: '', category: '', ...(c.itemFields || {}) };
@@ -88,7 +90,7 @@ export function normalizeConfig(c = {}) {
     listPath: s(c.listPath), // dotted path to the array in the response ('' = response is the array)
     fromParam: s(c.fromParam), // query params for the date window ('' = not sent)
     toParam: s(c.toParam),
-    dateFormat: ['iso', 'ms', 'unix'].includes(c.dateFormat) ? c.dateFormat : 'iso',
+    dateFormat: ['iso', 'ms', 'unix', 'date'].includes(c.dateFormat) ? c.dateFormat : 'iso',
     pageParam: s(c.pageParam),
     pageSizeParam: s(c.pageSizeParam),
     firstPage: Number(c.firstPage) === 1 ? 1 : 0,
@@ -99,14 +101,19 @@ export function normalizeConfig(c = {}) {
     method,
     bodyTemplate,
     extraHeaders,
-    pageMode: c.pageMode === 'offset' ? 'offset' : 'page', // offset: the page param carries (page × pageSize)
+    pageMode: ['offset', 'link', 'token'].includes(c.pageMode) ? c.pageMode : 'page', // offset: page param = page × size · link: follow the response header Link rel="next" · token: the next-page token is read from `tokenPath` and sent in the page param
+    tokenPath: s(c.tokenPath),
+    dateAssumeUtc: c.dateAssumeUtc === true, // the platform sends times without a zone and they are UTC
+    staticParams, // constant query parameters (e.g. status=any)
+    authEncoding: c.authEncoding === 'base64' ? 'base64' : '', // base64: the token the seller pastes ("key:secret") is sent base64-encoded (HTTP Basic)
     itemsPath: s(c.itemsPath), // '.' = the order row itself is one line
     entriesPath,
     itemFields,
   };
 }
 
-const fmtDate = (ms, f) => (f === 'ms' ? String(ms) : f === 'unix' ? String(Math.floor(ms / 1000)) : new Date(ms).toISOString());
+const fmtDate = (ms, f) => (f === 'ms' ? String(ms) : f === 'unix' ? String(Math.floor(ms / 1000)) : f === 'date' ? new Date(ms).toISOString().slice(0, 10) : new Date(ms).toISOString());
+const b64 = (txt) => btoa(String.fromCharCode(...new TextEncoder().encode(txt)));
 
 /**
  * @param {object} rawCfg descriptor (validated here)
@@ -117,15 +124,15 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
   const origin = new URL(cfg.baseUrl).origin;
 
   /** `body` (a JSON object) is sent only by the order/verify queries of platforms that list orders by POST; every other request is a plain GET. */
-  async function request(token, path, params = {}, body = null) {
-    const url = new URL(cfg.baseUrl + path);
+  async function request(token, path, params = {}, body = null, meta = null) {
+    const url = new URL(path.startsWith('https://') ? path : cfg.baseUrl + path);
     if (url.origin !== origin) throw new MarketError('badUrl');
     for (const [k, v] of Object.entries(params)) if (k) url.searchParams.set(k, String(v));
     let res;
     try {
       res = await (fetchImpl || fetch)(url.href, {
         method: body ? 'POST' : 'GET', // read queries only: no write endpoint is ever called
-        headers: { ...cfg.extraHeaders, [cfg.authHeader]: cfg.authPrefix + token, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { ...cfg.extraHeaders, [cfg.authHeader]: cfg.authPrefix + (cfg.authEncoding === 'base64' ? b64(token) : token), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
         credentials: 'omit',
         signal: AbortSignal.timeout(timeoutMs),
@@ -136,12 +143,17 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     if (res.status === 401 || res.status === 403) throw new MarketError('apiUnauthorized', res.status);
     if (res.status === 429) throw new MarketError('apiRateLimit', 429);
     if (!res.ok) throw new MarketError('apiHttp', res.status); // body not kept: may hold buyer data
+    if (meta) meta.link = res.headers?.get?.('link') || '';
     try {
       return await res.json();
     } catch {
       throw new MarketError('apiFormat', res.status);
     }
   }
+  const nextLink = (header) => {
+    const m = String(header || '').split(',').map((x) => x.match(/<([^>]+)>\s*;\s*rel="?next"?/i)).find(Boolean);
+    return m ? m[1] : '';
+  };
 
   const rows = (body) => {
     const list = pick(body, cfg.listPath);
@@ -176,10 +188,14 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     const to = Date.now();
     return { from: fmtDate(to - days * DAY, cfg.dateFormat), to: fmtDate(to, cfg.dateFormat) };
   };
-  /** Query parameters (GET) or JSON body (POST) of one page. */
-  const query = (days, page, size) => {
+  /** Query parameters and (POST) JSON body of one page. `next` = the page token of the previous response (pageMode 'token'). */
+  const query = (days, page, size, next = '') => {
     const w = window(days);
     const pageValue = cfg.pageMode === 'offset' ? page * size : cfg.firstPage + page;
+    const common = { ...cfg.staticParams, [cfg.pageSizeParam]: size };
+    if (cfg.pageMode === 'token') {
+      if (next) common[cfg.pageParam] = next;
+    } else if (cfg.pageMode !== 'link' && cfg.method !== 'POST') common[cfg.pageParam] = pageValue;
     if (cfg.method === 'POST') {
       const fill = (v) => {
         if (typeof v === 'string') {
@@ -190,9 +206,9 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
         if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]));
         return v;
       };
-      return { params: {}, body: fill(cfg.bodyTemplate) };
+      return { params: common, body: fill(cfg.bodyTemplate) };
     }
-    return { params: { [cfg.fromParam]: w.from, [cfg.toParam]: w.to, [cfg.pageSizeParam]: size, [cfg.pageParam]: pageValue }, body: null };
+    return { params: { ...common, [cfg.fromParam]: w.from, [cfg.toParam]: w.to }, body: null };
   };
 
   return {
@@ -204,11 +220,25 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
     },
     async listOrders(token, days) {
       const all = [];
+      let link = '';
+      let next = '';
       for (let page = 0; page < 50; page++) {
-        const q = query(days, page, cfg.pageSize);
-        const part = rows(await request(token, cfg.ordersPath, q.params, q.body));
+        const meta = {};
+        let body;
+        if (cfg.pageMode === 'link' && page > 0) body = await request(token, link, {}, null, meta); // the Link URL already carries the cursor and the filters
+        else {
+          const q = query(days, page, cfg.pageSize, next);
+          body = await request(token, cfg.ordersPath, q.params, q.body, meta);
+        }
+        const part = rows(body);
         all.push(...part);
-        if ((!cfg.pageParam && cfg.method !== 'POST') || part.length < cfg.pageSize) break;
+        if (cfg.pageMode === 'link') {
+          link = nextLink(meta.link);
+          if (!link) break;
+        } else if (cfg.pageMode === 'token') {
+          next = String(pick(body, cfg.tokenPath) ?? '');
+          if (!next) break;
+        } else if ((!cfg.pageParam && cfg.method !== 'POST') || part.length < cfg.pageSize) break;
       }
       return all;
     },
@@ -218,7 +248,7 @@ export function createRestProvider(rawCfg, { fetchImpl, timeoutMs = 30000 } = {}
       const status = cfg.statusMap[rawStatus] || 'unknown';
       const id = String(pick(o, f.id));
       const d = pick(o, f.date);
-      const t = typeof d === 'number' ? (d < 1e12 ? d * 1000 : d) : Date.parse(d);
+      const t = typeof d === 'number' ? (d < 1e12 ? d * 1000 : d) : Date.parse(cfg.dateAssumeUtc && typeof d === 'string' && /T[\d:.]+$/.test(d) ? d + 'Z' : d);
       const embedded = cfg.itemsPath && !cfg.entriesPath ? lines(cfg.itemsPath === '.' ? [o] : pick(o, cfg.itemsPath)) : null;
       let amount = f.amount ? Number(pick(o, f.amount)) : NaN;
       if (!Number.isFinite(amount) && embedded?.length && embedded.every((e) => e.total != null)) amount = Math.round(embedded.reduce((a, e) => a + e.total, 0) * 100) / 100; // no order total: sum of the lines
