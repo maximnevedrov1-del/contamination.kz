@@ -53,6 +53,13 @@ The Kaspi Merchant Cabinet login (identity) host. Needed only to detect that the
 ```
 Заметка: подстановочный `https://*.kaspi.kz/*` удалён из `host_permissions`, `content_scripts.matches`, `tabMatchPatterns`, CSP `connect-src` и запроса разрешений в дашборде; остались три точных хоста. Токен X-Auth-Token отправляется только на origin `https://kaspi.kz`. Картинки товаров: `img-src https://*.cdn-kaspi.kz` (только изображения, не host permission).
 
+### Marketplace API connector (D-093, FND-140)
+**Optional host permission `https://*/*` (requested at runtime, never granted at install)**
+```
+Lets the seller connect the API of ANY marketplace they sell on (Kaspi, Ozon, Wildberries, Amazon or another) in Settings. When the seller enters the platform's API address and token, Chrome shows its own permission prompt for that single origin; nothing is requested at install and no site is contacted before the seller confirms. The extension only sends GET requests with the seller's own token to that address to read order status, runs no remote code and copies no buyer personal data.
+```
+Заметка: в релизной сборке CSP `connect-src` теперь `'self' https: <supabase>` (раньше только Kaspi), иначе подключённая площадка блокировалась бы CSP. Токены не-Kaspi площадок хранятся отдельным зашифрованным ключом `ksh.marketTokens`. В анкете CWS «Website content / Authentication» остаются «Yes»; в `legal/privacy.html` нужно упомянуть, что по желанию продавца запросы уходят на API выбранной им площадки (шаг 2 в `16-publication-order.md`).
+
 **externally_connectable (`https://saudapulse.kz/*`, `https://www.saudapulse.kz/*`)**
 ```
 Lets only the SaudaPulse website send two messages to the extension: PING (returns the version) and OPEN_DASHBOARD (opens or focuses the user's own dashboard tab). No page data is read and nothing is transferred; any other origin or message type is rejected.

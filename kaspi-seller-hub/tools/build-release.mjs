@@ -15,7 +15,8 @@
  * And hardens what ships:
  *   - demo pages, the admin page, SQL and tools are left out;
  *   - demo/localhost/file permissions are removed from the manifest;
- *   - the pages may only talk to kaspi.kz and your Supabase project (CSP connect-src).
+ *   - the pages may only open https connections (CSP connect-src https:): Kaspi, your Supabase project and the
+ *     marketplace API the seller connects (D-093; the browser still asks the seller for each origin, optional_host_permissions).
  *
  * Publish the zip through the Chrome Web Store: Chrome then verifies the installed
  * files and disables a copy whose code was modified.
@@ -143,7 +144,7 @@ manifest.content_security_policy = {
     "script-src 'self'",
     "object-src 'self'",
     `frame-src 'self' blob:${captchaOrigin ? ' ' + captchaOrigin : ''}`, // the captcha page (shared/captcha.js) is framed, never run here
-    `connect-src 'self' https://kaspi.kz https://mc.shop.kaspi.kz https://idmc.shop.kaspi.kz ${supa}`,
+    `connect-src 'self' https: ${supa}`, // https only: any marketplace API the seller connects (D-093); each origin is still granted by the seller in the browser prompt
     // product photos: Kaspi's own image hosts only (shared/photos.js → PHOTO_HOSTS)
     `img-src 'self' data: blob: ${supa} https://kaspi.kz https://*.cdn-kaspi.kz`,
     "base-uri 'none'",
