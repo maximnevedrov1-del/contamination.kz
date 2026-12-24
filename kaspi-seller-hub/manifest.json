@@ -30,6 +30,9 @@
     "notifications",
     "alarms"
   ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
   "host_permissions": [
     "https://kaspi.kz/*",
     "https://mc.shop.kaspi.kz/*",

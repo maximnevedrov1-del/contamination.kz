@@ -31,6 +31,8 @@ import {
   setPrintQueue,
   clearCache,
   getApiTokens,
+  getMarketTokens,
+  setMarketTokens,
   setApiTokens,
   getCosts,
   setCosts,
@@ -39,6 +41,8 @@ import {
 } from '../shared/storage.js';
 import * as K from './kaspi-api.js';
 import { apiSnapshot } from '../shared/api-sync.js';
+import { providerFor } from '../shared/marketplaces.js';
+import { createRestProvider } from '../shared/rest-market.js';
 import * as B from './billing.js';
 import { catalogHandlers, pollImports, ALARM_IMPORTS, onFeedDrop, applyStockFromOrders, findProductPhotos } from './catalog-service.js';
 import { staffHandlers, staffGate, checkStaff, scheduleStaffCheck, ALARM_STAFF } from './staff.js';
@@ -475,7 +479,8 @@ async function syncNow() {
 
   // Stores connected by API token: fetched directly, no tab needed.
   const apiErrors = {};
-  const [tokens, settingsNow, prevNow] = await Promise.all([getApiTokens(), getSettings(), getSnapshots()]);
+  const [kaspiTokens, marketTokens, settingsNow, prevNow] = await Promise.all([getApiTokens(), getMarketTokens(), getSettings(), getSnapshots()]);
+  const tokens = { ...kaspiTokens, ...marketTokens };
   // Stores are fetched concurrently; each finished store is saved at once (read-merge-write inside
   // lock()), so one slow or failing store no longer holds back the others' fresh data.
   const savedNow = new Set();
@@ -488,7 +493,7 @@ async function syncNow() {
         return;
       }
       try {
-        const snap = await apiSnapshot(K, shopId, token, prevNow[shopId], store);
+        const snap = await apiSnapshot(providerFor(K, store, marketTokens[shopId] != null), shopId, token, prevNow[shopId], store);
         B.trackFunnel('first_sync_done');
         (byShop[shopId] ??= []).push(snap); // last → API wins over DOM for the same order
         await lock(async () => {
@@ -615,7 +620,7 @@ async function onContentUpdate(snap) {
  * every message and every broadcast after a sync.
  */
 async function getState({ full = false } = {}) {
-  const [settings, snapshots, lastSync, registry, tokens, catalog] = await Promise.all([getSettings(), full ? getSnapshots() : null, getLastSync(), getRegistry(), getApiTokens(), getCatalog()]);
+  const [settings, snapshots, lastSync, registry, tokens, catalog] = await Promise.all([getSettings(), full ? getSnapshots() : null, getLastSync(), getRegistry(), Promise.all([getApiTokens(), getMarketTokens()]).then(([a, b]) => ({ ...a, ...b })), getCatalog()]);
   const tabs = Object.values(registry);
   const license = await currentLicense().catch(() => ({ status: 'offline', canUse: false, storeLimit: 0 }));
   return {
@@ -1213,11 +1218,55 @@ const uiHandlers = {
     sync().catch((e) => console.warn(LOG, 'sync after connect', e)); // first load runs in the background
     return { ok: true, shopId: id };
   },
+  /** Connect a store on ANY marketplace by a descriptor (shared/rest-market.js) + token. Read-only. */
+  'ui:connectMarket': async ({ shopId, name, token, config }) => {
+    token = String(token || '').trim();
+    if (!token) return { ok: false, error: 'tokenEmpty' };
+    if (!shopId && !String(name || '').trim()) return { ok: false, error: 'storeNameEmpty' };
+    let provider;
+    try {
+      provider = createRestProvider(config);
+      await provider.verifyToken(token);
+    } catch (e) {
+      return { ok: false, error: e.code || e.message, detail: e.detail };
+    }
+    const tokenHash = await apiTokenHash(token);
+    const id = await lock(async () => {
+      const settings = await getSettings();
+      const sid = shopId && settings.stores[shopId] ? shopId : 'mk-' + tokenHash.slice(0, 16);
+      const existing = settings.stores[sid];
+      const used = Object.values(settings.stores).map((s) => s.color);
+      settings.stores[sid] = {
+        ...existing,
+        id: sid,
+        name: existing?.name || String(name).trim(),
+        alias: existing?.alias || '',
+        color: existing?.color || nextStoreColor(used),
+        enabled: existing?.enabled ?? true,
+        origin: provider.config.baseUrl,
+        addedAt: existing?.addedAt || Date.now(),
+        lastSeen: existing?.lastSeen || Date.now(),
+        api: { connected: true, last4: token.slice(-4), connectedAt: Date.now(), error: null, tokenHash, marketplace: 'custom', market: provider.config },
+      };
+      await saveSettings({ stores: settings.stores });
+      const tokens = await getMarketTokens();
+      tokens[sid] = token;
+      await setMarketTokens(tokens);
+      return sid;
+    });
+    sync().catch((e) => console.warn(LOG, 'sync after connect', e));
+    return { ok: true, shopId: id };
+  },
   'ui:disconnectApi': async ({ shopId }) => {
     await lock(async () => {
       const tokens = await getApiTokens();
       delete tokens[shopId];
       await setApiTokens(tokens);
+      const mt = await getMarketTokens();
+      if (mt[shopId] != null) {
+        delete mt[shopId];
+        await setMarketTokens(mt);
+      }
       const settings = await getSettings();
       if (settings.stores[shopId]) {
         delete settings.stores[shopId].api;
@@ -1268,7 +1317,9 @@ const uiHandlers = {
       const [chat, tokens] = await Promise.all([getChat(), getApiTokens()]);
       delete chat[shopId];
       delete tokens[shopId];
-      await Promise.all([updateSnapshot(shopId, () => null), setChat(chat), setApiTokens(tokens), pruneInvoices({ dropShops: [shopId] })]);
+      const mt = await getMarketTokens();
+      delete mt[shopId];
+      await Promise.all([updateSnapshot(shopId, () => null), setChat(chat), setApiTokens(tokens), setMarketTokens(mt), pruneInvoices({ dropShops: [shopId] })]);
       return saveSettings({ stores: settings.stores });
     });
     await updateBadge();

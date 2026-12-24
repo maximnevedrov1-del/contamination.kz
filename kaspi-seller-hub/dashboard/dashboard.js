@@ -1821,10 +1821,26 @@ function viewSettings() {
   );
 }
 
+/** Form fields → descriptor for shared/rest-market.js (validated again in the worker). */
+function marketConfig(c) {
+  const statusMap = {};
+  String(c.statusMap || '').split('\n').forEach((line) => {
+    const [raw, norm] = line.split('=').map((x) => x.trim());
+    if (raw && norm) statusMap[raw] = norm;
+  });
+  return {
+    name: c.name, baseUrl: c.baseUrl, authHeader: c.authHeader || 'Authorization', authPrefix: c.authPrefix ?? 'Bearer ',
+    ordersPath: c.ordersPath, listPath: c.listPath, fromParam: c.fromParam, toParam: c.toParam, pageParam: c.pageParam, pageSizeParam: c.pageSizeParam,
+    fields: { id: c.fieldId || 'id', date: c.fieldDate || 'created_at', status: c.fieldStatus || 'status', amount: c.fieldAmount || 'total' },
+    statusMap,
+  };
+}
+
 /** Settings › "Connect by Kaspi API": per-store token status + connect form. */
 function apiCard() {
   const all = Object.values(state.data.settings.stores);
-  const ui = (state.apiForm ??= { shopId: '', name: '', busy: false, error: null });
+  const ui = (state.apiForm ??= { shopId: '', name: '', busy: false, error: null, market: 'kaspi', cfg: {} });
+  const cfg = (ui.cfg ??= {});
   const rows = all.map((s) => {
     const api = s.api;
     const statusEl = api?.connected
@@ -1873,7 +1889,18 @@ function apiCard() {
         ui.busy = true;
         ui.error = null;
         renderView();
-        const res = await send('ui:connectApi', { shopId: ui.shopId || null, name: ui.name, token: tokenInput.value });
+        let res;
+        if (ui.market === 'custom') {
+          // any other platform: descriptor + token; the browser must first allow the platform's origin
+          const config = marketConfig(cfg);
+          let granted = false;
+          try {
+            granted = await chrome.permissions.request({ origins: [new URL(config.baseUrl).origin + '/*'] });
+          } catch {
+            granted = null; // empty or invalid address: the worker names the problem
+          }
+          res = granted === null ? await send('ui:connectMarket', { name: ui.name, token: tokenInput.value, config }) : granted ? await send('ui:connectMarket', { shopId: ui.shopId || null, name: ui.name, token: tokenInput.value, config }) : { ok: false, error: 'marketPermission' };
+        } else res = await send('ui:connectApi', { shopId: ui.shopId || null, name: ui.name, token: tokenInput.value });
         ui.busy = false;
         if (res?.ok) {
           Object.assign(ui, { shopId: '', name: '' });
@@ -1888,6 +1915,28 @@ function apiCard() {
     t(ui.busy ? 'settings.api.connecting' : 'settings.api.connect'),
   );
 
+  const marketSelect = h(
+    'select',
+    { class: 'select', 'aria-label': t('settings.api.market.custom'), onchange: (e) => ((ui.market = e.target.value), renderView()) },
+    h('option', { value: 'kaspi', selected: ui.market === 'kaspi' }, t('settings.api.market.kaspi')),
+    h('option', { value: 'custom', selected: ui.market === 'custom' }, t('settings.api.market.custom')),
+  );
+  const cf = (key, labelKey, ph = '') =>
+    h('input', { class: 'input', placeholder: ph || t(labelKey), title: t(labelKey), 'aria-label': t(labelKey), value: cfg[key] ?? '', dataset: { fkey: 'mk-' + key }, oninput: (e) => (cfg[key] = e.target.value) });
+  const customForm =
+    ui.market === 'custom' &&
+    h(
+      'div',
+      { class: 'field', style: { flexDirection: 'column', alignItems: 'stretch', gap: '6px' } },
+      h('div', { class: 'field__hint' }, t('settings.api.market.hint')),
+      cf('name', 'settings.api.market.name'), cf('baseUrl', 'settings.api.market.baseUrl'), cf('authHeader', 'settings.api.market.authHeader', 'Authorization'), cf('authPrefix', 'settings.api.market.authPrefix', 'Bearer '),
+      cf('ordersPath', 'settings.api.market.ordersPath'), cf('listPath', 'settings.api.market.listPath'), cf('fromParam', 'settings.api.market.fromParam'), cf('toParam', 'settings.api.market.toParam'),
+      cf('pageParam', 'settings.api.market.pageParam'), cf('pageSizeParam', 'settings.api.market.pageSizeParam'),
+      cf('fieldId', 'settings.api.market.fieldId', 'id'), cf('fieldDate', 'settings.api.market.fieldDate', 'created_at'), cf('fieldStatus', 'settings.api.market.fieldStatus', 'status'), cf('fieldAmount', 'settings.api.market.fieldAmount', 'total'),
+      h('textarea', { class: 'input', rows: 4, placeholder: t('settings.api.market.statusMap'), 'aria-label': t('settings.api.market.statusMap'), oninput: (e) => (cfg.statusMap = e.target.value) }, cfg.statusMap || ''),
+      h('div', { class: 'field__hint' }, t('settings.api.market.permission')),
+    );
+
   return h(
     'section',
     { class: 'card' },
@@ -1896,7 +1945,8 @@ function apiCard() {
       'div',
       { class: 'card__body' },
       rows,
-      h('div', { class: 'field', style: { justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' } }, select, nameInput, tokenInput, connect),
+      h('div', { class: 'field', style: { justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap' } }, marketSelect, select, nameInput, tokenInput, connect),
+      customForm,
       ui.error && h('div', { class: 'banner', role: 'alert' }, icon('warn'), h('span', { class: 'banner__text' }, errorText(ui.error))),
       h('div', { class: 'field__hint' }, t('settings.api.howTo')),
       h('div', { class: 'field__hint' }, t('settings.api.securityNote')),
